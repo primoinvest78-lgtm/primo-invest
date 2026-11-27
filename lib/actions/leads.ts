@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 export async function updateLeadStatus(leadId: string, status: string, lostReason?: string) {
   const { organizationId } = await requireActiveMembership();
@@ -15,11 +16,11 @@ export async function updateLeadStatus(leadId: string, status: string, lostReaso
     updates.lost_at = new Date().toISOString();
   }
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("leads")
     .update(updates)
     .eq("id", leadId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -40,7 +41,7 @@ export async function updateLeadProfile(
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("leads")
     .update({
       source: input.source || null,
@@ -50,7 +51,7 @@ export async function updateLeadProfile(
       objective: input.objective || null,
     })
     .eq("id", leadId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -133,14 +134,14 @@ export async function convertLeadToClient(leadId: string) {
 
   if (clientError) throw clientError;
 
-  const { error: updateError } = await supabase
+  const { error: updateError } = await expectRows(supabase
     .from("leads")
     .update({
       converted_client_id: client.id,
       status: "Convertido",
       converted_at: new Date().toISOString(),
     })
-    .eq("id", leadId);
+    .eq("id", leadId));
 
   if (updateError) throw updateError;
 
@@ -165,11 +166,11 @@ export async function deleteLead(leadId: string) {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("leads")
     .delete()
     .eq("id", leadId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 

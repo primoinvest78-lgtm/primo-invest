@@ -21,6 +21,7 @@ import { getAssemblyWorkspace, listEngineRules, listLotteryResults } from "@/lib
 import { currentRun, drawInputFromSnapshots, latestSet } from "@/lib/data/consortium-replay";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { bestEffort, expectRows } from "@/lib/supabase/expect-rows";
 
 /**
  * Actions da camada de inteligência. Pode LER, ANALISAR, EXPLICAR,
@@ -69,11 +70,11 @@ export async function reviewFinding(findingId: string, status: "ACKNOWLEDGED" | 
   return run(async () => {
     const { organizationId, userId } = await guard("operate");
     const supabase = await createClient();
-    const { error } = await supabase
+    const { error } = await expectRows(supabase
       .from("consortium_intelligence_findings")
       .update({ status, review_notes: notes.trim() || null, reviewed_by: userId, reviewed_at: new Date().toISOString() })
       .eq("id", findingId)
-      .eq("organization_id", organizationId);
+      .eq("organization_id", organizationId));
     if (error) throw error;
     revalidateIntel();
     return { ok: true };
@@ -145,13 +146,13 @@ export async function fetchLotteryFromOfficialSource(contest: string, prizeDigit
       .select("id")
       .single();
     if (error) throw error;
-    await supabase.from("consortium_engine_events").insert({
+    await bestEffort(supabase.from("consortium_engine_events").insert({
       organization_id: organizationId,
       entity_type: "lottery_result",
       entity_id: data.id,
       event_type: "LOTTERY_IMPORTED",
       payload: { contestNumber: result.contestNumber, origin: "AUTOMATED_FETCH", url: fetched.url, normalization: norm.notes, rawHash: hashOf(fetched.payload) },
-    });
+    }), "trilha de auditoria do motor");
     await logAutomation(organizationId, "LOTTERY_FETCH", "MANUAL", "SUCCESS", `Concurso ${result.contestNumber} coletado da fonte oficial; aguarda verificação humana.`, { url: fetched.url, prizes: result.prizes, notes: norm.notes }, startedAt);
     revalidateIntel();
     return { ok: true, data: { id: data.id as string }, message: `Concurso ${result.contestNumber} (${result.drawDate}) coletado: ${result.prizes.join(" · ")}. ${norm.notes.length ? "Normalização registrada. " : ""}Aguarda verificação por governança.` };
@@ -215,7 +216,7 @@ export async function runSimulationAction(assemblyId: string, title: string, sce
       .select("id")
       .single();
     if (error) throw error;
-    await supabase.from("consortium_engine_events").insert({
+    await bestEffort(supabase.from("consortium_engine_events").insert({
       organization_id: organizationId,
       group_id: ws.group.id,
       assembly_id: assemblyId,
@@ -223,7 +224,7 @@ export async function runSimulationAction(assemblyId: string, title: string, sce
       entity_id: data.id,
       event_type: "SIMULATION_RUN",
       payload: { scenario, resultHash: sim.resultHash },
-    });
+    }), "trilha de auditoria do motor");
     revalidateIntel();
     return { ok: true, data: { id: data.id as string } };
   });
@@ -253,7 +254,8 @@ export async function createRuleDraftFromDocument(input: {
     const key = input.ruleKey.trim().toUpperCase();
     if (!key || !input.name.trim() || !input.administratorName.trim() || !input.effectiveFrom) return { ok: false, errors: ["Chave, nome, administradora e vigência são obrigatórios."] };
     const supabase = await createClient();
-    const { data: existing } = await supabase.from("consortium_draw_rules").select("version").eq("organization_id", organizationId).eq("rule_key", key).order("version", { ascending: false }).limit(1);
+    const { data: existing, error: versionError } = await supabase.from("consortium_draw_rules").select("version").eq("organization_id", organizationId).eq("rule_key", key).order("version", { ascending: false }).limit(1);
+    if (versionError) throw versionError; // sem isso, a versão caía para 1 e colidia com a existente
     const version = existing && existing.length ? (existing[0].version as number) + 1 : 1;
     const { data, error } = await supabase
       .from("consortium_draw_rules")
@@ -272,13 +274,13 @@ export async function createRuleDraftFromDocument(input: {
       .select("id")
       .single();
     if (error) throw error;
-    await supabase.from("consortium_engine_events").insert({
+    await bestEffort(supabase.from("consortium_engine_events").insert({
       organization_id: organizationId,
       entity_type: "rule",
       entity_id: data.id,
       event_type: "RULE_EXTRACTION_DRAFTED",
       payload: { fields: extraction.fields, warnings: extraction.warnings, textHash: hashOf(input.text) },
-    });
+    }), "trilha de auditoria do motor");
     await logAutomation(organizationId, "RULE_EXTRACTION", "MANUAL", extraction.warnings.length ? "PARTIAL" : "SUCCESS", `Regra ${key} v${version} extraída como RASCUNHO (${extraction.fields.length} campo(s), ${extraction.warnings.length} aviso(s)).`, { ruleId: data.id, warnings: extraction.warnings }, startedAt);
     revalidateIntel();
     return { ok: true, data: { id: data.id as string }, message: "Rascunho criado. Revise campo a campo antes de enviar para revisão." };

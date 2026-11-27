@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { updateContract } from "@/lib/actions/consortiums";
 import type { ConsortiumContract } from "@/lib/data/consortiums";
 import { CONTRACT_STATUS_OPTIONS, contractStatusLabel } from "@/lib/utils/consortium-helpers";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function ContractEditDialog({
   contract,
@@ -40,39 +41,45 @@ export function ContractEditDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    function num(name: string): number | null {
-      const raw = form.get(name);
-      if (!raw) return null;
-      const parsed = Number(raw);
-      return Number.isFinite(parsed) ? parsed : null;
+      function num(name: string): number | null {
+        const raw = form.get(name);
+        if (!raw) return null;
+        const parsed = Number(raw);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+
+      await updateContract(contract.id, {
+        administratorName: String(form.get("administratorName") ?? ""),
+        contractNumber: String(form.get("contractNumber") ?? ""),
+        consortiumType: String(form.get("consortiumType") ?? ""),
+        groupNumber: String(form.get("groupNumber") ?? ""),
+        quotaNumber: String(form.get("quotaNumber") ?? ""),
+        assetDescription: String(form.get("assetDescription") ?? ""),
+        creditAmount: num("creditAmount") ?? 0,
+        installmentAmount: num("installmentAmount"),
+        totalInstallments: num("totalInstallments") ?? 0,
+        paidInstallments: num("paidInstallments") ?? 0,
+        adminFeePercentage: num("adminFeePercentage"),
+        reserveFundPercentage: num("reserveFundPercentage"),
+        insuranceAmount: num("insuranceAmount"),
+        startDate: String(form.get("startDate") ?? "") || null,
+        endDate: String(form.get("endDate") ?? "") || null,
+        contemplatedAt: String(form.get("contemplatedAt") ?? "") || null,
+        status,
+        clientId: clientId === "none" ? null : clientId,
+        notes: String(form.get("notes") ?? ""),
+      });
+
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
     }
-
-    await updateContract(contract.id, {
-      administratorName: String(form.get("administratorName") ?? ""),
-      contractNumber: String(form.get("contractNumber") ?? ""),
-      consortiumType: String(form.get("consortiumType") ?? ""),
-      groupNumber: String(form.get("groupNumber") ?? ""),
-      quotaNumber: String(form.get("quotaNumber") ?? ""),
-      assetDescription: String(form.get("assetDescription") ?? ""),
-      creditAmount: num("creditAmount") ?? 0,
-      installmentAmount: num("installmentAmount"),
-      totalInstallments: num("totalInstallments") ?? 0,
-      paidInstallments: num("paidInstallments") ?? 0,
-      adminFeePercentage: num("adminFeePercentage"),
-      reserveFundPercentage: num("reserveFundPercentage"),
-      insuranceAmount: num("insuranceAmount"),
-      startDate: String(form.get("startDate") ?? "") || null,
-      endDate: String(form.get("endDate") ?? "") || null,
-      contemplatedAt: String(form.get("contemplatedAt") ?? "") || null,
-      status,
-      clientId: clientId === "none" ? null : clientId,
-      notes: String(form.get("notes") ?? ""),
-    });
-
-    setLoading(false);
-    setOpen(false);
   }
 
   return (

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 export async function updateGoal(
   goalId: string,
@@ -21,7 +22,7 @@ export async function updateGoal(
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("wealth_goals")
     .update({
       name: input.name,
@@ -34,7 +35,7 @@ export async function updateGoal(
       client_id: input.clientId,
     })
     .eq("id", goalId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -47,11 +48,11 @@ export async function deleteGoal(goalId: string) {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("wealth_goals")
     .delete()
     .eq("id", goalId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 

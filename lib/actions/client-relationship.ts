@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 export async function createClientInteraction(
   clientId: string,
@@ -31,11 +32,11 @@ export async function deleteClientInteraction(interactionId: string, clientId: s
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("interactions")
     .delete()
     .eq("id", interactionId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -50,11 +51,11 @@ export async function updateClientNote(
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("notes")
     .update({ title: input.title || null, content: input.content })
     .eq("id", noteId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -65,11 +66,11 @@ export async function deleteClientNote(noteId: string, clientId: string) {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("notes")
     .delete()
     .eq("id", noteId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 

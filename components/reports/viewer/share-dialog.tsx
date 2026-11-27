@@ -25,6 +25,7 @@ import { revokeShare, shareReport } from "@/lib/actions/reports";
 import type { ReportDetail } from "@/lib/data/reports";
 import { SHARE_AUDIENCE_LABEL, SHARE_AUDIENCES, type ShareAudience } from "@/lib/reports/types";
 import { formatDateTime } from "@/lib/utils/format";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 
 /**
  * Compartilhamento com registro.
@@ -59,7 +60,7 @@ export function ShareDialog({ report }: { report: ReportDetail }) {
         setCanDownload(false);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível compartilhar.");
+        setError(actionErrorMessage(e, "Não foi possível compartilhar."));
       }
     });
   }
@@ -71,7 +72,7 @@ export function ShareDialog({ report }: { report: ReportDetail }) {
         await revokeShare(shareId, report.id);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível revogar.");
+        setError(actionErrorMessage(e, "Não foi possível revogar."));
       }
     });
   }

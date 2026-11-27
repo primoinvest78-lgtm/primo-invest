@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 export async function addHouseholdMember(
   clientId: string,
@@ -33,10 +34,10 @@ export async function addHouseholdMember(
     if (householdError) throw householdError;
     householdId = household.id;
 
-    const { error: updateError } = await supabase
+    const { error: updateError } = await expectRows(supabase
       .from("clients")
       .update({ household_id: householdId })
-      .eq("id", clientId);
+      .eq("id", clientId));
 
     if (updateError) throw updateError;
   }
@@ -73,10 +74,10 @@ export async function updateHouseholdMemberRelationship(
   await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("household_members")
     .update({ relationship })
-    .eq("id", householdMemberId);
+    .eq("id", householdMemberId));
 
   if (error) throw error;
 
@@ -92,10 +93,10 @@ export async function removeHouseholdMember(householdMemberId: string, viewingCl
   await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("household_members")
     .delete()
-    .eq("id", householdMemberId);
+    .eq("id", householdMemberId));
 
   if (error) throw error;
 

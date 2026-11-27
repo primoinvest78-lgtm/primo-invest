@@ -45,6 +45,7 @@ import {
 export type { ReproductionReport };
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 /**
  * Server Actions do motor de consórcios.
@@ -198,7 +199,7 @@ export async function updateEngineGroup(
   return run(async () => {
     const { organizationId } = await guard("operate");
     const supabase = await createClient();
-    const { error } = await supabase
+    const { error } = await expectRows(supabase
       .from("consortium_groups")
       .update({
         status: input.status,
@@ -207,7 +208,7 @@ export async function updateEngineGroup(
         notes: input.notes.trim() || null,
       })
       .eq("id", groupId)
-      .eq("organization_id", organizationId);
+      .eq("organization_id", organizationId));
     if (error) throw error;
     await logEvent(supabase, organizationId, {
       groupId,
@@ -506,7 +507,7 @@ export async function updateRuleDraft(ruleId: string, input: RuleForm): Promise<
     if (!rule) return fail("Regra não encontrada.");
     if (rule.status !== "DRAFT") return fail("Só regras em rascunho podem ser editadas. Crie uma nova versão.");
     const supabase = await createClient();
-    const { error } = await supabase
+    const { error } = await expectRows(supabase
       .from("consortium_draw_rules")
       .update({
         name: input.name.trim(),
@@ -520,7 +521,7 @@ export async function updateRuleDraft(ruleId: string, input: RuleForm): Promise<
         config: input.config,
       })
       .eq("id", ruleId)
-      .eq("organization_id", organizationId);
+      .eq("organization_id", organizationId));
     if (error) throw error;
     await logEvent(supabase, organizationId, {
       groupId: input.groupId,
@@ -602,10 +603,10 @@ export async function transitionRule(ruleId: string, to: RuleStatus): Promise<Ac
       const errors = validateRuleConfig(rule.config);
       if (errors.length) return fail(...errors);
       // Hash é gravado ainda em DRAFT (única fase editável) e só então muda o status.
-      const { error: hashError } = await supabase
+      const { error: hashError } = await expectRows(supabase
         .from("consortium_draw_rules")
         .update({ rule_hash: computeRuleHash(rule) })
-        .eq("id", ruleId);
+        .eq("id", ruleId));
       if (hashError) throw hashError;
     }
     if (to === "DRAFT" && rule.status === "REVIEW") {
@@ -616,12 +617,12 @@ export async function transitionRule(ruleId: string, to: RuleStatus): Promise<Ac
 
     if (to === "DRAFT" && rule.status === "REVIEW") {
       // Voltar pra rascunho: primeiro o status (hash só pode mudar em DRAFT).
-      const { error: e1 } = await supabase.from("consortium_draw_rules").update({ status: "DRAFT" }).eq("id", ruleId);
+      const { error: e1 } = await expectRows(supabase.from("consortium_draw_rules").update({ status: "DRAFT" }).eq("id", ruleId));
       if (e1) throw e1;
-      const { error: e2 } = await supabase.from("consortium_draw_rules").update({ rule_hash: null }).eq("id", ruleId);
+      const { error: e2 } = await expectRows(supabase.from("consortium_draw_rules").update({ rule_hash: null }).eq("id", ruleId));
       if (e2) throw e2;
     } else {
-      const { error } = await supabase.from("consortium_draw_rules").update(patch).eq("id", ruleId).eq("organization_id", organizationId);
+      const { error } = await expectRows(supabase.from("consortium_draw_rules").update(patch).eq("id", ruleId).eq("organization_id", organizationId));
       if (error) throw error;
     }
 
@@ -638,10 +639,10 @@ export async function transitionRule(ruleId: string, to: RuleStatus): Promise<Ac
       const dayBefore = new Date(Date.parse(`${rule.effectiveFrom}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
       for (const p of previous ?? []) {
         const until = p.effective_until && (p.effective_until as string) < dayBefore ? p.effective_until : dayBefore;
-        const { error: supError } = await supabase
+        const { error: supError } = await expectRows(supabase
           .from("consortium_draw_rules")
           .update({ status: "SUPERSEDED", effective_until: until })
-          .eq("id", p.id);
+          .eq("id", p.id));
         if (supError) throw supError;
         superseded = [...superseded, `v${p.version}`];
       }
@@ -663,7 +664,7 @@ export async function deleteRuleDraft(ruleId: string): Promise<ActionResult> {
   return run(async () => {
     const { organizationId } = await guard("operate");
     const supabase = await createClient();
-    const { error } = await supabase.from("consortium_draw_rules").delete().eq("id", ruleId).eq("organization_id", organizationId);
+    const { error } = await expectRows(supabase.from("consortium_draw_rules").delete().eq("id", ruleId).eq("organization_id", organizationId));
     if (error) throw error;
     await logEvent(supabase, organizationId, { entityType: "rule", entityId: ruleId, eventType: "RULE_DRAFT_DELETED" });
     revalidateEngine();
@@ -774,10 +775,10 @@ export async function verifyLotteryResult(resultId: string, confirmation: string
     const validation = validateLotteryResult(lottery, { prizeDigits: lottery.prizeDigits, prizeCount: lottery.prizes.length }, today);
     if (validation.status !== "VALID") return fail(...validation.errors);
 
-    const { error: upError } = await supabase
+    const { error: upError } = await expectRows(supabase
       .from("consortium_lottery_results")
       .update({ verification_status: "VERIFIED", verified_by: userId, verified_at: new Date().toISOString() })
-      .eq("id", resultId);
+      .eq("id", resultId));
     if (upError) throw upError;
     await logEvent(supabase, organizationId, {
       entityType: "lottery_result",
@@ -862,11 +863,11 @@ async function setAssemblyStatus(
   to: string,
   extra: Record<string, unknown> = {},
 ) {
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("consortium_assemblies")
     .update({ status: to, ...extra })
     .eq("id", ws.assembly.id)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
   if (error) throw error;
   await logEvent(supabase, organizationId, {
     groupId: ws.group.id,
@@ -1084,7 +1085,11 @@ export async function revealOwnDraw(assemblyId: string, phrase: string): Promise
     });
     if (error) throw error;
     const locked = await lockAssemblyLottery(assemblyId, resultId as string);
-    const { data: own } = await supabase.from("consortium_own_draws").select("prizes").eq("assembly_id", assemblyId).single();
+    const { data: own, error: ownError } = await supabase.from("consortium_own_draws").select("prizes").eq("assembly_id", assemblyId).single();
+    // O sorteio já foi revelado e gravado; se só a releitura falhar, avisa em vez de mostrar uma roleta vazia.
+    if (ownError) {
+      return { ok: true, data: { prizes: [] }, message: "Sorteio realizado e gravado, mas os números não puderam ser exibidos agora. Recarregue a página para vê-los." };
+    }
     const prizes = ((own as { prizes: string[] | null } | null)?.prizes ?? []) as string[];
     if (!locked.ok) {
       return { ok: true, data: { prizes }, message: `Sorteio realizado, mas o resultado não pôde ser travado: ${locked.errors.join(" ")}` };
@@ -1111,7 +1116,7 @@ export async function prepareAssemblyDraw(
       return fail("Hash da regra não confere com o registrado na aprovação — regra possivelmente alterada.");
     }
     const supabase = await createClient();
-    const { error } = await supabase
+    const { error } = await expectRows(supabase
       .from("consortium_assemblies")
       .update({
         common_fund_balance: input.commonFundBalance,
@@ -1120,7 +1125,7 @@ export async function prepareAssemblyDraw(
         credit_amount: input.creditAmount,
         planned_draw_contemplations: input.plannedDrawContemplations,
       })
-      .eq("id", assemblyId);
+      .eq("id", assemblyId));
     if (error) throw error;
 
     const rule: DrawRule = {
@@ -1449,10 +1454,10 @@ export async function decideRetification(retificationId: string, approve: boolea
     if (error) throw error;
     if (ret.status !== "REQUESTED") return fail("Retificação não está aguardando decisão.");
     if (ret.requested_by === userId) return fail("Quem solicitou a retificação não pode decidi-la (duas pessoas).");
-    const { error: upError } = await supabase
+    const { error: upError } = await expectRows(supabase
       .from("consortium_retifications")
       .update({ status: approve ? "APPROVED" : "REJECTED", approved_by: userId, approved_at: new Date().toISOString(), decision_notes: notes.trim() || null })
-      .eq("id", retificationId);
+      .eq("id", retificationId));
     if (upError) throw upError;
     await logEvent(supabase, organizationId, {
       assemblyId: ret.assembly_id as string,

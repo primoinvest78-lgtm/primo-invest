@@ -23,6 +23,7 @@ import { markOpportunityWonLost, updateOpportunityStage } from "@/lib/actions/op
 import type { OpportunityCard, StageColumn } from "@/lib/data/opportunities";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 import { effectiveProbability, PRIORITY_BADGE_CLASS, PRIORITY_LABEL } from "@/lib/utils/opportunity-helpers";
+import { reportActionError } from "@/lib/utils/action-error";
 
 const LOSS_REASONS = [
   "Preço",
@@ -187,9 +188,15 @@ export function OpportunitiesBoard({ stages }: { stages: StageColumn[] }) {
     moveCard(id, fromStage.id, toStageId);
 
     if (toStage.stageKey === "ganha") {
-      markOpportunityWonLost(id, { outcome: "won", stageId: toStageId }).catch(() => setColumns(stages));
+      markOpportunityWonLost(id, { outcome: "won", stageId: toStageId }).catch((error) => {
+        reportActionError(error, "Não foi possível marcar a oportunidade como ganha. O cartão voltou para a coluna anterior.");
+        setColumns(stages);
+      });
     } else {
-      updateOpportunityStage(id, toStageId).catch(() => setColumns(stages));
+      updateOpportunityStage(id, toStageId).catch((error) => {
+        reportActionError(error, "Não foi possível mover a oportunidade. O cartão voltou para a coluna anterior.");
+        setColumns(stages);
+      });
     }
   }
 
@@ -198,9 +205,10 @@ export function OpportunitiesBoard({ stages }: { stages: StageColumn[] }) {
     setLostPending(null);
     if (fromStage) moveCard(id, fromStage.id, stageId);
 
-    markOpportunityWonLost(id, { outcome: "lost", lossReason: reason, stageId }).catch(() =>
-      setColumns(stages),
-    );
+    markOpportunityWonLost(id, { outcome: "lost", lossReason: reason, stageId }).catch((error) => {
+      reportActionError(error, "Não foi possível marcar a oportunidade como perdida. Tente de novo.");
+      setColumns(stages);
+    });
   }
 
   if (columns.length === 0) {

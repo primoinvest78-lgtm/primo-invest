@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { deleteAccount } from "@/lib/actions/accounts";
 import type { AccountDetail } from "@/lib/data/wealth";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function AccountDeleteDialog({
   account,
@@ -27,10 +28,16 @@ export function AccountDeleteDialog({
 
   async function handleConfirm() {
     setLoading(true);
-    await deleteAccount(account.id);
-    setLoading(false);
-    setOpen(false);
-    onDeleted?.();
+    try {
+      await deleteAccount(account.id);
+      setLoading(false);
+      setOpen(false);
+      onDeleted?.();
+    } catch (error) {
+      reportActionError(error, "Não foi possível excluir. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

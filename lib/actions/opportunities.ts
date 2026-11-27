@@ -4,16 +4,17 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 export async function updateOpportunityStage(opportunityId: string, stageId: string) {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("opportunities")
     .update({ stage_id: stageId })
     .eq("id", opportunityId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -78,7 +79,7 @@ export async function updateOpportunityProfile(
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("opportunities")
     .update({
       product: input.product || null,
@@ -89,7 +90,7 @@ export async function updateOpportunityProfile(
       expected_close_date: input.expectedCloseDate,
     })
     .eq("id", opportunityId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -125,7 +126,7 @@ export async function markOpportunityWonLost(
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("opportunities")
     .update({
       status: input.outcome,
@@ -133,7 +134,7 @@ export async function markOpportunityWonLost(
       loss_reason: input.outcome === "lost" ? (input.lossReason ?? null) : null,
     })
     .eq("id", opportunityId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -145,11 +146,11 @@ export async function deleteOpportunity(opportunityId: string) {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("opportunities")
     .delete()
     .eq("id", opportunityId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 

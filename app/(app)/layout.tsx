@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/dashboard/app-shell";
+import { ActionErrorToaster } from "@/components/ui/action-error-toaster";
 import { getNotificationSummary, syncPersonalDigest, type AppNotification } from "@/lib/data/notifications";
 import { NO_ACTIVE_ORGANIZATION, requireActiveMembership, type ActiveMembership } from "@/lib/supabase/session";
 
@@ -32,11 +33,15 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
   try {
     await syncPersonalDigest(organizationId, userId);
     notifications = await getNotificationSummary(userId);
-  } catch {
+  } catch (error) {
+    console.error("[notificações] falha ao montar o sino:", error);
     notifications = { items: [], unread: 0 };
   }
 
   return (
-    <AppShell user={{ fullName, email, role, userId }} notifications={notifications}>{children}</AppShell>
+    <>
+      <AppShell user={{ fullName, email, role, userId }} notifications={notifications}>{children}</AppShell>
+      <ActionErrorToaster />
+    </>
   );
 }

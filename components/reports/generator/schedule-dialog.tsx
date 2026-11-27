@@ -27,6 +27,7 @@ import type { GeneratorState } from "@/lib/reports/generator-state";
 import { formatDateOnly } from "@/lib/reports/period";
 import { clampDayOfMonth, computeNextRun } from "@/lib/reports/schedule";
 import { SCHEDULE_FREQUENCIES, SCHEDULE_FREQUENCY_LABEL, type ScheduleFrequency } from "@/lib/reports/types";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 
 /**
  * Agenda a recorrência do relatório.
@@ -62,7 +63,7 @@ export function ScheduleDialog({ state }: { state: GeneratorState }) {
         setNote("");
         router.push("/relatorios");
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível agendar.");
+        setError(actionErrorMessage(e, "Não foi possível agendar."));
       }
     });
   }

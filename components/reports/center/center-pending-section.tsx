@@ -11,6 +11,7 @@ import { cancelSchedule, runScheduledReport } from "@/lib/actions/reports";
 import type { ReportListItem } from "@/lib/data/reports";
 import { formatDateOnly } from "@/lib/reports/period";
 import { REPORT_TYPE_LABEL, SCHEDULE_FREQUENCY_LABEL } from "@/lib/reports/types";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 
 /**
  * Agendados e pendentes.
@@ -43,7 +44,7 @@ export function CenterPendingSection({ scheduled }: { scheduled: ReportListItem[
         await runScheduledReport(id);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível emitir.");
+        setError(actionErrorMessage(e, "Não foi possível emitir."));
       } finally {
         setBusyId(null);
       }
@@ -58,7 +59,7 @@ export function CenterPendingSection({ scheduled }: { scheduled: ReportListItem[
         await cancelSchedule(id);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível cancelar.");
+        setError(actionErrorMessage(e, "Não foi possível cancelar."));
       } finally {
         setBusyId(null);
       }

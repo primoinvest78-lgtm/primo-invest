@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { createFieldMapping, deleteFieldMapping } from "@/lib/actions/integrations";
 import type { FieldMapping } from "@/lib/data/integrations";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 import {
   FIELD_MAPPING_STATUS_LABEL,
   FIELD_MAPPING_STATUSES,
@@ -78,7 +79,7 @@ function AddMappingDialog({ integrationId }: { integrationId: string }) {
         reset();
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível salvar o mapeamento.");
+        setError(actionErrorMessage(e, "Não foi possível salvar o mapeamento."));
       }
     });
   }

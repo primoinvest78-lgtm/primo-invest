@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { updateContractBidRules } from "@/lib/actions/consortiums";
 import type { ConsortiumContract } from "@/lib/data/consortiums";
 import { DEFAULT_MODALITY_OPTIONS, getBidRules, modalityLabel } from "@/lib/utils/bid-helpers";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function BidRulesEditDialog({ contract }: { contract: ConsortiumContract }) {
   const [open, setOpen] = useState(false);
@@ -38,34 +39,40 @@ export function BidRulesEditDialog({ contract }: { contract: ConsortiumContract 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    function num(name: string): number | undefined {
-      const raw = form.get(name);
-      if (!raw) return undefined;
-      const parsed = Number(raw);
-      return Number.isFinite(parsed) ? parsed : undefined;
+      function num(name: string): number | undefined {
+        const raw = form.get(name);
+        if (!raw) return undefined;
+        const parsed = Number(raw);
+        return Number.isFinite(parsed) ? parsed : undefined;
+      }
+      function str(name: string): string | undefined {
+        const raw = String(form.get(name) ?? "").trim();
+        return raw || undefined;
+      }
+
+      await updateContractBidRules(contract.id, contract.clientId, {
+        allowedModalities: Array.from(modalities),
+        minPercentage: num("minPercentage"),
+        maxPercentage: num("maxPercentage"),
+        calculationBase: str("calculationBase"),
+        tieBreakRule: str("tieBreakRule"),
+        embeddedLimitPercentage: num("embeddedLimitPercentage"),
+        offerDeadlineDays: num("offerDeadlineDays"),
+        eligibilityRules: str("eligibilityRules"),
+        postContemplationRules: str("postContemplationRules"),
+        nextAssemblyDate: str("nextAssemblyDate"),
+      });
+
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
     }
-    function str(name: string): string | undefined {
-      const raw = String(form.get(name) ?? "").trim();
-      return raw || undefined;
-    }
-
-    await updateContractBidRules(contract.id, contract.clientId, {
-      allowedModalities: Array.from(modalities),
-      minPercentage: num("minPercentage"),
-      maxPercentage: num("maxPercentage"),
-      calculationBase: str("calculationBase"),
-      tieBreakRule: str("tieBreakRule"),
-      embeddedLimitPercentage: num("embeddedLimitPercentage"),
-      offerDeadlineDays: num("offerDeadlineDays"),
-      eligibilityRules: str("eligibilityRules"),
-      postContemplationRules: str("postContemplationRules"),
-      nextAssemblyDate: str("nextAssemblyDate"),
-    });
-
-    setLoading(false);
-    setOpen(false);
   }
 
   return (

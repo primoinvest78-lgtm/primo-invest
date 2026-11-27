@@ -25,6 +25,7 @@ import { createClientInteraction } from "@/lib/actions/client-relationship";
 import { addHouseholdMember } from "@/lib/actions/household";
 import { createOpportunityForClient } from "@/lib/actions/opportunities";
 import { OPPORTUNITY_TYPES } from "@/lib/utils/opportunity-helpers";
+import { reportActionError } from "@/lib/utils/action-error";
 
 function QuickContactDialog({ clientId }: { clientId: string }) {
   const [open, setOpen] = useState(false);
@@ -34,14 +35,20 @@ function QuickContactDialog({ clientId }: { clientId: string }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    await createClientInteraction(clientId, {
-      interactionType: type,
-      subject: String(form.get("subject") ?? ""),
-      description: String(form.get("description") ?? ""),
-    });
-    setLoading(false);
-    setOpen(false);
+    try {
+      const form = new FormData(event.currentTarget);
+      await createClientInteraction(clientId, {
+        interactionType: type,
+        subject: String(form.get("subject") ?? ""),
+        description: String(form.get("description") ?? ""),
+      });
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -83,15 +90,21 @@ function QuickOpportunityDialog({ clientId }: { clientId: string }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const value = String(form.get("estimatedValue") ?? "");
-    await createOpportunityForClient(clientId, {
-      title: String(form.get("title") ?? ""),
-      opportunityType: type,
-      estimatedValue: value ? Number(value) : null,
-    });
-    setLoading(false);
-    setOpen(false);
+    try {
+      const form = new FormData(event.currentTarget);
+      const value = String(form.get("estimatedValue") ?? "");
+      await createOpportunityForClient(clientId, {
+        title: String(form.get("title") ?? ""),
+        opportunityType: type,
+        estimatedValue: value ? Number(value) : null,
+      });
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -136,13 +149,19 @@ function QuickFamilyMemberDialog({ clientId }: { clientId: string }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    await addHouseholdMember(clientId, {
-      name: String(form.get("name") ?? ""),
-      relationship: String(form.get("relationship") ?? ""),
-    });
-    setLoading(false);
-    setOpen(false);
+    try {
+      const form = new FormData(event.currentTarget);
+      await addHouseholdMember(clientId, {
+        name: String(form.get("name") ?? ""),
+        relationship: String(form.get("relationship") ?? ""),
+      });
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

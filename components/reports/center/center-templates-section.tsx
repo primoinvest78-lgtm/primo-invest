@@ -10,6 +10,7 @@ import { deleteReportTemplate, registerTemplateUsage } from "@/lib/actions/repor
 import type { ReportTemplate } from "@/lib/data/reports";
 import { generatorHref } from "@/lib/reports/generator-state";
 import { REPORT_AUDIENCE_LABEL, REPORT_TYPE_LABEL } from "@/lib/reports/types";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 
 export function CenterTemplatesSection({ templates }: { templates: ReportTemplate[] }) {
   const router = useRouter();
@@ -47,7 +48,7 @@ export function CenterTemplatesSection({ templates }: { templates: ReportTemplat
         await deleteReportTemplate(template.id);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível remover o modelo.");
+        setError(actionErrorMessage(e, "Não foi possível remover o modelo."));
       } finally {
         setBusyId(null);
       }

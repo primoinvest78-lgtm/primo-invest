@@ -14,6 +14,7 @@ import {
 import { getCreditWorkspace } from "@/lib/data/consortium-credit";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { bestEffort, expectRows } from "@/lib/supabase/expect-rows";
 
 /**
  * Pós-contemplação: crédito, documentação, garantias, utilização,
@@ -118,13 +119,13 @@ export async function openCreditOperation(
       if (insError.code === "23505") return { ok: false, errors: ["Esta contemplação já tem operação de crédito."] };
       throw insError;
     }
-    await supabase.from("consortium_engine_events").insert({
+    await bestEffort(supabase.from("consortium_engine_events").insert({
       organization_id: organizationId,
       entity_type: "credit_operation",
       entity_id: data.id,
       event_type: "CREDIT_OPENED",
       payload: { contemplationId, ...entitlement },
-    });
+    }), "trilha de auditoria do motor");
     revalidateCredit();
     return { ok: true, data: { id: data.id as string }, message: entitlement.explanation.join(" ") };
   });
@@ -172,19 +173,19 @@ export async function decideCreditRequirement(
       return { ok: false, errors: ["Aprovar ou dispensar requisito exige papel de governança."] };
     }
     const supabase = await createClient();
-    const { error } = await supabase
+    const { error } = await expectRows(supabase
       .from("consortium_credit_requirements")
       .update({ status: input.status, applies: input.applies, notes: input.notes.trim() || null, decided_by: userId, decided_at: new Date().toISOString() })
       .eq("id", requirementId)
-      .eq("organization_id", organizationId);
+      .eq("organization_id", organizationId));
     if (error) throw error;
-    await supabase.from("consortium_engine_events").insert({
+    await bestEffort(supabase.from("consortium_engine_events").insert({
       organization_id: organizationId,
       entity_type: "credit_requirement",
       entity_id: requirementId,
       event_type: `REQUIREMENT_${input.status}`,
       payload: { operationId, applies: input.applies, notes: input.notes },
-    });
+    }), "trilha de auditoria do motor");
     revalidateCredit(operationId);
     return { ok: true };
   });
@@ -216,10 +217,10 @@ export async function requestRequirementDocument(operationId: string, requiremen
       .select("id")
       .single();
     if (error) throw error;
-    const { error: upError } = await supabase
+    const { error: upError } = await expectRows(supabase
       .from("consortium_credit_requirements")
       .update({ document_request_id: data.id })
-      .eq("id", requirementId);
+      .eq("id", requirementId));
     if (upError) throw upError;
     revalidateCredit(operationId);
     revalidatePath("/documentos/documentos");
@@ -255,7 +256,7 @@ export async function decideGuarantee(operationId: string, guaranteeId: string, 
   return run(async () => {
     const { organizationId, userId } = await guard(["APPROVED", "REJECTED", "RELEASED"].includes(status) ? "govern" : "operate");
     const supabase = await createClient();
-    const { error } = await supabase
+    const { error } = await expectRows(supabase
       .from("consortium_guarantees")
       .update({
         status,
@@ -263,15 +264,15 @@ export async function decideGuarantee(operationId: string, guaranteeId: string, 
         ...(status === "APPROVED" ? { approved_by: userId, approved_at: new Date().toISOString() } : {}),
       })
       .eq("id", guaranteeId)
-      .eq("organization_id", organizationId);
+      .eq("organization_id", organizationId));
     if (error) throw error;
-    await supabase.from("consortium_engine_events").insert({
+    await bestEffort(supabase.from("consortium_engine_events").insert({
       organization_id: organizationId,
       entity_type: "guarantee",
       entity_id: guaranteeId,
       event_type: `GUARANTEE_${status}`,
       payload: { operationId, notes },
-    });
+    }), "trilha de auditoria do motor");
     revalidateCredit(operationId);
     return { ok: true };
   });
@@ -298,15 +299,15 @@ export async function transitionCredit(operationId: string, to: CreditStatus): P
     if (to === "APPROVED") Object.assign(patch, { approved_by: userId, approved_at: now });
     if (to === "AVAILABLE") patch.available_at = now;
     if (to === "CLOSED") patch.closed_at = now;
-    const { error } = await supabase.from("consortium_credit_operations").update(patch).eq("id", operationId).eq("organization_id", organizationId);
+    const { error } = await expectRows(supabase.from("consortium_credit_operations").update(patch).eq("id", operationId).eq("organization_id", organizationId));
     if (error) throw error;
-    await supabase.from("consortium_engine_events").insert({
+    await bestEffort(supabase.from("consortium_engine_events").insert({
       organization_id: organizationId,
       entity_type: "credit_operation",
       entity_id: operationId,
       event_type: `CREDIT_${to}`,
       payload: { from: ws.operation.status, to },
-    });
+    }), "trilha de auditoria do motor");
     revalidateCredit(operationId);
     const warnings = to === "APPROVED" || to === "AVAILABLE" ? evaluateRequirementGate(ws.requirements, to).warnings : [];
     return { ok: true, message: warnings.length ? `Avançado com alerta: ${warnings.map((w) => w.title).join(", ")} (recomendado).` : undefined };

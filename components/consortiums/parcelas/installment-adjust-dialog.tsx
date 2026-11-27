@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { recordInstallmentAdjustment } from "@/lib/actions/consortiums";
 import type { ConsortiumInstallment } from "@/lib/data/consortiums";
 import { formatCurrencyBRL } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function InstallmentAdjustDialog({ installment }: { installment: ConsortiumInstallment }) {
   const [open, setOpen] = useState(false);
@@ -24,16 +25,22 @@ export function InstallmentAdjustDialog({ installment }: { installment: Consorti
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await recordInstallmentAdjustment(installment.id, installment.contractId, installment.clientId, {
-      newAmount: Number(form.get("newAmount") ?? 0),
-      reason: String(form.get("reason") ?? ""),
-      contractualReference: String(form.get("contractualReference") ?? ""),
-    });
+      await recordInstallmentAdjustment(installment.id, installment.contractId, installment.clientId, {
+        newAmount: Number(form.get("newAmount") ?? 0),
+        reason: String(form.get("reason") ?? ""),
+        contractualReference: String(form.get("contractualReference") ?? ""),
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

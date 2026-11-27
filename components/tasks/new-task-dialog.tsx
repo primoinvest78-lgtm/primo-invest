@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createTask } from "@/lib/actions/tasks";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function NewTaskDialog({
   clientId,
@@ -39,21 +40,27 @@ export function NewTaskDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const dueAt = String(form.get("dueAt") ?? "");
+    try {
+      const form = new FormData(event.currentTarget);
+      const dueAt = String(form.get("dueAt") ?? "");
 
-    await createTask({
-      title: String(form.get("title") ?? ""),
-      dueAt: dueAt ? new Date(dueAt).toISOString() : null,
-      priority,
-      clientId,
-      opportunityId,
-      leadId,
-      consortiumContractId,
-    });
+      await createTask({
+        title: String(form.get("title") ?? ""),
+        dueAt: dueAt ? new Date(dueAt).toISOString() : null,
+        priority,
+        clientId,
+        opportunityId,
+        leadId,
+        consortiumContractId,
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

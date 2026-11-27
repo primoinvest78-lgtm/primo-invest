@@ -10,6 +10,7 @@ import { getActiveExtractionProvider, type ExtractedPaymentData } from "@/lib/pa
 import { canAccessPayments } from "@/lib/payments/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 function revalidatePayments() {
   revalidatePath("/pagamentos");
@@ -128,13 +129,14 @@ async function runMatchingAndDecide(organizationId: string, evidenceId: string, 
     : false;
 
   if (isDuplicateTransaction) {
-    await supabase.from("payment_evidences").update({ status: "duplicado" }).eq("id", evidenceId);
-    await supabase.from("payment_exceptions").insert({
+    await setEvidenceStatus(supabase, evidenceId, "duplicado");
+    const { error: exceptionError } = await supabase.from("payment_exceptions").insert({
       organization_id: organizationId,
       evidence_id: evidenceId,
       exception_type: "comprovante_duplicado",
       details: `Identificador de transação "${extracted.transactionId}" já usado em outro comprovante.`,
     });
+    if (exceptionError) throw exceptionError;
     return { status: "duplicado" as const, confidence: null };
   }
 
@@ -198,19 +200,30 @@ async function runMatchingAndDecide(organizationId: string, evidenceId: string, 
   }
 
   if (!top || top.confidence === "baixa") {
-    await supabase.from("payment_evidences").update({ status: "excecao" }).eq("id", evidenceId);
+    await setEvidenceStatus(supabase, evidenceId, "excecao");
     const exceptionType = top?.divergences[0] ?? "transacao_nao_encontrada";
-    await supabase.from("payment_exceptions").insert({
+    const { error: exceptionError } = await supabase.from("payment_exceptions").insert({
       organization_id: organizationId,
       evidence_id: evidenceId,
       exception_type: exceptionType,
       details: top?.reasons.join(" ") ?? "Nenhum candidato de correspondência foi encontrado.",
     });
+    if (exceptionError) throw exceptionError;
     return { status: "excecao" as const, confidence: top?.confidence ?? "baixa" };
   }
 
-  await supabase.from("payment_evidences").update({ status: "aguardando_revisao" }).eq("id", evidenceId);
+  await setEvidenceStatus(supabase, evidenceId, "aguardando_revisao");
   return { status: "aguardando_revisao" as const, confidence: top.confidence };
+}
+
+/** Sem esta checagem o comprovante ficava preso em "processando" sem ninguém saber. */
+async function setEvidenceStatus(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  evidenceId: string,
+  status: "duplicado" | "excecao" | "aguardando_revisao",
+) {
+  const { error } = await expectRows(supabase.from("payment_evidences").update({ status }).eq("id", evidenceId));
+  if (error) throw error;
 }
 
 /** Confirmar manualmente um candidato específico gerado pelo motor. */
@@ -273,10 +286,10 @@ export async function rejectPaymentEvidence(evidenceId: string, reason: string) 
   assertAccess(role);
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("payment_evidences")
     .update({ status: "rejeitado", rejection_reason: reason })
-    .eq("id", evidenceId);
+    .eq("id", evidenceId));
   if (error) throw error;
 
   revalidatePayments();
@@ -287,7 +300,7 @@ export async function markPaymentDuplicate(evidenceId: string, details: string) 
   assertAccess(role);
   const supabase = await createClient();
 
-  const { error } = await supabase.from("payment_evidences").update({ status: "duplicado" }).eq("id", evidenceId);
+  const { error } = await expectRows(supabase.from("payment_evidences").update({ status: "duplicado" }).eq("id", evidenceId));
   if (error) throw error;
 
   const { error: exError } = await supabase.from("payment_exceptions").insert({
@@ -306,10 +319,10 @@ export async function resolvePaymentException(exceptionId: string) {
   assertAccess(role);
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("payment_exceptions")
     .update({ status: "resolvida", resolved_by: userId, resolved_at: new Date().toISOString() })
-    .eq("id", exceptionId);
+    .eq("id", exceptionId));
   if (error) throw error;
 
   revalidatePayments();

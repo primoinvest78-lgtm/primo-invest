@@ -6,6 +6,7 @@ import { catalogEntry } from "@/lib/integrations/catalog";
 import { assertCanAccessIntegrations } from "@/lib/integrations/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 function revalidateIntegrationPaths(integrationId?: string) {
   revalidatePath("/integracoes");
@@ -31,7 +32,7 @@ export async function configureIntegration(input: {
   assertCanAccessIntegrations(role);
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("integration_connections")
     .update({
       environment: input.environment,
@@ -40,7 +41,7 @@ export async function configureIntegration(input: {
       has_credentials: input.hasCredentials,
     })
     .eq("id", input.integrationId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -52,11 +53,11 @@ export async function activateIntegration(integrationId: string) {
   assertCanAccessIntegrations(role);
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("integration_connections")
     .update({ status: "active", activated_at: new Date().toISOString(), activated_by: userId })
     .eq("id", integrationId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -68,11 +69,11 @@ export async function deactivateIntegration(integrationId: string) {
   assertCanAccessIntegrations(role);
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("integration_connections")
     .update({ status: "inactive" })
     .eq("id", integrationId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -155,11 +156,11 @@ export async function acknowledgeAlert(alertId: string, integrationId?: string) 
   assertCanAccessIntegrations(role);
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("integration_alerts")
     .update({ status: "acknowledged" })
     .eq("id", alertId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -171,11 +172,11 @@ export async function resolveAlert(alertId: string, integrationId?: string) {
   assertCanAccessIntegrations(role);
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("integration_alerts")
     .update({ status: "resolved", resolved_at: new Date().toISOString(), resolved_by: userId })
     .eq("id", alertId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -221,11 +222,11 @@ export async function deleteFieldMapping(mappingId: string, integrationId: strin
   assertCanAccessIntegrations(role);
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("integration_field_mappings")
     .delete()
     .eq("id", mappingId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 

@@ -32,6 +32,7 @@ import {
   runBidSimulation,
 } from "@/lib/utils/bid-helpers";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 type Step = "contract" | "offer" | "review" | "done";
 
@@ -74,19 +75,24 @@ export function BidOfferDialog({ contracts }: { contracts: ConsortiumContract[] 
   async function handleConfirm() {
     if (!contract || !simulation) return;
     setLoading(true);
+    try {
+      const created = await addBid(contract.id, contract.clientId, {
+        bidType: modality,
+        bidAmount: simulation.bidValue,
+        bidPercentage: simulation.bidPercentage,
+        bidDate,
+        result: "pending",
+        notes: "",
+      });
 
-    const created = await addBid(contract.id, contract.clientId, {
-      bidType: modality,
-      bidAmount: simulation.bidValue,
-      bidPercentage: simulation.bidPercentage,
-      bidDate,
-      result: "pending",
-      notes: "",
-    });
-
-    setProtocol(protocolFor({ id: created.id }));
-    setLoading(false);
-    setStep("done");
+      setProtocol(protocolFor({ id: created.id }));
+      setLoading(false);
+      setStep("done");
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

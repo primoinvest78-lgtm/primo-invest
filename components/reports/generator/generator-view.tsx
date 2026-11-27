@@ -39,6 +39,7 @@ import {
   type GeneratorState,
 } from "@/lib/reports/generator-state";
 import { periodPresets } from "@/lib/reports/period";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 import {
   INTERNAL_ONLY_TYPES,
   REPORT_AUDIENCE_LABEL,
@@ -185,7 +186,7 @@ export function GeneratorView({
         setPreview(result);
         setStep(4);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível montar a prévia.");
+        setError(actionErrorMessage(e, "Não foi possível montar a prévia."));
       }
     });
   }
@@ -200,7 +201,7 @@ export function GeneratorView({
         const { id } = await generateReport(state);
         router.push(`/relatorios/${id}`);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível gerar o relatório.");
+        setError(actionErrorMessage(e, "Não foi possível gerar o relatório."));
       }
     });
   }

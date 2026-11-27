@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { deleteReport, regenerateReport } from "@/lib/actions/reports";
 import type { ReportDetail } from "@/lib/data/reports";
 import { generatorHref } from "@/lib/reports/generator-state";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 
 export function ReportActions({ report, canDelete }: { report: ReportDetail; canDelete: boolean }) {
   const router = useRouter();
@@ -36,7 +37,7 @@ export function ReportActions({ report, canDelete }: { report: ReportDetail; can
         await regenerateReport(report.id);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível reemitir.");
+        setError(actionErrorMessage(e, "Não foi possível reemitir."));
       }
     });
   }
@@ -48,7 +49,7 @@ export function ReportActions({ report, canDelete }: { report: ReportDetail; can
         await deleteReport(report.id);
         router.push("/relatorios/historico");
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível excluir.");
+        setError(actionErrorMessage(e, "Não foi possível excluir."));
         setConfirmingDelete(false);
       }
     });

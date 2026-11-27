@@ -33,6 +33,7 @@ import {
   protocolFor,
 } from "@/lib/utils/bid-helpers";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 function BidFormDialog({
   contract,
@@ -55,27 +56,33 @@ function BidFormDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const bidAmount = form.get("bidAmount");
-    const bidPercentage = form.get("bidPercentage");
+    try {
+      const form = new FormData(event.currentTarget);
+      const bidAmount = form.get("bidAmount");
+      const bidPercentage = form.get("bidPercentage");
 
-    const input = {
-      bidType,
-      bidAmount: bidAmount ? Number(bidAmount) : null,
-      bidPercentage: bidPercentage ? Number(bidPercentage) : null,
-      bidDate: String(form.get("bidDate") ?? "") || null,
-      result,
-      notes: String(form.get("notes") ?? ""),
-    };
+      const input = {
+        bidType,
+        bidAmount: bidAmount ? Number(bidAmount) : null,
+        bidPercentage: bidPercentage ? Number(bidPercentage) : null,
+        bidDate: String(form.get("bidDate") ?? "") || null,
+        result,
+        notes: String(form.get("notes") ?? ""),
+      };
 
-    if (bid) {
-      await updateBid(bid.id, contract.id, contract.clientId, input);
-    } else {
-      await addBid(contract.id, contract.clientId, input);
+      if (bid) {
+        await updateBid(bid.id, contract.id, contract.clientId, input);
+      } else {
+        await addBid(contract.id, contract.clientId, input);
+      }
+
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-    setOpen(false);
   }
 
   return (

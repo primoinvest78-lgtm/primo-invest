@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { deleteGoal } from "@/lib/actions/goals";
 import type { GoalDetail } from "@/lib/data/wealth";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function GoalDeleteDialog({ goal }: { goal: GoalDetail }) {
   const [open, setOpen] = useState(false);
@@ -21,9 +22,15 @@ export function GoalDeleteDialog({ goal }: { goal: GoalDetail }) {
 
   async function handleConfirm() {
     setLoading(true);
-    await deleteGoal(goal.id);
-    setLoading(false);
-    setOpen(false);
+    try {
+      await deleteGoal(goal.id);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível excluir. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

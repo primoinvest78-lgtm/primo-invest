@@ -33,6 +33,7 @@ import {
   isEffectivelyOverdue,
 } from "@/lib/utils/installment-helpers";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 function AddInstallmentDialog({ contract }: { contract: ConsortiumContract }) {
   const [open, setOpen] = useState(false);
@@ -42,21 +43,27 @@ function AddInstallmentDialog({ contract }: { contract: ConsortiumContract }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const paidAmount = form.get("paidAmount");
-    const paidAt = String(form.get("paidAt") ?? "");
+    try {
+      const form = new FormData(event.currentTarget);
+      const paidAmount = form.get("paidAmount");
+      const paidAt = String(form.get("paidAt") ?? "");
 
-    await addInstallment(contract.id, contract.clientId, {
-      installmentNumber: Number(form.get("installmentNumber") ?? 0),
-      dueDate: String(form.get("dueDate") ?? "") || null,
-      amount: Number(form.get("amount") ?? 0),
-      paidAmount: paidAmount ? Number(paidAmount) : null,
-      paidAt: paidAt || null,
-      status,
-    });
+      await addInstallment(contract.id, contract.clientId, {
+        installmentNumber: Number(form.get("installmentNumber") ?? 0),
+        dueDate: String(form.get("dueDate") ?? "") || null,
+        amount: Number(form.get("amount") ?? 0),
+        paidAmount: paidAmount ? Number(paidAmount) : null,
+        paidAt: paidAt || null,
+        status,
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

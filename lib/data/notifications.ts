@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { bestEffort } from "@/lib/supabase/expect-rows";
 
 /**
  * Notificações internas. Cada pessoa só enxerga as próprias (RLS).
@@ -80,11 +81,14 @@ export async function syncPersonalDigest(organizationId: string, userId: string)
   const supabase = await createClient();
 
   // Limpeza automática: avisos já lidos há mais de 30 dias não acumulam.
-  await supabase
-    .from("notifications")
-    .delete()
-    .eq("user_id", userId)
-    .lt("read_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
+  await bestEffort(
+    supabase
+      .from("notifications")
+      .delete()
+      .eq("user_id", userId)
+      .lt("read_at", new Date(Date.now() - 30 * 86_400_000).toISOString()),
+    "limpeza de avisos lidos há mais de 30 dias",
+  );
   const today = todayInBrasilia();
   const startOfToday = `${today}T00:00:00-03:00`;
   const startOfTomorrow = new Date(Date.parse(startOfToday) + 86_400_000).toISOString();
@@ -96,7 +100,10 @@ export async function syncPersonalDigest(organizationId: string, userId: string)
     .eq("assigned_to", userId)
     .not("status", "in", "(completed,cancelled)")
     .lt("due_at", startOfTomorrow);
-  if (error) return;
+  if (error) {
+    console.error("[notificações] resumo do dia não pôde ler as tarefas:", error.code, error.message);
+    return;
+  }
   const rows = (data ?? []) as { id: string; due_at: string; status: string }[];
   const startMs = Date.parse(startOfToday);
   const overdue = rows.filter((t) => Date.parse(t.due_at) < startMs).length;
@@ -130,6 +137,9 @@ export async function syncPersonalDigest(organizationId: string, userId: string)
     });
   }
   if (inserts.length) {
-    await supabase.from("notifications").upsert(inserts, { onConflict: "user_id,dedupe_key", ignoreDuplicates: true });
+    await bestEffort(
+      supabase.from("notifications").upsert(inserts, { onConflict: "user_id,dedupe_key", ignoreDuplicates: true }),
+      "resumo pessoal do dia",
+    );
   }
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 export async function recordClientDocument(input: {
   clientId: string;
@@ -59,11 +60,11 @@ export async function deleteClientDocument(
     if (storageError) throw storageError;
   }
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("documents")
     .delete()
     .eq("id", documentId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -165,7 +166,10 @@ export async function addDocumentVersion(
 
   // storage_path "oficial" do documento passa a ser a versão mais
   // recente, pra downloads/preview padrão sempre pegarem a atual.
-  await supabase.from("documents").update({ storage_path: input.storagePath }).eq("id", documentId);
+  const { error: pathError } = await expectRows(
+    supabase.from("documents").update({ storage_path: input.storagePath }).eq("id", documentId),
+  );
+  if (pathError) throw pathError;
 
   revalidatePath("/documentos/cofre");
   return { versionNumber: nextVersion };
@@ -178,7 +182,7 @@ export async function updateDocumentMetadata(
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("documents")
     .update({
       category: input.category,
@@ -187,7 +191,7 @@ export async function updateDocumentMetadata(
       status: input.status,
     })
     .eq("id", documentId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -204,7 +208,7 @@ export async function deleteVaultDocument(documentId: string, clientId: string |
     if (storageError) throw storageError;
   }
 
-  const { error } = await supabase.from("documents").delete().eq("id", documentId).eq("organization_id", organizationId);
+  const { error } = await expectRows(supabase.from("documents").delete().eq("id", documentId).eq("organization_id", organizationId));
   if (error) throw error;
 
   revalidatePath("/documentos/cofre");
@@ -311,7 +315,7 @@ export async function removeDocumentRelationship(relationshipId: string) {
   await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase.from("document_relationships").delete().eq("id", relationshipId);
+  const { error } = await expectRows(supabase.from("document_relationships").delete().eq("id", relationshipId));
   if (error) throw error;
 
   revalidatePath("/documentos/cofre");

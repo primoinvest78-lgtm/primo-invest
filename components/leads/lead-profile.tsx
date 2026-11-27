@@ -42,6 +42,7 @@ import {
   type LeadScorable,
 } from "@/lib/utils/lead-score";
 import { formatCurrencyBRL, formatDate, formatDateTime } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 const INTERACTION_LABEL: Record<string, string> = {
   call: "Ligação",
@@ -67,16 +68,22 @@ function NewInteractionDialog({ leadId }: { leadId: string }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await createInteraction(leadId, {
-      interactionType: type,
-      subject: String(form.get("subject") ?? ""),
-      description: String(form.get("description") ?? ""),
-    });
+      await createInteraction(leadId, {
+        interactionType: type,
+        subject: String(form.get("subject") ?? ""),
+        description: String(form.get("description") ?? ""),
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -120,15 +127,21 @@ function NewLeadNoteDialog({ leadId }: { leadId: string }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await createLeadNote(leadId, {
-      title: String(form.get("title") ?? ""),
-      content: String(form.get("content") ?? ""),
-    });
+      await createLeadNote(leadId, {
+        title: String(form.get("title") ?? ""),
+        content: String(form.get("content") ?? ""),
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -159,19 +172,25 @@ function EditLeadProfileDialog({ lead }: { lead: LeadProfile }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const netWorth = String(form.get("estimatedNetWorth") ?? "");
+    try {
+      const form = new FormData(event.currentTarget);
+      const netWorth = String(form.get("estimatedNetWorth") ?? "");
 
-    await updateLeadProfile(lead.id, {
-      source: String(form.get("source") ?? "") || null,
-      interest: String(form.get("interest") ?? "") || null,
-      productInterest: String(form.get("productInterest") ?? "") || null,
-      estimatedNetWorth: netWorth ? Number(netWorth) : null,
-      objective: String(form.get("objective") ?? "") || null,
-    });
+      await updateLeadProfile(lead.id, {
+        source: String(form.get("source") ?? "") || null,
+        interest: String(form.get("interest") ?? "") || null,
+        productInterest: String(form.get("productInterest") ?? "") || null,
+        estimatedNetWorth: netWorth ? Number(netWorth) : null,
+        objective: String(form.get("objective") ?? "") || null,
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -293,13 +312,23 @@ export function LeadProfileView({ lead }: { lead: LeadProfile }) {
 
   async function handleConvert() {
     setConverting(true);
-    const clientId = await convertLeadToClient(lead.id);
-    router.push(`/clientes/${clientId}`);
+    try {
+      const clientId = await convertLeadToClient(lead.id);
+      router.push(`/clientes/${clientId}`);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setConverting(false);
+    }
   }
 
   async function handleDeleteTask(taskId: string) {
-    await deleteTask(taskId, { leadId: lead.id });
-    router.refresh();
+    try {
+      await deleteTask(taskId, { leadId: lead.id });
+      router.refresh();
+    } catch (error) {
+      reportActionError(error, "Não foi possível excluir. Tente de novo.");
+    }
   }
 
   async function handleDeleteLead() {

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { updateAccount } from "@/lib/actions/accounts";
 import type { AccountDetail } from "@/lib/data/wealth";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function AccountEditDialog({
   account,
@@ -38,19 +39,25 @@ export function AccountEditDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await updateAccount(account.id, {
-      accountName: String(form.get("accountName") ?? ""),
-      institutionName: String(form.get("institutionName") ?? ""),
-      accountType: String(form.get("accountType") ?? ""),
-      currency: String(form.get("currency") ?? "BRL"),
-      status,
-      clientId: clientId === "none" ? null : clientId,
-    });
+      await updateAccount(account.id, {
+        accountName: String(form.get("accountName") ?? ""),
+        institutionName: String(form.get("institutionName") ?? ""),
+        accountType: String(form.get("accountType") ?? ""),
+        currency: String(form.get("currency") ?? "BRL"),
+        status,
+        clientId: clientId === "none" ? null : clientId,
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

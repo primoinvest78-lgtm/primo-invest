@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 function revalidateTaskPaths(paths: {
   clientId?: string | null;
@@ -27,11 +28,11 @@ export async function completeTask(
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("tasks")
     .update({ status: "completed" })
     .eq("id", taskId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -101,11 +102,11 @@ export async function updateTask(
   if (input.assignedTo !== undefined) updates.assigned_to = input.assignedTo;
   if (input.status !== undefined) updates.status = input.status;
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("tasks")
     .update(updates)
     .eq("id", taskId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -119,11 +120,11 @@ export async function deleteTask(
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("tasks")
     .delete()
     .eq("id", taskId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 

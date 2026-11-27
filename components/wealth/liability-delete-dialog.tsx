@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { deleteLiability } from "@/lib/actions/liabilities";
 import type { LiabilityDetail } from "@/lib/data/wealth";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function LiabilityDeleteDialog({ liability }: { liability: LiabilityDetail }) {
   const [open, setOpen] = useState(false);
@@ -21,9 +22,15 @@ export function LiabilityDeleteDialog({ liability }: { liability: LiabilityDetai
 
   async function handleConfirm() {
     setLoading(true);
-    await deleteLiability(liability.id);
-    setLoading(false);
-    setOpen(false);
+    try {
+      await deleteLiability(liability.id);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível excluir. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

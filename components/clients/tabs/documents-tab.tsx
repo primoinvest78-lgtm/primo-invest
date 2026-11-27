@@ -8,6 +8,7 @@ import { deleteClientDocument, recordClientDocument } from "@/lib/actions/docume
 import { createClient } from "@/lib/supabase/client";
 import type { ClientProfile } from "@/lib/data/clients";
 import { formatDate } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 function formatBytes(bytes: number | null): string {
   if (!bytes) return "—";
@@ -32,11 +33,21 @@ export function DocumentsTab({
     if (!window.confirm(`Excluir "${doc.name}"? Essa ação não pode ser desfeita.`)) return;
 
     setDeletedIds((prev) => new Set(prev).add(doc.id));
-    await deleteClientDocument(
-      doc.id,
-      client.id,
-      doc.document_versions.map((v) => v.storage_path),
-    );
+    try {
+      await deleteClientDocument(
+        doc.id,
+        client.id,
+        doc.document_versions.map((v) => v.storage_path),
+      );
+    } catch (error) {
+      reportActionError(error, "Não foi possível excluir. Tente de novo.");
+      // O servidor recusou: o item volta para a tela.
+      setDeletedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(doc.id);
+        return next;
+      });
+    }
   }
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {

@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { negotiateInstallment } from "@/lib/actions/consortiums";
 import type { ConsortiumInstallment } from "@/lib/data/consortiums";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function InstallmentNegotiateDialog({ installment }: { installment: ConsortiumInstallment }) {
   const [open, setOpen] = useState(false);
@@ -24,16 +25,22 @@ export function InstallmentNegotiateDialog({ installment }: { installment: Conso
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await negotiateInstallment(installment.id, installment.contractId, installment.clientId, {
-      newDueDate: String(form.get("newDueDate") ?? ""),
-      condition: String(form.get("condition") ?? ""),
-      notes: String(form.get("notes") ?? ""),
-    });
+      await negotiateInstallment(installment.id, installment.contractId, installment.clientId, {
+        newDueDate: String(form.get("newDueDate") ?? ""),
+        condition: String(form.get("condition") ?? ""),
+        notes: String(form.get("notes") ?? ""),
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

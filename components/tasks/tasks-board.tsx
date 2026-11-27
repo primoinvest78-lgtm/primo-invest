@@ -10,6 +10,7 @@ import { TaskEditDialog } from "@/components/tasks/task-edit-dialog";
 import { completeTask, deleteTask } from "@/lib/actions/tasks";
 import type { TaskFormOptions, TaskItem } from "@/lib/data/tasks";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 import {
   CATEGORY_LABEL,
   PRIORITY_BADGE_CLASS,
@@ -37,22 +38,34 @@ function TaskRow({
 
   async function handleComplete() {
     setBusy(true);
-    await completeTask(task.id, {
-      clientId: task.clientId ?? undefined,
-      opportunityId: task.opportunityId ?? undefined,
-      leadId: task.leadId ?? undefined,
-    });
-    onRemove(task.id);
+    try {
+      await completeTask(task.id, {
+        clientId: task.clientId ?? undefined,
+        opportunityId: task.opportunityId ?? undefined,
+        leadId: task.leadId ?? undefined,
+      });
+      onRemove(task.id);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleDelete() {
     setBusy(true);
-    await deleteTask(task.id, {
-      clientId: task.clientId ?? undefined,
-      opportunityId: task.opportunityId ?? undefined,
-      leadId: task.leadId ?? undefined,
-    });
-    onRemove(task.id);
+    try {
+      await deleteTask(task.id, {
+        clientId: task.clientId ?? undefined,
+        opportunityId: task.opportunityId ?? undefined,
+        leadId: task.leadId ?? undefined,
+      });
+      onRemove(task.id);
+    } catch (error) {
+      reportActionError(error, "Não foi possível excluir. Tente de novo.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

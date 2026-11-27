@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { configureIntegration } from "@/lib/actions/integrations";
 import type { IntegrationRow } from "@/lib/data/integrations";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 import {
   ENVIRONMENT_LABEL,
   ENVIRONMENTS,
@@ -72,7 +73,7 @@ export function ConfigureDialog({
         setOpen(false);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível salvar a configuração.");
+        setError(actionErrorMessage(e, "Não foi possível salvar a configuração."));
       }
     });
   }

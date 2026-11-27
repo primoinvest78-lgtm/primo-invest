@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { updateGoal } from "@/lib/actions/goals";
 import type { GoalDetail } from "@/lib/data/wealth";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function GoalEditDialog({
   goal,
@@ -39,22 +40,28 @@ export function GoalEditDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const targetDate = String(form.get("targetDate") ?? "");
+    try {
+      const form = new FormData(event.currentTarget);
+      const targetDate = String(form.get("targetDate") ?? "");
 
-    await updateGoal(goal.id, {
-      name: String(form.get("name") ?? ""),
-      goalType: String(form.get("goalType") ?? ""),
-      targetAmount: Number(form.get("targetAmount") ?? 0),
-      currentAmount: Number(form.get("currentAmount") ?? 0),
-      targetDate: targetDate || null,
-      priority,
-      status,
-      clientId: clientId === "none" ? null : clientId,
-    });
+      await updateGoal(goal.id, {
+        name: String(form.get("name") ?? ""),
+        goalType: String(form.get("goalType") ?? ""),
+        targetAmount: Number(form.get("targetAmount") ?? 0),
+        currentAmount: Number(form.get("currentAmount") ?? 0),
+        targetDate: targetDate || null,
+        priority,
+        status,
+        clientId: clientId === "none" ? null : clientId,
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

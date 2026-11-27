@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createTask } from "@/lib/actions/tasks";
 import type { TaskFormOptions } from "@/lib/data/tasks";
 import { CREATABLE_PRIORITIES, PRIORITY_LABEL, TASK_CATEGORIES } from "@/lib/utils/task-helpers";
+import { reportActionError } from "@/lib/utils/action-error";
 
 const NONE = "none";
 
@@ -50,25 +51,31 @@ export function TaskCreateDialog({ options }: { options: TaskFormOptions }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const dueAt = String(form.get("dueAt") ?? "");
+    try {
+      const form = new FormData(event.currentTarget);
+      const dueAt = String(form.get("dueAt") ?? "");
 
-    await createTask({
-      title: String(form.get("title") ?? ""),
-      description: String(form.get("description") ?? "") || null,
-      dueAt: dueAt ? new Date(dueAt).toISOString() : null,
-      priority,
-      category: category === NONE ? null : category,
-      clientId: clientId === NONE ? undefined : clientId,
-      assignedTo: advisorId === NONE ? null : advisorId,
-      opportunityId: opportunityId === NONE ? undefined : opportunityId,
-      leadId: leadId === NONE ? undefined : leadId,
-      consortiumContractId: consortiumId === NONE ? null : consortiumId,
-    });
+      await createTask({
+        title: String(form.get("title") ?? ""),
+        description: String(form.get("description") ?? "") || null,
+        dueAt: dueAt ? new Date(dueAt).toISOString() : null,
+        priority,
+        category: category === NONE ? null : category,
+        clientId: clientId === NONE ? undefined : clientId,
+        assignedTo: advisorId === NONE ? null : advisorId,
+        opportunityId: opportunityId === NONE ? undefined : opportunityId,
+        leadId: leadId === NONE ? undefined : leadId,
+        consortiumContractId: consortiumId === NONE ? null : consortiumId,
+      });
 
-    setLoading(false);
-    setOpen(false);
-    reset();
+      setLoading(false);
+      setOpen(false);
+      reset();
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

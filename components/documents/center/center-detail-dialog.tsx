@@ -22,6 +22,7 @@ import {
   typeLabel,
 } from "@/lib/utils/document-center-helpers";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 function Field({ label, value }: { label: string; value: string | null }) {
   return (
@@ -53,16 +54,24 @@ function DetailBody({ row }: { row: DocumentCenterRow }) {
 
   async function handleView() {
     if (!storagePath || !row.documentId) return;
-    const { url } = await getDocumentSignedUrl(storagePath, false);
-    await logDocumentAccess(row.documentId, "view");
-    window.open(url, "_blank", "noopener,noreferrer");
+    try {
+      const { url } = await getDocumentSignedUrl(storagePath, false);
+      await logDocumentAccess(row.documentId, "view");
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      reportActionError(error, "Não foi possível carregar as informações. Tente de novo.");
+    }
   }
 
   async function handleDownload() {
     if (!storagePath || !row.documentId) return;
-    const { url } = await getDocumentSignedUrl(storagePath, true);
-    await logDocumentAccess(row.documentId, "download");
-    window.open(url, "_blank", "noopener,noreferrer");
+    try {
+      const { url } = await getDocumentSignedUrl(storagePath, true);
+      await logDocumentAccess(row.documentId, "download");
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      reportActionError(error, "Não foi possível carregar as informações. Tente de novo.");
+    }
   }
 
   const status = computeCenterStatus(row);

@@ -119,6 +119,14 @@ Ações gerais:
 
 Notificações antigas já lidas também são limpas automaticamente com o tempo.
 
+### 5.4 Aviso de falha
+
+Quando uma ação não pode ser concluída — salvar, excluir, mover um cartão, concluir uma tarefa —, aparece no **topo da tela** um aviso com borda vermelha explicando o que houve. Ele some sozinho depois de alguns segundos ou pelo **X**.
+
+- O botão volta ao normal, para você tentar de novo.
+- Em exclusões e nos quadros (Leads e Oportunidades), o item **volta para onde estava**: o que você vê na tela é o que está gravado.
+- *"Nenhum registro foi alterado…"* significa que o registro já tinha sido removido por outra pessoa ou que o seu perfil não pode fazer essa alteração. Fale com um Administrador se precisar do acesso.
+
 ---
 
 ## 6. Perguntas frequentes
@@ -128,6 +136,9 @@ Peça a um Administrador para liberar o seu e-mail, ou clique em **Sair e entrar
 
 **Zerar notificações apaga minhas tarefas?**
 Não. Apaga só os avisos. Tarefas, documentos e demais registros continuam iguais.
+
+**Apareceu "Nenhum registro foi alterado". Perdi algo?**
+Não. Nada foi gravado nem apagado — o sistema avisa justamente para a tela não mostrar uma alteração que não aconteceu. Recarregue a página para ver o estado atual.
 
 **Não recebi o e-mail de recuperação.**
 Confira o spam e se o e-mail digitado é o da sua conta. Se a sua conta usa só o Google, entre com **Entrar com Google**.

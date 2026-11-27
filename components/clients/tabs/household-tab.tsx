@@ -8,6 +8,7 @@ import { useState } from "react";
 import { removeHouseholdMember, updateHouseholdMemberRelationship } from "@/lib/actions/household";
 import type { ClientProfile } from "@/lib/data/clients";
 import { formatCurrencyBRL } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 function memberWealth(member: NonNullable<ClientProfile["household"]>["household_members"][number]) {
   if (!member.client) return 0;
@@ -46,7 +47,17 @@ export function HouseholdTab({ client }: { client: ClientProfile }) {
   async function handleRemove(memberId: string) {
     if (!window.confirm("Remover este membro do núcleo familiar?")) return;
     setDeletedIds((prev) => new Set(prev).add(memberId));
-    await removeHouseholdMember(memberId, client.id);
+    try {
+      await removeHouseholdMember(memberId, client.id);
+    } catch (error) {
+      reportActionError(error, "Não foi possível excluir. Tente de novo.");
+      // O servidor recusou: o item volta para a tela.
+      setDeletedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(memberId);
+        return next;
+      });
+    }
   }
 
   async function handleSaveRelationship(memberId: string) {

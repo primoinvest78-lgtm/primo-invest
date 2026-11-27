@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { createOrRotateCalendarFeedToken, revokeCalendarFeedToken } from "@/lib/actions/calendar-feed";
 import { calendarFeedUrls } from "@/lib/integrations/calendar-feed";
 import { formatDateTime } from "@/lib/utils/format";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
@@ -56,7 +57,7 @@ export function CalendarFeedSection({
         await createOrRotateCalendarFeedToken();
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível gerar o link.");
+        setError(actionErrorMessage(e, "Não foi possível gerar o link."));
       }
     });
   }
@@ -68,7 +69,7 @@ export function CalendarFeedSection({
         await revokeCalendarFeedToken();
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível revogar o link.");
+        setError(actionErrorMessage(e, "Não foi possível revogar o link."));
       }
     });
   }

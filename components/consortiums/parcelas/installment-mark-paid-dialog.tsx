@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { markInstallmentPaid } from "@/lib/actions/consortiums";
 import type { ConsortiumInstallment } from "@/lib/data/consortiums";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function InstallmentMarkPaidDialog({ installment }: { installment: ConsortiumInstallment }) {
   const [open, setOpen] = useState(false);
@@ -23,15 +24,21 @@ export function InstallmentMarkPaidDialog({ installment }: { installment: Consor
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await markInstallmentPaid(installment.id, installment.contractId, installment.clientId, {
-      paidAmount: Number(form.get("paidAmount") ?? installment.amount ?? 0),
-      paidAt: String(form.get("paidAt") ?? new Date().toISOString().slice(0, 10)),
-    });
+      await markInstallmentPaid(installment.id, installment.contractId, installment.clientId, {
+        paidAmount: Number(form.get("paidAmount") ?? installment.amount ?? 0),
+        paidAt: String(form.get("paidAt") ?? new Date().toISOString().slice(0, 10)),
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

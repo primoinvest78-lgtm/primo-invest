@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { updateContractNotes } from "@/lib/actions/consortiums";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function ContractNotesTab({
   contractId,
@@ -21,10 +22,16 @@ export function ContractNotesTab({
 
   async function handleSave() {
     setSaving(true);
-    setSaved(false);
-    await updateContractNotes(contractId, clientId, value);
-    setSaving(false);
-    setSaved(true);
+    try {
+      setSaved(false);
+      await updateContractNotes(contractId, clientId, value);
+      setSaving(false);
+      setSaved(true);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (

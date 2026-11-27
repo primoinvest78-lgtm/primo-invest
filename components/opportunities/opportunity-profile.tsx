@@ -36,6 +36,7 @@ import {
 import type { ClientSummary, OpportunityProfile } from "@/lib/data/opportunities";
 import { formatCurrencyBRL, formatDate, formatDateTime } from "@/lib/utils/format";
 import { OPPORTUNITY_TYPES, PRIORITY_LABEL } from "@/lib/utils/opportunity-helpers";
+import { reportActionError } from "@/lib/utils/action-error";
 
 const LOSS_REASONS = [
   "Preço",
@@ -71,15 +72,21 @@ function NewActivityDialog({ opportunityId }: { opportunityId: string }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await createOpportunityActivity(opportunityId, {
-      activityType: type,
-      description: String(form.get("description") ?? ""),
-    });
+      await createOpportunityActivity(opportunityId, {
+        activityType: type,
+        description: String(form.get("description") ?? ""),
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -132,18 +139,24 @@ function MarkLostDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const note = String(form.get("note") ?? "");
+    try {
+      const form = new FormData(event.currentTarget);
+      const note = String(form.get("note") ?? "");
 
-    await markOpportunityWonLost(opportunityId, {
-      outcome: "lost",
-      lossReason: note ? `${reason} — ${note}` : reason,
-      stageId: lostStageId,
-    });
+      await markOpportunityWonLost(opportunityId, {
+        outcome: "lost",
+        lossReason: note ? `${reason} — ${note}` : reason,
+        stageId: lostStageId,
+      });
 
-    setLoading(false);
-    setOpen(false);
-    onDone();
+      setLoading(false);
+      setOpen(false);
+      onDone();
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -188,22 +201,28 @@ function EditOpportunityDialog({ opportunity }: { opportunity: OpportunityProfil
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const value = String(form.get("estimatedValue") ?? "");
-    const probability = String(form.get("probability") ?? "");
-    const closeDate = String(form.get("expectedCloseDate") ?? "");
+    try {
+      const form = new FormData(event.currentTarget);
+      const value = String(form.get("estimatedValue") ?? "");
+      const probability = String(form.get("probability") ?? "");
+      const closeDate = String(form.get("expectedCloseDate") ?? "");
 
-    await updateOpportunityProfile(opportunity.id, {
-      product: String(form.get("product") ?? "") || null,
-      source: String(form.get("source") ?? "") || null,
-      priority,
-      probability: probability ? Number(probability) : null,
-      estimatedValue: value ? Number(value) : null,
-      expectedCloseDate: closeDate || null,
-    });
+      await updateOpportunityProfile(opportunity.id, {
+        product: String(form.get("product") ?? "") || null,
+        source: String(form.get("source") ?? "") || null,
+        priority,
+        probability: probability ? Number(probability) : null,
+        estimatedValue: value ? Number(value) : null,
+        expectedCloseDate: closeDate || null,
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -330,14 +349,24 @@ export function OpportunityProfileView({
 
   async function handleWin() {
     setProcessing(true);
-    await markOpportunityWonLost(opportunity.id, { outcome: "won", stageId: wonStageId });
-    setProcessing(false);
-    router.refresh();
+    try {
+      await markOpportunityWonLost(opportunity.id, { outcome: "won", stageId: wonStageId });
+      setProcessing(false);
+      router.refresh();
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setProcessing(false);
+    }
   }
 
   async function handleDeleteTask(taskId: string) {
-    await deleteTask(taskId, { opportunityId: opportunity.id });
-    router.refresh();
+    try {
+      await deleteTask(taskId, { opportunityId: opportunity.id });
+      router.refresh();
+    } catch (error) {
+      reportActionError(error, "Não foi possível excluir. Tente de novo.");
+    }
   }
 
   async function handleDeleteOpportunity() {

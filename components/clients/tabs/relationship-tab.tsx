@@ -32,6 +32,7 @@ import {
 import { deleteTask, updateTask } from "@/lib/actions/tasks";
 import type { ClientProfile } from "@/lib/data/clients";
 import { formatDateTime } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 const INTERACTION_LABEL: Record<string, string> = {
   call: "Ligação",
@@ -47,16 +48,22 @@ function NewInteractionDialog({ clientId }: { clientId: string }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await createClientInteraction(clientId, {
-      interactionType: type,
-      subject: String(form.get("subject") ?? ""),
-      description: String(form.get("description") ?? ""),
-    });
+      await createClientInteraction(clientId, {
+        interactionType: type,
+        subject: String(form.get("subject") ?? ""),
+        description: String(form.get("description") ?? ""),
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -99,15 +106,21 @@ function NewNoteDialog({ clientId }: { clientId: string }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await createClientNote(clientId, {
-      title: String(form.get("title") ?? ""),
-      content: String(form.get("content") ?? ""),
-    });
+      await createClientNote(clientId, {
+        title: String(form.get("title") ?? ""),
+        content: String(form.get("content") ?? ""),
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -148,15 +161,21 @@ function EditNoteDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await updateClientNote(noteId, clientId, {
-      title: String(form.get("title") ?? ""),
-      content: String(form.get("content") ?? ""),
-    });
+      await updateClientNote(noteId, clientId, {
+        title: String(form.get("title") ?? ""),
+        content: String(form.get("content") ?? ""),
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -205,21 +224,27 @@ function EditTaskDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const dueAtValue = String(form.get("dueAt") ?? "");
+    try {
+      const form = new FormData(event.currentTarget);
+      const dueAtValue = String(form.get("dueAt") ?? "");
 
-    await updateTask(
-      taskId,
-      {
-        title: String(form.get("title") ?? ""),
-        dueAt: dueAtValue ? new Date(dueAtValue).toISOString() : null,
-        priority: priorityValue,
-      },
-      { clientId },
-    );
+      await updateTask(
+        taskId,
+        {
+          title: String(form.get("title") ?? ""),
+          dueAt: dueAtValue ? new Date(dueAtValue).toISOString() : null,
+          priority: priorityValue,
+        },
+        { clientId },
+      );
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -308,9 +333,19 @@ export function RelationshipTab({ client }: { client: ClientProfile }) {
     const key = `${entry.kind}-${entry.id}`;
     setDeletedIds((prev) => new Set(prev).add(key));
 
-    if (entry.kind === "interaction") await deleteClientInteraction(entry.id, client.id);
-    else if (entry.kind === "note") await deleteClientNote(entry.id, client.id);
-    else await deleteTask(entry.id, { clientId: client.id });
+    try {
+      if (entry.kind === "interaction") await deleteClientInteraction(entry.id, client.id);
+      else if (entry.kind === "note") await deleteClientNote(entry.id, client.id);
+      else await deleteTask(entry.id, { clientId: client.id });
+    } catch (error) {
+      reportActionError(error, "Não foi possível excluir. Tente de novo.");
+      // O servidor recusou: o item volta para a tela.
+      setDeletedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
   }
 
   return (

@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createDocumentRequest } from "@/lib/actions/document-requests";
 import { categoryLabel, DOCUMENT_CATEGORIES } from "@/lib/utils/document-helpers";
 import { RESPONSIBLE_ROLE_LABEL } from "@/lib/utils/document-center-helpers";
+import { reportActionError } from "@/lib/utils/action-error";
 
 const NONE = "none";
 
@@ -47,28 +48,34 @@ export function RequestCreateDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const dueDate = String(form.get("dueDate") ?? "");
+    try {
+      const form = new FormData(event.currentTarget);
+      const dueDate = String(form.get("dueDate") ?? "");
 
-    await createDocumentRequest({
-      clientId: clientId === NONE ? null : clientId,
-      title: String(form.get("title") ?? ""),
-      category: category === NONE ? null : category,
-      description: String(form.get("description") ?? "") || null,
-      dueDate: dueDate || null,
-      responsibleRole: responsibleRole === NONE ? null : responsibleRole,
-      responsibleId: responsibleId === NONE ? null : responsibleId,
-      entityType: contractId === NONE ? null : "consortium_contract",
-      entityId: contractId === NONE ? null : contractId,
-    });
+      await createDocumentRequest({
+        clientId: clientId === NONE ? null : clientId,
+        title: String(form.get("title") ?? ""),
+        category: category === NONE ? null : category,
+        description: String(form.get("description") ?? "") || null,
+        dueDate: dueDate || null,
+        responsibleRole: responsibleRole === NONE ? null : responsibleRole,
+        responsibleId: responsibleId === NONE ? null : responsibleId,
+        entityType: contractId === NONE ? null : "consortium_contract",
+        entityId: contractId === NONE ? null : contractId,
+      });
 
-    setLoading(false);
-    setOpen(false);
-    setClientId(NONE);
-    setCategory(NONE);
-    setResponsibleRole(NONE);
-    setResponsibleId(NONE);
-    setContractId(NONE);
+      setLoading(false);
+      setOpen(false);
+      setClientId(NONE);
+      setCategory(NONE);
+      setResponsibleRole(NONE);
+      setResponsibleId(NONE);
+      setContractId(NONE);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar o registro. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

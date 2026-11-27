@@ -17,6 +17,7 @@ import {
 } from "@/lib/reports/types";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { bestEffort, expectRows } from "@/lib/supabase/expect-rows";
 
 function revalidateReportPaths(reportId?: string) {
   revalidatePath("/relatorios");
@@ -185,7 +186,7 @@ export async function regenerateReport(reportId: string) {
     sections: (existing.sections as string[] | null) ?? [],
   });
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("reports")
     .update({
       payload,
@@ -193,7 +194,7 @@ export async function regenerateReport(reportId: string) {
       version: Number(existing.version ?? 1) + 1,
     })
     .eq("id", reportId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -218,11 +219,11 @@ export async function deleteReport(reportId: string) {
     throw new Error("Só a administração ou quem emitiu o relatório pode removê-lo.");
   }
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("reports")
     .delete()
     .eq("id", reportId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -234,11 +235,14 @@ export async function registerReportView(reportId: string, currentCount: number)
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  await supabase
-    .from("reports")
-    .update({ view_count: currentCount + 1 })
-    .eq("id", reportId)
-    .eq("organization_id", organizationId);
+  await bestEffort(
+    supabase
+      .from("reports")
+      .update({ view_count: currentCount + 1 })
+      .eq("id", reportId)
+      .eq("organization_id", organizationId),
+    `contador de leituras do relatório ${reportId}`,
+  );
 }
 
 /* ────────────────────────────────────────────────────────────────
@@ -292,11 +296,11 @@ export async function revokeShare(shareId: string, reportId: string) {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("report_shares")
     .delete()
     .eq("id", shareId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -350,11 +354,14 @@ export async function registerTemplateUsage(templateId: string, currentCount: nu
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  await supabase
-    .from("report_templates")
-    .update({ usage_count: currentCount + 1 })
-    .eq("id", templateId)
-    .eq("organization_id", organizationId);
+  await bestEffort(
+    supabase
+      .from("report_templates")
+      .update({ usage_count: currentCount + 1 })
+      .eq("id", templateId)
+      .eq("organization_id", organizationId),
+    `contador de uso do modelo ${templateId}`,
+  );
 
   revalidateReportPaths();
 }
@@ -377,11 +384,11 @@ export async function deleteReportTemplate(templateId: string) {
     throw new Error("Só a administração ou quem criou o modelo pode removê-lo.");
   }
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("report_templates")
     .delete()
     .eq("id", templateId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -502,7 +509,7 @@ export async function runScheduledReport(reportId: string) {
     sections: (existing.sections as string[] | null) ?? [],
   });
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("reports")
     .update({
       payload,
@@ -515,7 +522,7 @@ export async function runScheduledReport(reportId: string) {
         : null,
     })
     .eq("id", reportId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -540,12 +547,12 @@ export async function cancelSchedule(reportId: string) {
     throw new Error("Só a administração ou quem agendou pode cancelar.");
   }
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("reports")
     .delete()
     .eq("id", reportId)
     .eq("organization_id", organizationId)
-    .eq("status", "agendado");
+    .eq("status", "agendado"));
 
   if (error) throw error;
 

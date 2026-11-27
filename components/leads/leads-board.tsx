@@ -24,6 +24,7 @@ import { LEAD_STATUSES, LOST_REASONS } from "@/lib/data/lead-statuses";
 import type { LeadListItem } from "@/lib/data/leads";
 import { computeLeadScore, LEAD_TIER_BADGE_CLASS } from "@/lib/utils/lead-score";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 const COLUMN_ACCENT: Record<string, string> = {
   Novo: "border-t-border",
@@ -175,13 +176,15 @@ export function LeadsBoard({ leads }: { leads: LeadListItem[] }) {
     applyStatus(leadId, status);
 
     if (status === "Convertido") {
-      convertLeadToClient(leadId).catch(() => {
+      convertLeadToClient(leadId).catch((error) => {
+        reportActionError(error, "Não foi possível converter o lead em cliente. O cartão voltou para a coluna anterior.");
         if (previousStatus) applyStatus(leadId, previousStatus);
       });
       return;
     }
 
-    updateLeadStatus(leadId, status).catch(() => {
+    updateLeadStatus(leadId, status).catch((error) => {
+      reportActionError(error, "Não foi possível mover o lead. O cartão voltou para a coluna anterior.");
       if (previousStatus) applyStatus(leadId, previousStatus);
     });
   }
@@ -189,7 +192,8 @@ export function LeadsBoard({ leads }: { leads: LeadListItem[] }) {
   function confirmLostReason(leadId: string, reason: string) {
     applyStatus(leadId, "Perdido");
     setLostDialogLeadId(null);
-    updateLeadStatus(leadId, "Perdido", reason).catch(() => {
+    updateLeadStatus(leadId, "Perdido", reason).catch((error) => {
+      reportActionError(error, "Não foi possível marcar o lead como perdido. Tente de novo.");
       setItems(leads);
     });
   }

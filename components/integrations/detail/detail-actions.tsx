@@ -13,6 +13,7 @@ import {
   testIntegrationConnection,
 } from "@/lib/actions/integrations";
 import type { IntegrationRow } from "@/lib/data/integrations";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 
 export function DetailActions({
   integration,
@@ -37,7 +38,7 @@ export function DetailActions({
         setMessage(result.message);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível testar a conexão.");
+        setError(actionErrorMessage(e, "Não foi possível testar a conexão."));
       }
     });
   }
@@ -51,7 +52,7 @@ export function DetailActions({
         setMessage(result.message);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível sincronizar.");
+        setError(actionErrorMessage(e, "Não foi possível sincronizar."));
       }
     });
   }
@@ -68,7 +69,7 @@ export function DetailActions({
         }
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível alterar o status.");
+        setError(actionErrorMessage(e, "Não foi possível alterar o status."));
       }
     });
   }

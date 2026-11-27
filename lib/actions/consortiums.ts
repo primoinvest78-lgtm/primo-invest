@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { bestEffort, expectRows } from "@/lib/supabase/expect-rows";
 
 function revalidateContract(contractId: string, clientId?: string | null) {
   revalidatePath("/consorcios");
@@ -64,7 +65,7 @@ export async function updateContract(
     .single();
   if (beforeError) throw beforeError;
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("consortium_contracts")
     .update({
       administrator_name: input.administratorName || null,
@@ -88,7 +89,7 @@ export async function updateContract(
       notes: input.notes || null,
     })
     .eq("id", contractId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -110,11 +111,11 @@ export async function updateContractNotes(contractId: string, clientId: string |
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("consortium_contracts")
     .update({ notes: notes || null })
     .eq("id", contractId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -130,11 +131,11 @@ export async function deleteContract(contractId: string, clientId: string | null
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("consortium_contracts")
     .delete()
     .eq("id", contractId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -194,10 +195,10 @@ export async function markInstallmentPaid(
     .single();
   if (fetchError) throw fetchError;
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("consortium_installments")
     .update({ paid_amount: input.paidAmount, paid_at: input.paidAt, status: "paid" })
-    .eq("id", installmentId);
+    .eq("id", installmentId));
 
   if (error) throw error;
 
@@ -215,7 +216,7 @@ export async function deleteInstallment(installmentId: string, contractId: strin
   await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase.from("consortium_installments").delete().eq("id", installmentId);
+  const { error } = await expectRows(supabase.from("consortium_installments").delete().eq("id", installmentId));
   if (error) throw error;
 
   revalidateContract(contractId, clientId);
@@ -242,13 +243,13 @@ export async function recordInstallmentAdjustment(
     .single();
   if (fetchError) throw fetchError;
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("consortium_installments")
     .update({ amount: input.newAmount })
-    .eq("id", installmentId);
+    .eq("id", installmentId));
   if (error) throw error;
 
-  await supabase.from("consortium_events").insert({
+  await bestEffort(supabase.from("consortium_events").insert({
     consortium_contract_id: contractId,
     event_type: "adjustment",
     event_date: new Date().toISOString().slice(0, 10),
@@ -260,7 +261,7 @@ export async function recordInstallmentAdjustment(
       reason: input.reason,
       contractualReference: input.contractualReference || null,
     },
-  });
+  }), "histórico do contrato");
 
   revalidateContract(contractId, clientId);
 }
@@ -286,13 +287,13 @@ export async function negotiateInstallment(
     .single();
   if (fetchError) throw fetchError;
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("consortium_installments")
     .update({ due_date: input.newDueDate, status: "negotiated" })
-    .eq("id", installmentId);
+    .eq("id", installmentId));
   if (error) throw error;
 
-  await supabase.from("consortium_events").insert({
+  await bestEffort(supabase.from("consortium_events").insert({
     consortium_contract_id: contractId,
     event_type: "negotiation",
     event_date: new Date().toISOString().slice(0, 10),
@@ -305,7 +306,7 @@ export async function negotiateInstallment(
       notes: input.notes || null,
       responsibleName: fullName,
     },
-  });
+  }), "histórico do contrato");
 
   revalidateContract(contractId, clientId);
 }
@@ -319,7 +320,7 @@ export async function updateInstallmentStatus(
   await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase.from("consortium_installments").update({ status }).eq("id", installmentId);
+  const { error } = await expectRows(supabase.from("consortium_installments").update({ status }).eq("id", installmentId));
   if (error) throw error;
 
   revalidateContract(contractId, clientId);
@@ -355,13 +356,17 @@ async function handleBidWon(
   if (contractError) throw contractError;
 
   if (!contract.contemplated_at) {
-    await supabase
-      .from("consortium_contracts")
-      .update({ contemplated_at: bidDate ?? new Date().toISOString().slice(0, 10) })
-      .eq("id", contractId);
+    const { error: contemplatedError } = await expectRows(
+      supabase
+        .from("consortium_contracts")
+        .update({ contemplated_at: bidDate ?? new Date().toISOString().slice(0, 10) })
+        .eq("id", contractId),
+      "O lance foi salvo, mas a data de contemplação não pôde ser gravada no contrato. Informe a data em Editar contrato.",
+    );
+    if (contemplatedError) throw contemplatedError;
   }
 
-  await supabase.from("tasks").insert({
+  await bestEffort(supabase.from("tasks").insert({
     organization_id: organizationId,
     client_id: clientId,
     consortium_contract_id: contractId,
@@ -371,7 +376,7 @@ async function handleBidWon(
     priority: "high",
     category: "consorcio",
     status: "pending",
-  });
+  }), `tarefa de pós-contemplação do contrato ${contractId}`);
 }
 
 export async function addBid(
@@ -441,7 +446,7 @@ export async function updateBid(
     .single();
   if (beforeError) throw beforeError;
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("consortium_bids")
     .update({
       bid_type: input.bidType || null,
@@ -451,7 +456,7 @@ export async function updateBid(
       result: input.result,
       notes: input.notes || null,
     })
-    .eq("id", bidId);
+    .eq("id", bidId));
 
   if (error) throw error;
 
@@ -476,11 +481,11 @@ export async function updateContractBidRules(
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("consortium_contracts")
     .update({ bid_rules: rules })
     .eq("id", contractId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 
@@ -492,7 +497,7 @@ export async function deleteBid(bidId: string, contractId: string, clientId: str
   await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase.from("consortium_bids").delete().eq("id", bidId);
+  const { error } = await expectRows(supabase.from("consortium_bids").delete().eq("id", bidId));
   if (error) throw error;
 
   revalidateContract(contractId, clientId);
@@ -557,11 +562,11 @@ export async function deleteContractDocument(
     if (storageError) throw storageError;
   }
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("documents")
     .delete()
     .eq("id", documentId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
 
   if (error) throw error;
 

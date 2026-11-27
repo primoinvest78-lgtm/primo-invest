@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { updateLiability } from "@/lib/actions/liabilities";
 import type { LiabilityDetail } from "@/lib/data/wealth";
+import { reportActionError } from "@/lib/utils/action-error";
 
 export function LiabilityEditDialog({
   liability,
@@ -38,27 +39,33 @@ export function LiabilityEditDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    const outstanding = Number(form.get("outstandingAmount") ?? 0);
-    const interestRate = form.get("interestRate");
-    const monthlyPayment = form.get("monthlyPayment");
-    const maturityDate = String(form.get("maturityDate") ?? "");
+      const outstanding = Number(form.get("outstandingAmount") ?? 0);
+      const interestRate = form.get("interestRate");
+      const monthlyPayment = form.get("monthlyPayment");
+      const maturityDate = String(form.get("maturityDate") ?? "");
 
-    await updateLiability(liability.id, {
-      name: String(form.get("name") ?? ""),
-      liabilityType: String(form.get("liabilityType") ?? ""),
-      outstandingAmount: outstanding,
-      interestRate: interestRate ? Number(interestRate) : null,
-      monthlyPayment: monthlyPayment ? Number(monthlyPayment) : null,
-      maturityDate: maturityDate || null,
-      currency: String(form.get("currency") ?? "BRL"),
-      status,
-      clientId: clientId === "none" ? null : clientId,
-    });
+      await updateLiability(liability.id, {
+        name: String(form.get("name") ?? ""),
+        liabilityType: String(form.get("liabilityType") ?? ""),
+        outstandingAmount: outstanding,
+        interestRate: interestRate ? Number(interestRate) : null,
+        monthlyPayment: monthlyPayment ? Number(monthlyPayment) : null,
+        maturityDate: maturityDate || null,
+        currency: String(form.get("currency") ?? "BRL"),
+        status,
+        clientId: clientId === "none" ? null : clientId,
+      });
 
-    setLoading(false);
-    setOpen(false);
+      setLoading(false);
+      setOpen(false);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

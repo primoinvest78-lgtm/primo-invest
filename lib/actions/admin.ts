@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { getRequestOrigin } from "@/lib/utils/request-origin";
 import type { AppRole } from "@/lib/admin/roles";
+import { expectRows } from "@/lib/supabase/expect-rows";
 
 function revalidateAdmin() {
   revalidatePath("/administracao");
@@ -191,14 +192,14 @@ export async function updateOrganization(input: {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { error } = await expectRows(supabase
     .from("organizations")
     .update({
       name: input.name,
       legal_name: input.legalName,
       document_number: input.documentNumber,
     })
-    .eq("id", organizationId);
+    .eq("id", organizationId));
   if (error) throw error;
 
   revalidateAdmin();

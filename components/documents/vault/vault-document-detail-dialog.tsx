@@ -32,6 +32,7 @@ import {
   relationshipTypeLabel,
 } from "@/lib/utils/document-helpers";
 import { formatDateTime } from "@/lib/utils/format";
+import { reportActionError } from "@/lib/utils/action-error";
 
 function Field({ label, value }: { label: string; value: string | null }) {
   return (
@@ -49,19 +50,25 @@ function ShareForm({ documentId, onDone }: { documentId: string; onDone: () => v
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    try {
+      const form = new FormData(event.currentTarget);
 
-    await shareDocument(documentId, {
-      sharedWithType: type,
-      sharedWithName: String(form.get("name") ?? ""),
-      canView: true,
-      canDownload: form.get("canDownload") === "on",
-      canEdit: false,
-      expiresAt: null,
-    });
+      await shareDocument(documentId, {
+        sharedWithType: type,
+        sharedWithName: String(form.get("name") ?? ""),
+        canView: true,
+        canDownload: form.get("canDownload") === "on",
+        canEdit: false,
+        expiresAt: null,
+      });
 
-    setLoading(false);
-    onDone();
+      setLoading(false);
+      onDone();
+    } catch (error) {
+      reportActionError(error, "Não foi possível compartilhar. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -145,28 +152,36 @@ function DocumentDetailBody({ documentId }: { documentId: string }) {
 
   async function handleArchiveToggle() {
     if (!detail) return;
-    await updateDocumentMetadata(detail.id, {
-      category: detail.category,
-      expiresAt: detail.expiresAt,
-      tags: detail.tags,
-      status: detail.status === "archived" ? "active" : "archived",
-      clientId: detail.clientId,
-    });
-    const refreshed = await fetchVaultDocumentDetail(detail.id);
-    setDetail(refreshed);
+    try {
+      await updateDocumentMetadata(detail.id, {
+        category: detail.category,
+        expiresAt: detail.expiresAt,
+        tags: detail.tags,
+        status: detail.status === "archived" ? "active" : "archived",
+        clientId: detail.clientId,
+      });
+      const refreshed = await fetchVaultDocumentDetail(detail.id);
+      setDetail(refreshed);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    }
   }
 
   async function handleCategoryChange(category: string) {
     if (!detail) return;
-    await updateDocumentMetadata(detail.id, {
-      category,
-      expiresAt: detail.expiresAt,
-      tags: detail.tags,
-      status: detail.status,
-      clientId: detail.clientId,
-    });
-    const refreshed = await fetchVaultDocumentDetail(detail.id);
-    setDetail(refreshed);
+    try {
+      await updateDocumentMetadata(detail.id, {
+        category,
+        expiresAt: detail.expiresAt,
+        tags: detail.tags,
+        status: detail.status,
+        clientId: detail.clientId,
+      });
+      const refreshed = await fetchVaultDocumentDetail(detail.id);
+      setDetail(refreshed);
+    } catch (error) {
+      reportActionError(error, "Não foi possível salvar as alterações. Tente de novo.");
+    }
   }
 
   async function handleNewVersion(event: React.ChangeEvent<HTMLInputElement>) {

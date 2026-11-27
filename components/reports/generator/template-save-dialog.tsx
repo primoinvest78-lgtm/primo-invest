@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { saveReportTemplate } from "@/lib/actions/reports";
 import type { GeneratorState } from "@/lib/reports/generator-state";
 import { REPORT_AUDIENCE_LABEL, REPORT_TYPE_LABEL } from "@/lib/reports/types";
+import { actionErrorMessage } from "@/lib/utils/action-error";
 
 /**
  * Salva a configuração atual como modelo reutilizável.
@@ -51,7 +52,7 @@ export function TemplateSaveDialog({ state }: { state: GeneratorState }) {
         setDescription("");
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível salvar o modelo.");
+        setError(actionErrorMessage(e, "Não foi possível salvar o modelo."));
       }
     });
   }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 import {
   DOC_CATEGORY_TO_CENTER,
   DOC_CATEGORIES,
@@ -326,10 +327,10 @@ async function ensureRelatedClient(
     if (error) throw error;
     if (existing) {
       if (!existing.household_id) {
-        const { error: updateError } = await supabase
+        const { error: updateError } = await expectRows(supabase
           .from("clients")
           .update({ household_id: ctx.householdId })
-          .eq("id", existing.id);
+          .eq("id", existing.id));
         if (updateError) throw updateError;
       }
       return existing.id as string;
@@ -614,20 +615,36 @@ export async function createClientRegistration(
     console.error("[clientes] falha ao cadastrar cliente", error);
     // Desfaz o que foi criado — filhos primeiro, pra não deixar cadastro pela metade.
     const ids = created.clientIds;
+    const steps: Array<[string, PromiseLike<{ error: { code?: string; message: string } | null }>]> = [];
     if (ids.length > 0) {
-      await supabase.from("document_requests").delete().in("client_id", ids);
-      await supabase.from("notes").delete().in("client_id", ids);
-      await supabase.from("client_registration_profiles").delete().in("client_id", ids);
-      await supabase.from("client_tags").delete().in("client_id", ids);
-      await supabase.from("client_contacts").delete().in("client_id", ids);
-      await supabase.from("client_addresses").delete().in("client_id", ids);
-      if (created.householdId) await supabase.from("household_members").delete().eq("household_id", created.householdId);
-      await supabase.from("clients").delete().in("id", ids);
+      steps.push(["document_requests", supabase.from("document_requests").delete().in("client_id", ids)]);
+      steps.push(["notes", supabase.from("notes").delete().in("client_id", ids)]);
+      steps.push(["client_registration_profiles", supabase.from("client_registration_profiles").delete().in("client_id", ids)]);
+      steps.push(["client_tags", supabase.from("client_tags").delete().in("client_id", ids)]);
+      steps.push(["client_contacts", supabase.from("client_contacts").delete().in("client_id", ids)]);
+      steps.push(["client_addresses", supabase.from("client_addresses").delete().in("client_id", ids)]);
+      if (created.householdId) steps.push(["household_members", supabase.from("household_members").delete().eq("household_id", created.householdId)]);
+      steps.push(["clients", supabase.from("clients").delete().in("id", ids)]);
     }
     if (created.householdId) {
       // Cliente já existente vinculado ao núcleo (mesmo CPF) volta a ficar sem núcleo.
-      await supabase.from("clients").update({ household_id: null }).eq("household_id", created.householdId);
-      await supabase.from("households").delete().eq("id", created.householdId);
+      steps.push(["clients.household_id", supabase.from("clients").update({ household_id: null }).eq("household_id", created.householdId)]);
+      steps.push(["households", supabase.from("households").delete().eq("id", created.householdId)]);
+    }
+    // Em ordem (filhos antes dos pais); cada etapa só dispara quando aguardada.
+    const failed: string[] = [];
+    for (const [label, step] of steps) {
+      const { error: undoError } = await step;
+      if (undoError) {
+        failed.push(label);
+        console.error("[clientes] falha ao desfazer cadastro", label, undoError.code, undoError.message);
+      }
+    }
+    if (failed.length > 0) {
+      return {
+        ok: false,
+        error: "Não foi possível concluir o cadastro e parte dos dados pode ter ficado gravada. Confira a lista de clientes antes de tentar de novo.",
+      };
     }
     return { ok: false, error: "Não foi possível concluir o cadastro. Nenhum dado foi gravado — tente novamente." };
   }
@@ -678,11 +695,11 @@ export async function attachRegistrationDocument(input: {
   });
   if (versionError) throw versionError;
 
-  const { error: linkError } = await supabase
+  const { error: linkError } = await expectRows(supabase
     .from("document_requests")
     .update({ document_id: document.id })
     .eq("id", input.requestId)
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId));
   if (linkError) throw linkError;
 
   revalidatePath(`/clientes/${input.clientId}`);
