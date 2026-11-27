@@ -24,7 +24,9 @@ Só **Administrador** ou **Gestor**. Os demais veem *"Acesso restrito"*. Algumas
 | **Operacional** | Integrações, sincronizações e rotinas operacionais. |
 | **Financeiro** | Acompanhamento financeiro e patrimonial. |
 | **Compliance** | Conformidade, auditoria e aprovações de governança. |
-| **Visualizador** | Só consulta. |
+| **Visualizador** | **Somente leitura.** Consulta clientes, leads, tarefas, patrimônio, consórcios, documentos e relatórios, mas não cria, edita nem exclui nada. Pode abrir e baixar arquivos e cuidar das próprias notificações. |
+
+Quem precisa editar no dia a dia deve ter outro perfil — por exemplo **Gestor**, que edita normalmente. Quem entra como Visualizador vê no alto de cada tela o aviso **"Modo somente leitura"**; se tentar alterar algo, aparece o aviso de que o perfil não tem permissão e nada é gravado.
 
 ### Situações de um usuário
 
@@ -61,7 +63,7 @@ Tabela **Usuários da organização** com **Nome**, **E-mail**, **Perfil**, **St
 
 - **Perfis do sistema** — quantas pessoas há em cada perfil.
 - **Acesso por módulo** — *Como o acesso funciona hoje*: quem acessa cada módulo e observações.
-- **Matriz de permissões** — por perfil, se cada módulo é só de **Visualizar** ou também **Administrar** (*Concedida* / *Não concedida*). Módulos sem permissão detalhada (Leads, Oportunidades, Tarefas, Consórcios) ficam liberados para qualquer membro ativo.
+- **Matriz de permissões** — por perfil, se cada módulo é só de **Visualizar** ou também **Administrar** (*Concedida* / *Não concedida*). Módulos sem permissão detalhada (Leads, Oportunidades, Tarefas, Consórcios) ficam liberados para qualquer membro ativo — o **Visualizador** apenas consulta.
 
 ### 2.4 Auditoria
 

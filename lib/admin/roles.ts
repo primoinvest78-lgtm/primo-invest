@@ -33,7 +33,7 @@ export const ROLE_DESCRIPTION: Record<AppRole, string> = {
   operations: "Integrações, sincronizações e rotinas operacionais.",
   finance: "Acompanhamento financeiro e patrimonial.",
   compliance: "Auditoria, risco e conformidade.",
-  viewer: "Consulta, sem ação sobre os dados.",
+  viewer: "Somente leitura: consulta os dados, sem criar, editar ou excluir.",
 };
 
 export const MEMBER_STATUSES = ["active", "inactive", "invited"] as const;
@@ -102,26 +102,29 @@ export type ModuleAccessRow = {
   note?: string;
 };
 
+/** Banco: políticas restritivas da migração 20261127010000_viewer_read_only. */
+const VIEWER_READ_ONLY = "Visualizador: somente leitura (não cria, edita nem exclui).";
+
 export const MODULE_ACCESS: ModuleAccessRow[] = [
-  { module: "Clientes", allowedRoles: "all" },
-  { module: "Leads", allowedRoles: "all" },
-  { module: "Oportunidades", allowedRoles: "all" },
-  { module: "Tarefas", allowedRoles: "all" },
-  { module: "Painel de Relacionamento", allowedRoles: "all" },
-  { module: "Patrimônio", allowedRoles: "all" },
-  { module: "Consórcios", allowedRoles: "all" },
-  { module: "Documentos", allowedRoles: "all" },
+  { module: "Clientes", allowedRoles: "all", note: VIEWER_READ_ONLY },
+  { module: "Leads", allowedRoles: "all", note: VIEWER_READ_ONLY },
+  { module: "Oportunidades", allowedRoles: "all", note: VIEWER_READ_ONLY },
+  { module: "Tarefas", allowedRoles: "all", note: VIEWER_READ_ONLY },
+  { module: "Painel de Relacionamento", allowedRoles: "all", note: VIEWER_READ_ONLY },
+  { module: "Patrimônio", allowedRoles: "all", note: VIEWER_READ_ONLY },
+  { module: "Consórcios", allowedRoles: "all", note: VIEWER_READ_ONLY },
+  { module: "Documentos", allowedRoles: "all", note: `${VIEWER_READ_ONLY} Pode abrir e baixar arquivos.` },
   {
     module: "Relatórios",
     allowedRoles: "all",
-    note: "Emitir relatório Operacional/Executivo e excluir relatório ou modelo de outra pessoa: só Administrador e Gestor.",
+    note: `Emitir relatório Operacional/Executivo e excluir relatório ou modelo de outra pessoa: só Administrador e Gestor. ${VIEWER_READ_ONLY}`,
   },
   {
     module: "Integrações",
     allowedRoles: ["admin", "manager", "operations"],
     note: "Módulo inteiro bloqueado para os demais perfis.",
   },
-  { module: "Inteligência", allowedRoles: "all" },
+  { module: "Inteligência", allowedRoles: "all", note: VIEWER_READ_ONLY },
   {
     module: "Administração",
     allowedRoles: ["admin", "manager"],

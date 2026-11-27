@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X } from "lucide-react";
+import { Eye, X } from "lucide-react";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -202,6 +202,22 @@ export function AppShell({
               transition={{ duration: 0.25, ease: "easeOut" }}
               className="mx-auto w-full max-w-[1800px]"
             >
+              {user.role === "viewer" && (
+                <motion.div
+                  role="note"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="mb-5 flex items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-body-sm text-muted-foreground shadow-card"
+                >
+                  <Eye className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+                  <p>
+                    <span className="font-semibold text-foreground">Modo somente leitura.</span> Seu perfil é
+                    Visualizador: você consulta tudo, mas não cria, edita nem exclui registros. Para alterar algo,
+                    fale com um Administrador.
+                  </p>
+                </motion.div>
+              )}
               {children}
             </motion.div>
           </main>

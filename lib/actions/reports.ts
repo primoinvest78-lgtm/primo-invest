@@ -232,7 +232,9 @@ export async function deleteReport(reportId: string) {
 
 /** Contador de leituras do documento — alimenta "mais utilizados" na home. */
 export async function registerReportView(reportId: string, currentCount: number) {
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, role } = await requireActiveMembership();
+  // Visualizador é somente leitura no banco: a gravação seria recusada.
+  if (role === "viewer") return;
   const supabase = await createClient();
 
   await bestEffort(
