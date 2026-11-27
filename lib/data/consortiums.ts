@@ -25,13 +25,26 @@ export type ConsortiumContract = {
   contemplatedAt: string | null;
   notes: string | null;
   bidRules: Record<string, unknown> | null;
+  /** CPF/CNPJ do titular — usado na busca da Carteira de Cartas. */
+  clientDocument: string | null;
+  administratorId: string | null;
+  operationType: string | null;
+  originChannel: string | null;
+  originDetails: string | null;
+  primoRole: string;
+  primoRoleDetails: string | null;
+  responsibleId: string | null;
+  quotaIdentifier: string | null;
+  adjustmentIndex: string | null;
 };
 
 const CONTRACT_SELECT = `id, administrator_name, contract_number, consortium_type, credit_amount, installment_amount,
        total_installments, paid_installments, status, start_date, end_date, created_at, updated_at,
        group_number, quota_number, asset_description, admin_fee_percentage, reserve_fund_percentage,
        insurance_amount, contemplated_at, notes, bid_rules,
-       client:clients!consortium_contracts_client_id_fkey(id, full_name)`;
+       administrator_id, operation_type, origin_channel, origin_details, primo_role, primo_role_details,
+       responsible_id, quota_identifier, adjustment_index,
+       client:clients!consortium_contracts_client_id_fkey(id, full_name, document_number)`;
 
 type RawContract = {
   id: string;
@@ -56,7 +69,16 @@ type RawContract = {
   contemplated_at: string | null;
   notes: string | null;
   bid_rules: Record<string, unknown> | null;
-  client: { id: string; full_name: string } | null;
+  administrator_id: string | null;
+  operation_type: string | null;
+  origin_channel: string | null;
+  origin_details: string | null;
+  primo_role: string | null;
+  primo_role_details: string | null;
+  responsible_id: string | null;
+  quota_identifier: string | null;
+  adjustment_index: string | null;
+  client: { id: string; full_name: string; document_number: string | null } | null;
 };
 
 function mapContract(row: RawContract): ConsortiumContract {
@@ -85,6 +107,16 @@ function mapContract(row: RawContract): ConsortiumContract {
     contemplatedAt: row.contemplated_at,
     notes: row.notes,
     bidRules: row.bid_rules,
+    clientDocument: row.client?.document_number ?? null,
+    administratorId: row.administrator_id,
+    operationType: row.operation_type,
+    originChannel: row.origin_channel,
+    originDetails: row.origin_details,
+    primoRole: row.primo_role ?? "TO_CONFIRM",
+    primoRoleDetails: row.primo_role_details,
+    responsibleId: row.responsible_id,
+    quotaIdentifier: row.quota_identifier,
+    adjustmentIndex: row.adjustment_index,
   };
 }
 

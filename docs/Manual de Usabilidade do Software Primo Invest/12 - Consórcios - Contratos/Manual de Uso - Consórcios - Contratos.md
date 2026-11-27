@@ -1,4 +1,4 @@
-# Manual de Uso — Consórcios: Visão Geral e Contratos
+# Manual de Uso — Cartas de Crédito: Visão Geral e Carteira de Cartas
 
 **Software:** Primo Invest
 **Módulo:** Consórcios → Contratos
@@ -35,83 +35,116 @@ A mesma cota (administradora + grupo + número da cota) só pode ter **um titula
 
 ---
 
-## 2. Visão geral de Consórcios
+## 2. Visão geral (Cartas de Crédito)
 
-Tela de entrada do módulo (**/consorcios**).
+Tela de entrada do grupo **Cartas de Crédito** (**/consorcios**). Todos os números vêm dos registros do sistema — nada é estimado ou fictício.
 
 ### 2.1 Cabeçalho
 
 - **Relatório de consórcios** — abre a **Central de Relatórios** com esse relatório selecionado.
-- Atalhos para **Contratos**, **Parcelas**, **Lances** e **Motor de apuração**.
+- Atalhos para **Carteira de Cartas**, **Parcelas**, **Lances** e **Motor de apuração**.
 
-### 2.2 Cartões
+### 2.2 Indicadores
 
-Os três cartões são clicáveis:
+Cada cartão é clicável e leva à área correspondente:
 
-- **Contratos ativos** — leva à lista de contratos.
-- **Crédito total ativo** — leva à lista de contratos.
-- **Parcelas em aberto** — leva a **Parcelas**.
+- **Cartas vigentes** — cartas que não foram transferidas nem canceladas, e quantos clientes as têm.
+- **Crédito contratado** — soma do crédito das cartas vigentes.
+- **Valor atualizado** — soma do crédito atualizado **dos extratos registrados**. Embaixo aparece quantas cartas têm extrato (ex.: *"1 de 2 com extrato"*): cartas sem extrato não entram na soma.
+- **Contempladas** — e quantas ainda não foram contempladas.
+- **Créditos em análise** — operações de crédito pós-contemplação em análise, e quantas foram liberadas ou utilizadas.
 
-### 2.3 Lista "Contratos"
+### 2.3 Atenção necessária
 
-Mostra os contratos com cliente, parcelas pagas / total, data de início (*"desde …"*), valor do crédito e situação. **Clique num contrato** para abrir a ficha. O link **Ver detalhes** leva à lista completa.
+Lista o que precisa de ação, do mais urgente para o menos urgente (faixa vermelha, laranja ou azul). Clique num item para ir direto ao lugar certo:
+
+- **Parcelas em atraso** — por carta;
+- **Assembleia em breve** — nos próximos 30 dias;
+- **Contemplações aguardando homologação**;
+- **Análise de crédito parada** — sem movimento há mais de 15 dias;
+- **Sem extrato registrado / Valores desatualizados** — carta sem extrato ou com o último extrato há mais de 60 dias (abre direto a aba **Extratos e valores**);
+- **Papel do PRIMO a confirmar** — cartas em que esse campo ainda não foi definido.
+
+### 2.4 Gráficos
+
+**Contempladas × não contempladas**, **Cartas por situação**, **Cartas por categoria** e **Cartas por administradora**. Passe o mouse sobre as barras para ver os números.
 
 ---
 
-## 3. Lista de contratos
+## 3. Carteira de Cartas
 
 ### 3.1 Cabeçalho
 
 - **Relatório de consórcios** — abre o relatório na Central de Relatórios.
-- **Voltar a Consórcios** — volta à visão geral.
+- **Voltar à Visão Geral**.
 
-Sem nenhum contrato: *"Nenhum contrato cadastrado."*
+Sem nenhuma carta: *"Nenhuma carta cadastrada."*
 
 ### 3.2 Indicadores
 
-- **Contratos** — total. **Clique** para mostrar todos.
-- **Ativos** — contratos em andamento.
-- **Inadimplentes** — **clique** para mostrar só os inadimplentes.
-- **Crédito ativo** — soma do crédito dos contratos ativos.
-- **Saldo devedor total** — quanto falta pagar, somando todos (em vermelho).
+- **Cartas vigentes** — **clique** para limpar os filtros.
+- **Contempladas** — **clique** para mostrar só as contempladas.
+- **Crédito contratado**.
+- **Valor atualizado** e **Saldo devedor** — somente de extratos registrados, com a cobertura embaixo (*"x de y com extrato"*). O sistema não apresenta conta estimada como saldo real.
+- **Valores desatualizados** — cartas sem extrato ou com extrato de mais de 60 dias. **Clique** para filtrá-las.
 
 ### 3.3 Filtros
 
-- **Buscar** — contrato, grupo, cota, cliente ou bem.
-- **Tipo** — por exemplo, imóvel ou veículo.
-- **Cliente** — só os contratos de um cliente.
-- **Status** — uma das situações do contrato.
-- **Limpar filtros** — volta tudo ao padrão.
+- **Buscar** — nome do cliente, **CPF/CNPJ** (com ou sem pontuação), grupo, cota, contrato, administradora ou bem. Acentos e maiúsculas não importam.
+- **Administradora**, **Categoria**, **Cliente**.
+- **Contemplação** — contempladas ou não contempladas.
+- **Situação** — uma situação específica (inclusive *Transferida* e *Cancelado*).
+- **Valores** — desatualizados ou em dia.
+- **Incluir transferidas e canceladas** — por padrão a carteira mostra só as cartas vigentes.
+- **Limpar filtros**.
 
 ### 3.4 Tabela
 
-**Ordenar por:** *Mais recentes*, *Maior crédito*, *Maior progresso* ou *Administradora (A-Z)*.
+Colunas: **Cliente** (e nº do contrato), **Administradora** (e categoria), **Grupo · Cota**, **Crédito**, **Valor atualizado**, **Saldo devedor**, **Parcelas** (pagas e restantes), **Situação** (e se está contemplada), **Atualização** e **Responsável**.
 
-Colunas: **Contrato**, **Cliente**, **Tipo**, **Crédito**, **Progresso** (parcelas pagas), **Início** e **Status**.
-
-**Clique na linha** para abrir a ficha do contrato. Sem resultados: *"Nenhum contrato encontrado."*
+- **Valor atualizado** e **Saldo devedor** mostram embaixo a data de referência do extrato (em vermelho se estiver desatualizado). Sem extrato: *"sem extrato"*.
+- **Clique no título de uma coluna** para ordenar; clique de novo para inverter.
+- A tabela mostra 20 cartas por página — use **Anterior** e **Próxima**.
+- **Clique no nome do cliente** para abrir a ficha da carta.
+- No fim de cada linha ficam, sempre visíveis, o botão verde **Extrato** (abre a ficha já com o formulário **Registrar extrato** aberto), o **lápis** (editar) e a **lixeira** (excluir).
 
 ---
 
-## 4. Ficha do contrato
+## 4. Ficha da carta
 
-No topo aparecem o número do contrato (ou *"Sem número"*), os botões de **editar** (lápis) e **excluir** (lixeira) e **Voltar a Contratos**. Abaixo ficam oito abas.
+No topo aparecem o **nome do cliente**, a administradora, grupo, cota e contrato, e os selos **Crédito**, **Contemplada / Não contemplada** e **Operação** (código curto que identifica a operação). Ao lado ficam a situação, o botão verde em destaque **Registrar extrato** (abre o formulário na hora), **Nova tarefa**, **editar** (lápis), **excluir** (lixeira) e **Voltar à Carteira de Cartas**. Abaixo ficam nove abas.
+
+Dá para abrir uma aba direto pelo endereço, por exemplo **…/consorcios/contratos/(código)?aba=extratos**.
 
 ### 4.1 Aba "Visão Geral"
 
-- **Progresso do contrato** — barra com o percentual pago e os indicadores **Crédito contratado**, **Saldo devedor**, **% pago**, **Parcelas restantes**, **Parcela atual** e **Próximo vencimento**.
-- **Próximas ações** — tarefas pendentes ligadas a este contrato. Sem tarefas: *"Nenhuma tarefa pendente vinculada a este contrato."*
+- Indicadores **Crédito contratado**, **Saldo devedor**, **% pago**, **Parcelas restantes**, **Parcela atual** e **Próximo vencimento**.
+  - **Saldo devedor (extrato)** quando há extrato; sem extrato aparece **Saldo devedor (estimado)** — parcelas restantes × valor da parcela.
+  - **Próximo vencimento** vem da próxima parcela cadastrada em aberto; sem parcelas cadastradas aparece **(previsto)**, calculado a partir da adesão.
+- **Valores conferidos** — crédito atualizado, saldo devedor, data de referência e fonte do último extrato, com o link **Ver extratos e valores**.
+- **Progresso do contrato** e **Próximas ações** (tarefas pendentes ligadas à carta).
 
 ### 4.2 Aba "Dados do Contrato"
 
 Ficha completa, em blocos:
 
 - **Cliente** — o titular.
+- **Operação** — Tipo de operação (*Nova cota (adesão)*, *Cota contemplada adquirida* ou *Cota recebida por transferência*), Origem (*Venda direta*, *Indicação*, *Parceiro*, *Corretor*, *Transferência* ou *Outra origem*, com detalhe), Responsável, **Papel do PRIMO**, Índice de reajuste e Identificação da cota. O PRIMO nunca é apresentado como administradora; o papel começa como *"A confirmar"* até ser definido.
 - **Consórcio** — Administradora, Nº do contrato, Tipo/categoria, Grupo, Cota e Bem/serviço.
 - **Financeiro** — Valor do crédito, Parcela, Prazo, Taxa de administração, Fundo de reserva e Seguro.
 - **Datas** — Adesão/início, Prazo final, Contemplação e Última atualização.
 
 Campos vazios aparecem como *"Não informado"*.
+
+### 4.2.1 Aba "Extratos e valores"
+
+Histórico dos valores da carta informados pela administradora ou por outra fonte. **Nada é sobrescrito e nada é apagado.**
+
+- **Registrar extrato** — informe a **Data de referência** (não pode ser futura), a **Fonte** (*Extrato da administradora*, *Portal da administradora*, *Declaração da administradora*, *Informado pelo cliente*, *Cálculo interno* ou *Outra fonte*, com detalhe) e o **Grau de confirmação** (*Confirmado*, *Estimado* ou *Pendente de confirmação*). Preencha só os valores que constam na fonte: crédito contratado e atualizado, total pago, saldo devedor, parcelas futuras, parcela atual, lance, lance embutido, líquido estimado e as quantidades de parcelas. Valores podem ser digitados como **1.234,56**.
+- **Documento comprobatório** — escolha um documento já enviado na aba **Documentos**. Sem documento, o extrato fica registrado como *"Sem documento comprobatório"*.
+- **Líquido estimado** é o valor informado pela fonte — o sistema não calcula o líquido por conta própria.
+- **Corrigir** — cria um novo extrato que substitui o anterior; é obrigatório explicar o **motivo** (pelo menos 10 caracteres). O anterior continua visível, marcado como *"Substituído por correção"*.
+- Uma carta com extratos não pode ser excluída, para preservar o histórico financeiro.
 
 ### 4.3 Aba "Parcelas"
 
@@ -160,7 +193,8 @@ Notas internas do assessor — **o cliente não vê**. Escreva e clique em **Sal
 
 Clique no **lápis**. A janela **"Editar contrato"** tem os blocos:
 
-- **Consórcio** — Administradora, Nº do contrato, Tipo, Grupo, Cota e Bem/serviço;
+- **Consórcio** — Administradora, Nº do contrato, Tipo, Grupo, Cota, Bem/serviço, Identificação da cota e Índice de reajuste;
+- **Operação** — Tipo de operação, Origem (e detalhe), Papel do PRIMO nesta operação (e observação) e Responsável pela operação;
 - **Financeiro** — Valor do crédito, Valor da parcela, Total de parcelas, Parcelas pagas, Taxa adm. (%), Fundo reserva (%) e Seguro (R$);
 - **Datas** — Adesão/início, Prazo final e Contemplação;
 - **Cliente e status** — Titular e Status;

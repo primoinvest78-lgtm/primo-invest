@@ -59,7 +59,12 @@ export function installmentStatusLabel(status: string): string {
 }
 
 export function isEffectivelyOverdue(installment: ConsortiumInstallment): boolean {
-  if (installment.status === "paid" || installment.status === "exempt" || installment.status === "cancelled") {
+  if (
+    installment.status === "paid" ||
+    installment.status === "exempt" ||
+    installment.status === "cancelled" ||
+    installment.status === "amortized"
+  ) {
     return false;
   }
   if (!installment.dueDate) return false;

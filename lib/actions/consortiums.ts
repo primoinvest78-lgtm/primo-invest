@@ -54,10 +54,34 @@ export async function updateContract(
     status: string;
     clientId: string | null;
     notes: string;
+    /** Dados da operação (Cartas de Crédito). Ausente = não altera. */
+    operation?: {
+      operationType: string | null;
+      originChannel: string | null;
+      originDetails: string;
+      primoRole: string;
+      primoRoleDetails: string;
+      responsibleId: string | null;
+      quotaIdentifier: string;
+      adjustmentIndex: string;
+    };
   },
 ) {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
+
+  const operationPatch = input.operation
+    ? {
+        operation_type: input.operation.operationType || null,
+        origin_channel: input.operation.originChannel || null,
+        origin_details: input.operation.originDetails.trim() || null,
+        primo_role: input.operation.primoRole || "TO_CONFIRM",
+        primo_role_details: input.operation.primoRoleDetails.trim() || null,
+        responsible_id: input.operation.responsibleId || null,
+        quota_identifier: input.operation.quotaIdentifier.trim() || null,
+        adjustment_index: input.operation.adjustmentIndex.trim() || null,
+      }
+    : {};
 
   const { data: before, error: beforeError } = await supabase
     .from("consortium_contracts")
@@ -89,6 +113,7 @@ export async function updateContract(
       status: input.status,
       client_id: input.clientId,
       notes: input.notes || null,
+      ...operationPatch,
     })
     .eq("id", contractId)
     .eq("organization_id", organizationId));

@@ -5,7 +5,36 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+/**
+ * Junta os rótulos dos <SelectItem> escritos dentro do <Select> (valor → texto).
+ * Sem isso o Base UI mostra o VALOR bruto no campo fechado: códigos internos
+ * ("active", "TO_CONFIRM") ou até ids de cliente apareciam no lugar do nome.
+ */
+function collectItemLabels(node: React.ReactNode, out: Record<string, React.ReactNode>) {
+  React.Children.forEach(node, (child) => {
+    if (!React.isValidElement(child)) return
+    const props = child.props as { value?: unknown; children?: React.ReactNode }
+    if (child.type === SelectItem) {
+      if (props.value !== undefined && props.value !== null) out[String(props.value)] = props.children
+      return
+    }
+    if (props.children) collectItemLabels(props.children, out)
+  })
+}
+
+function Select<Value, Multiple extends boolean | undefined = false>(
+  props: SelectPrimitive.Root.Props<Value, Multiple>
+) {
+  if (props.items) return <SelectPrimitive.Root {...props} />
+  const labels: Record<string, React.ReactNode> = {}
+  collectItemLabels(props.children, labels)
+  return (
+    <SelectPrimitive.Root
+      {...props}
+      items={Object.keys(labels).length > 0 ? labels : undefined}
+    />
+  )
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (

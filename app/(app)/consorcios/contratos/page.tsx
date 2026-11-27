@@ -2,15 +2,16 @@ import { ReportShortcutButton } from "@/components/reports/report-shortcut-butto
 import { BackLink } from "@/components/ui/back-link";
 import { ContractsView } from "@/components/consortiums/contracts-view";
 import { listClients } from "@/lib/data/clients";
-import { getConsortiumContracts } from "@/lib/data/consortiums";
+import { getCreditLetterPortfolio } from "@/lib/data/credit-letters";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function ContratosPage() {
   const { organizationId } = await requireActiveMembership();
-  const [contracts, clients] = await Promise.all([
-    getConsortiumContracts(organizationId),
+  const [{ letters, team }, clients] = await Promise.all([
+    getCreditLetterPortfolio(organizationId),
     listClients(organizationId),
   ]);
+  const current = letters.filter((l) => l.isCurrent).length;
 
   return (
     <div className="space-y-6">
@@ -21,8 +22,8 @@ export default async function ContratosPage() {
             Carteira de Cartas
           </h1>
           <p className="mt-2 max-w-2xl text-body text-secondary-foreground/75">
-            Todas as cartas de crédito e cotas dos clientes — {contracts.length}{" "}
-            {contracts.length === 1 ? "contrato" : "contratos"}.
+            Cartas de crédito e cotas dos clientes — {current} {current === 1 ? "vigente" : "vigentes"}
+            {letters.length > current ? ` e ${letters.length - current} transferidas ou canceladas` : ""}.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -31,12 +32,12 @@ export default async function ContratosPage() {
         </div>
       </section>
 
-      {contracts.length === 0 ? (
+      {letters.length === 0 ? (
         <div className="card-premium rounded-2xl p-8 text-center">
-          <p className="text-body-sm text-card-beige-muted-foreground">Nenhum contrato cadastrado.</p>
+          <p className="text-body-sm text-card-beige-muted-foreground">Nenhuma carta cadastrada.</p>
         </div>
       ) : (
-        <ContractsView contracts={contracts} clients={clients.map((c) => ({ id: c.id, fullName: c.fullName }))} />
+        <ContractsView letters={letters} team={team} clients={clients.map((c) => ({ id: c.id, fullName: c.fullName }))} />
       )}
     </div>
   );

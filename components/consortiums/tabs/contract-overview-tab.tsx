@@ -2,8 +2,10 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Kpi } from "@/components/consortiums/contract-shared";
-import type { ConsortiumContract } from "@/lib/data/consortiums";
+import type { ConsortiumContract, ConsortiumInstallment } from "@/lib/data/consortiums";
+import type { CreditLetterStatement } from "@/lib/data/credit-letters";
 import type { TaskItem } from "@/lib/data/tasks";
+import { STATEMENT_CONFIDENCE_LABEL, STATEMENT_SOURCE_LABEL } from "@/lib/utils/credit-letter-labels";
 import {
   contractOutstandingBalance,
   contractProgressPct,
@@ -13,35 +15,100 @@ import {
 } from "@/lib/utils/consortium-helpers";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 
-function nextDueDate(contract: ConsortiumContract): string | null {
+/**
+ * Próximo vencimento: a primeira parcela cadastrada ainda em aberto. Sem parcelas
+ * cadastradas, uma previsão a partir da adesão (marcada como prevista). Datas em
+ * UTC puro para não deslocar o dia.
+ */
+function nextDueDate(contract: ConsortiumContract, installments: ConsortiumInstallment[]): { date: string; estimated: boolean } | null {
+  const open = installments
+    .filter((i) => i.dueDate && !["paid", "exempt", "cancelled", "amortized"].includes(i.status))
+    .sort((a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""));
+  if (open[0]?.dueDate) return { date: open[0].dueDate, estimated: false };
   if (!contract.startDate || contractRemainingInstallments(contract) === 0) return null;
-  const start = new Date(contract.startDate);
-  start.setMonth(start.getMonth() + contract.paidInstallments + 1);
-  return start.toISOString().slice(0, 10);
+  const d = new Date(`${contract.startDate.slice(0, 10)}T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + contract.paidInstallments + 1);
+  return { date: d.toISOString().slice(0, 10), estimated: true };
 }
 
 export function ContractOverviewTab({
   contract,
   tasks,
+  installments = [],
+  latestStatement = null,
 }: {
   contract: ConsortiumContract;
   tasks: TaskItem[];
+  installments?: ConsortiumInstallment[];
+  latestStatement?: CreditLetterStatement | null;
 }) {
   const pct = contractProgressPct(contract);
-  const outstanding = contractOutstandingBalance(contract);
+  const estimatedOutstanding = contractOutstandingBalance(contract);
+  const statementBalance = latestStatement?.outstandingBalance ?? null;
   const remaining = contractRemainingInstallments(contract);
-  const dueDate = nextDueDate(contract);
+  const due = nextDueDate(contract, installments);
   const openTasks = tasks.filter((t) => t.status !== "completed" && t.status !== "cancelled");
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Kpi label="Crédito contratado" value={formatCurrencyBRL(contract.creditAmount)} />
-        <Kpi label="Saldo devedor" value={outstanding !== null ? formatCurrencyBRL(outstanding) : "—"} valueClassName="text-destructive" />
+        <Kpi
+          label={statementBalance !== null ? "Saldo devedor (extrato)" : "Saldo devedor (estimado)"}
+          value={
+            statementBalance !== null
+              ? formatCurrencyBRL(statementBalance)
+              : estimatedOutstanding !== null
+                ? formatCurrencyBRL(estimatedOutstanding)
+                : "—"
+          }
+          valueClassName="text-destructive"
+        />
         <Kpi label="% pago" value={`${pct.toFixed(0)}%`} animate={false} />
         <Kpi label="Parcelas restantes" value={String(remaining)} animate={false} />
         <Kpi label="Parcela atual" value={String(contract.paidInstallments + 1)} animate={false} />
-        <Kpi label="Próximo vencimento" value={dueDate ? formatDate(dueDate) : "—"} animate={false} />
+        <Kpi
+          label={due?.estimated ? "Próximo vencimento (previsto)" : "Próximo vencimento"}
+          value={due ? formatDate(due.date) : "—"}
+          animate={false}
+        />
+      </div>
+
+      <div className="card-premium rounded-2xl p-5 md:p-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-h2 font-bold text-foreground">Valores conferidos</h3>
+          <Link href="?aba=extratos" className="text-xs font-semibold text-accent hover:underline">
+            Ver extratos e valores
+          </Link>
+        </div>
+        {latestStatement ? (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div>
+              <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Crédito atualizado</p>
+              <p className="mt-1 text-sm font-bold text-foreground">{formatCurrencyBRL(latestStatement.updatedCredit)}</p>
+            </div>
+            <div>
+              <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Saldo devedor</p>
+              <p className="mt-1 text-sm font-bold text-foreground">{formatCurrencyBRL(latestStatement.outstandingBalance)}</p>
+            </div>
+            <div>
+              <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Data de referência</p>
+              <p className="mt-1 text-sm font-medium text-foreground">{formatDate(latestStatement.referenceDate)}</p>
+            </div>
+            <div>
+              <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Fonte</p>
+              <p className="mt-1 text-sm font-medium text-foreground">
+                {STATEMENT_SOURCE_LABEL[latestStatement.source] ?? latestStatement.source} ·{" "}
+                {STATEMENT_CONFIDENCE_LABEL[latestStatement.confidence] ?? latestStatement.confidence}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <p className="text-body-sm text-card-beige-muted-foreground">
+            Nenhum extrato registrado. Os valores acima vêm do cadastro do contrato; o saldo devedor é uma estimativa
+            (parcelas restantes × valor da parcela) até haver um extrato da administradora.
+          </p>
+        )}
       </div>
 
       <div className="card-premium rounded-2xl p-5 md:p-6">

@@ -3,22 +3,22 @@
 import { motion } from "motion/react";
 
 import { AnimatedNumber } from "@/components/ui/animated-number";
-import type { ConsortiumContract } from "@/lib/data/consortiums";
-import { contractOutstandingBalance } from "@/lib/utils/consortium-helpers";
+import type { CreditLetter } from "@/lib/data/credit-letters";
+import type { CreditLetterFilters } from "@/lib/utils/credit-letter-filters";
 import { formatCurrencyBRL } from "@/lib/utils/format";
 
 function Kpi({
   label,
   value,
+  hint,
   valueClassName,
-  animate = true,
   index,
   onClick,
 }: {
   label: string;
   value: string;
+  hint?: string;
   valueClassName?: string;
-  animate?: boolean;
   index: number;
   onClick?: () => void;
 }) {
@@ -38,44 +38,56 @@ function Kpi({
     >
       <p className="truncate text-label font-bold uppercase text-card-beige-muted-foreground">{label}</p>
       <p className={["mt-2 truncate text-lg font-bold", valueClassName ?? "text-foreground"].join(" ")}>
-        {animate ? <AnimatedNumber value={value} /> : value}
+        <AnimatedNumber value={value} />
       </p>
+      {hint ? <p className="mt-1 truncate text-[11px] text-card-beige-muted-foreground">{hint}</p> : null}
     </motion.button>
   );
 }
 
+/**
+ * Indicadores da Carteira. Valor atualizado e saldo devedor vêm SÓ de extratos
+ * registrados (com data e fonte) — nunca de conta estimada; a cobertura aparece
+ * embaixo de cada número.
+ */
 export function ContractsKpis({
-  contracts,
-  onSelectStatus,
+  letters,
+  onFilter,
 }: {
-  contracts: ConsortiumContract[];
-  /** Clicar num KPI filtra a tabela abaixo pro mesmo status. */
-  onSelectStatus?: (status: string) => void;
+  letters: CreditLetter[];
+  onFilter?: (patch: Partial<CreditLetterFilters>) => void;
 }) {
-  const active = contracts.filter((c) => c.status === "active" || c.status === "in_use");
-  const delinquent = contracts.filter((c) => c.status === "delinquent");
-  const totalCredit = active.reduce((sum, c) => sum + Number(c.creditAmount ?? 0), 0);
-  const totalOutstanding = contracts.reduce((sum, c) => sum + (contractOutstandingBalance(c) ?? 0), 0);
+  const current = letters.filter((l) => l.isCurrent);
+  const contemplated = current.filter((l) => l.isContemplated).length;
+  const contracted = current.reduce((s, l) => s + Number(l.creditAmount ?? 0), 0);
+  const withUpdated = current.filter((l) => l.latestStatement && l.latestStatement.updatedCredit !== null);
+  const withBalance = current.filter((l) => l.latestStatement && l.latestStatement.outstandingBalance !== null);
+  const updated = withUpdated.reduce((s, l) => s + Number(l.latestStatement?.updatedCredit ?? 0), 0);
+  const balance = withBalance.reduce((s, l) => s + Number(l.latestStatement?.outstandingBalance ?? 0), 0);
+  const stale = current.filter((l) => l.financialDataStale).length;
+  const coverage = (n: number) => `${n} de ${current.length} com extrato`;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <Kpi label="Cartas vigentes" value={String(current.length)} index={0} onClick={onFilter ? () => onFilter({}) : undefined} />
       <Kpi
-        label="Contratos"
-        value={String(contracts.length)}
-        index={0}
-        onClick={onSelectStatus ? () => onSelectStatus("all") : undefined}
+        label="Contempladas"
+        value={String(contemplated)}
+        hint={`${current.length - contemplated} não contempladas`}
+        index={1}
+        onClick={onFilter ? () => onFilter({ contemplation: "yes" }) : undefined}
       />
-      <Kpi label="Ativos" value={String(active.length)} index={1} />
+      <Kpi label="Crédito contratado" value={formatCurrencyBRL(contracted)} index={2} />
+      <Kpi label="Valor atualizado" value={formatCurrencyBRL(updated)} hint={coverage(withUpdated.length)} index={3} />
+      <Kpi label="Saldo devedor" value={formatCurrencyBRL(balance)} hint={coverage(withBalance.length)} index={4} />
       <Kpi
-        label="Inadimplentes"
-        value={String(delinquent.length)}
-        valueClassName={delinquent.length > 0 ? "text-destructive" : "text-foreground"}
-        animate={false}
-        index={2}
-        onClick={onSelectStatus ? () => onSelectStatus("delinquent") : undefined}
+        label="Valores desatualizados"
+        value={String(stale)}
+        hint="sem extrato ou com mais de 60 dias"
+        valueClassName={stale > 0 ? "text-destructive" : "text-foreground"}
+        index={5}
+        onClick={onFilter ? () => onFilter({ financial: "stale" }) : undefined}
       />
-      <Kpi label="Crédito ativo" value={formatCurrencyBRL(totalCredit)} index={3} />
-      <Kpi label="Saldo devedor total" value={formatCurrencyBRL(totalOutstanding)} valueClassName="text-destructive" index={4} />
     </div>
   );
 }
