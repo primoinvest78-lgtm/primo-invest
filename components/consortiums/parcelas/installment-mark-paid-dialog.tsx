@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { markInstallmentPaid } from "@/lib/actions/consortiums";
 import type { ConsortiumInstallment } from "@/lib/data/consortiums";
 import { reportActionError } from "@/lib/utils/action-error";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 export function InstallmentMarkPaidDialog({ installment }: { installment: ConsortiumInstallment }) {
   const [open, setOpen] = useState(false);
@@ -29,7 +30,7 @@ export function InstallmentMarkPaidDialog({ installment }: { installment: Consor
 
       await markInstallmentPaid(installment.id, installment.contractId, installment.clientId, {
         paidAmount: Number(form.get("paidAmount") ?? installment.amount ?? 0),
-        paidAt: String(form.get("paidAt") ?? new Date().toISOString().slice(0, 10)),
+        paidAt: String(form.get("paidAt") ?? todayInBrasilia()),
       });
 
       setLoading(false);
@@ -60,7 +61,7 @@ export function InstallmentMarkPaidDialog({ installment }: { installment: Consor
             defaultValue={installment.amount ?? ""}
             required
           />
-          <Input name="paidAt" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required />
+          <Input name="paidAt" type="date" defaultValue={todayInBrasilia()} required />
           <DialogFooter>
             <Button type="submit" disabled={loading}>
               {loading ? "Salvando..." : "Confirmar pagamento"}

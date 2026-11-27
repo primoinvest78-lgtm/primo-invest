@@ -5,6 +5,7 @@ import {
   type SettlementPosition,
 } from "@/lib/consortium-engine/index.ts";
 import { createClient } from "@/lib/supabase/server";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 /**
  * Leitura do pós-contemplação: crédito, documentação, garantias,
@@ -300,7 +301,7 @@ export async function getCreditWorkspace(organizationId: string, operationId: st
           installments,
           contemplated: Boolean(contractRow.contemplated_at),
           contractStatus: contractRow.status,
-          asOf: new Date().toISOString().slice(0, 10),
+          asOf: todayInBrasilia(),
           settledTotal: movements.some((m) => m.movementType === "SETTLEMENT_TOTAL"),
         })
       : null,

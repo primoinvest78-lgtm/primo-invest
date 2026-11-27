@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { expectRows } from "@/lib/supabase/expect-rows";
+import { deleteDocumentWithFiles } from "@/lib/data/document-delete";
 
 export async function recordClientDocument(input: {
   clientId: string;
@@ -50,23 +51,11 @@ export async function recordClientDocument(input: {
 export async function deleteClientDocument(
   documentId: string,
   clientId: string,
-  storagePaths: string[],
+  // Mantido por compatibilidade: os caminhos agora são lidos no servidor.
+  _storagePaths: string[] = [],
 ) {
   const { organizationId } = await requireActiveMembership();
-  const supabase = await createClient();
-
-  if (storagePaths.length > 0) {
-    const { error: storageError } = await supabase.storage.from("documents").remove(storagePaths);
-    if (storageError) throw storageError;
-  }
-
-  const { error } = await expectRows(supabase
-    .from("documents")
-    .delete()
-    .eq("id", documentId)
-    .eq("organization_id", organizationId));
-
-  if (error) throw error;
+  await deleteDocumentWithFiles(organizationId, documentId);
 
   revalidatePath(`/clientes/${clientId}`);
   revalidatePath("/documentos/cofre");
@@ -199,17 +188,9 @@ export async function updateDocumentMetadata(
   if (input.clientId) revalidatePath(`/clientes/${input.clientId}`);
 }
 
-export async function deleteVaultDocument(documentId: string, clientId: string | null, storagePaths: string[]) {
+export async function deleteVaultDocument(documentId: string, clientId: string | null, _storagePaths: string[] = []) {
   const { organizationId } = await requireActiveMembership();
-  const supabase = await createClient();
-
-  if (storagePaths.length > 0) {
-    const { error: storageError } = await supabase.storage.from("documents").remove(storagePaths);
-    if (storageError) throw storageError;
-  }
-
-  const { error } = await expectRows(supabase.from("documents").delete().eq("id", documentId).eq("organization_id", organizationId));
-  if (error) throw error;
+  await deleteDocumentWithFiles(organizationId, documentId);
 
   revalidatePath("/documentos/cofre");
   if (clientId) revalidatePath(`/clientes/${clientId}`);

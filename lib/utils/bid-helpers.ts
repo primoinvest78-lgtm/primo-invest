@@ -1,5 +1,6 @@
 import type { ConsortiumBid, ConsortiumContract } from "@/lib/data/consortiums";
 import type { WealthAlert } from "@/lib/utils/wealth-helpers";
+import { calendarDaysFromToday } from "@/lib/utils/date-br";
 
 export const BID_RESULT_LABEL: Record<string, string> = {
   pending: "Ofertado",
@@ -191,7 +192,7 @@ const DAY_MS = 1000 * 60 * 60 * 24;
  * componente) — evita chamar Date.now() direto no corpo de um
  * componente, que o lint de pureza do React sinaliza. */
 export function daysFromNow(dateStr: string): number {
-  return Math.round((new Date(dateStr).getTime() - Date.now()) / DAY_MS);
+  return calendarDaysFromToday(dateStr);
 }
 
 export function subtractDays(dateStr: string, days: number): Date {

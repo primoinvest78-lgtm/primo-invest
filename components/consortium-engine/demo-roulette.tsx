@@ -12,6 +12,7 @@ import { DEMO_GROUP, demoSituation, demoSummary } from "@/lib/consortium-engine/
 import { formatQuota, labelOf, NUMBER_TYPE_LABEL, OUTCOME_LABEL, REASON_LABEL, VIA_LABEL } from "@/lib/consortium-engine/labels.ts";
 import { deriveOwnDrawNumbers, sha256Hex, verifyOwnDraw, type OwnDrawVerification } from "@/lib/consortium-engine/own-draw.ts";
 import { formatCurrencyBRL } from "@/lib/utils/format";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 type Round = {
   n: number;
@@ -73,7 +74,7 @@ export function DemoRoulette() {
 
   const sealed = Boolean(round);
   const drawn = Boolean(round?.prizes);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInBrasilia();
 
   async function seal() {
     const seed = randomSeedHex();

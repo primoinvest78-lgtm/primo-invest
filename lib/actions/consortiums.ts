@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { bestEffort, expectRows } from "@/lib/supabase/expect-rows";
+import { deleteDocumentWithFiles } from "@/lib/data/document-delete";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 function revalidateContract(contractId: string, clientId?: string | null) {
   revalidatePath("/consorcios");
@@ -24,7 +26,7 @@ async function logEvent(
   const { error } = await supabase.from("consortium_events").insert({
     consortium_contract_id: contractId,
     event_type: eventType,
-    event_date: new Date().toISOString().slice(0, 10),
+    event_date: todayInBrasilia(),
     description,
   });
   if (error) throw error;
@@ -252,7 +254,7 @@ export async function recordInstallmentAdjustment(
   await bestEffort(supabase.from("consortium_events").insert({
     consortium_contract_id: contractId,
     event_type: "adjustment",
-    event_date: new Date().toISOString().slice(0, 10),
+    event_date: todayInBrasilia(),
     description: `Parcela ${installment.installment_number}: valor alterado de ${installment.amount} para ${input.newAmount}. Motivo: ${input.reason}.`,
     metadata: {
       installmentNumber: installment.installment_number,
@@ -296,7 +298,7 @@ export async function negotiateInstallment(
   await bestEffort(supabase.from("consortium_events").insert({
     consortium_contract_id: contractId,
     event_type: "negotiation",
-    event_date: new Date().toISOString().slice(0, 10),
+    event_date: todayInBrasilia(),
     description: `Parcela ${installment.installment_number} negociada: ${input.condition}.`,
     metadata: {
       installmentNumber: installment.installment_number,
@@ -359,7 +361,7 @@ async function handleBidWon(
     const { error: contemplatedError } = await expectRows(
       supabase
         .from("consortium_contracts")
-        .update({ contemplated_at: bidDate ?? new Date().toISOString().slice(0, 10) })
+        .update({ contemplated_at: bidDate ?? todayInBrasilia() })
         .eq("id", contractId),
       "O lance foi salvo, mas a data de contemplação não pôde ser gravada no contrato. Informe a data em Editar contrato.",
     );
@@ -552,23 +554,11 @@ export async function deleteContractDocument(
   documentId: string,
   contractId: string,
   clientId: string | null,
-  storagePaths: string[],
+  // Mantido por compatibilidade: os caminhos agora são lidos no servidor.
+  _storagePaths: string[] = [],
 ) {
   const { organizationId } = await requireActiveMembership();
-  const supabase = await createClient();
-
-  if (storagePaths.length > 0) {
-    const { error: storageError } = await supabase.storage.from("documents").remove(storagePaths);
-    if (storageError) throw storageError;
-  }
-
-  const { error } = await expectRows(supabase
-    .from("documents")
-    .delete()
-    .eq("id", documentId)
-    .eq("organization_id", organizationId));
-
-  if (error) throw error;
+  await deleteDocumentWithFiles(organizationId, documentId);
 
   revalidateContract(contractId, clientId);
 }

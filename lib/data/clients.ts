@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 export type ClientListItem = {
   id: string;
@@ -27,7 +28,7 @@ function resolveRiskStatus(
 ): "vigente" | "vencido" | "inexistente" {
   if (profiles.length === 0) return "inexistente";
   const latest = [...profiles].sort((a, b) => (a.valid_from < b.valid_from ? 1 : -1))[0];
-  if (latest.valid_until && latest.valid_until < new Date().toISOString().slice(0, 10)) {
+  if (latest.valid_until && latest.valid_until < todayInBrasilia()) {
     return "vencido";
   }
   return "vigente";

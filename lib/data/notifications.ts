@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { bestEffort } from "@/lib/supabase/expect-rows";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 /**
  * Notificações internas. Cada pessoa só enxerga as próprias (RLS).
@@ -68,9 +69,7 @@ export async function listNotifications(userId: string, filter: "todas" | "nao-l
 }
 
 /** Data de hoje no fuso de Brasília (AAAA-MM-DD). */
-export function todayInBrasilia(now = new Date()): string {
-  return now.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-}
+export { todayInBrasilia };
 
 /**
  * Resumo pessoal do dia: tarefas atrasadas e tarefas de hoje atribuídas

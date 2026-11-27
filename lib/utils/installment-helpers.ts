@@ -1,6 +1,7 @@
 import type { ConsortiumContract, ConsortiumInstallment } from "@/lib/data/consortiums";
 import type { WealthHistoryPoint } from "@/lib/data/wealth";
 import type { WealthAlert } from "@/lib/utils/wealth-helpers";
+import { calendarDaysFromToday } from "@/lib/utils/date-br";
 
 /**
  * Evolução real do valor pago ao longo do tempo — agrupa paid_amount
@@ -57,18 +58,16 @@ export function installmentStatusLabel(status: string): string {
   return INSTALLMENT_STATUS_LABEL[status] ?? status;
 }
 
-const DAY_MS = 1000 * 60 * 60 * 24;
-
 export function isEffectivelyOverdue(installment: ConsortiumInstallment): boolean {
   if (installment.status === "paid" || installment.status === "exempt" || installment.status === "cancelled") {
     return false;
   }
   if (!installment.dueDate) return false;
-  return new Date(installment.dueDate).getTime() < Date.now();
+  return calendarDaysFromToday(installment.dueDate) < 0;
 }
 
 export function daysFromToday(dateStr: string): number {
-  return Math.round((new Date(dateStr).getTime() - Date.now()) / DAY_MS);
+  return calendarDaysFromToday(dateStr);
 }
 
 export type InstallmentComposition = {

@@ -47,9 +47,10 @@ import { QUOTA_FINANCIAL_STATUS_LABEL } from "@/lib/consortium-engine/settlement
 import type { EngineEvent } from "@/lib/data/consortium-engine";
 import type { CreditWorkspace } from "@/lib/data/consortium-credit";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 const GOVERN = ["admin", "manager", "compliance"];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayInBrasilia();
 const opts = (m: Record<string, string>) => Object.entries(m).map(([value, label]) => ({ value, label }));
 
 function RequirementForm({ operationId }: { operationId: string }) {

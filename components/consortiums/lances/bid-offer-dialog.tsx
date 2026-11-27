@@ -33,6 +33,7 @@ import {
 } from "@/lib/utils/bid-helpers";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 import { reportActionError } from "@/lib/utils/action-error";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 type Step = "contract" | "offer" | "review" | "done";
 
@@ -43,7 +44,7 @@ export function BidOfferDialog({ contracts }: { contracts: ConsortiumContract[] 
   const [contractId, setContractId] = useState("");
   const [modality, setModality] = useState("livre");
   const [percentage, setPercentage] = useState("");
-  const [bidDate, setBidDate] = useState(new Date().toISOString().slice(0, 10));
+  const [bidDate, setBidDate] = useState(todayInBrasilia());
   const [protocol, setProtocol] = useState<string | null>(null);
 
   const contract = contracts.find((c) => c.id === contractId);
@@ -68,7 +69,7 @@ export function BidOfferDialog({ contracts }: { contracts: ConsortiumContract[] 
     setContractId("");
     setModality("livre");
     setPercentage("");
-    setBidDate(new Date().toISOString().slice(0, 10));
+    setBidDate(todayInBrasilia());
     setProtocol(null);
   }
 

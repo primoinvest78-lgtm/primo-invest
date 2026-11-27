@@ -12,6 +12,7 @@ import type { ReportListItem } from "@/lib/data/reports";
 import { formatDateOnly } from "@/lib/reports/period";
 import { REPORT_TYPE_LABEL, SCHEDULE_FREQUENCY_LABEL } from "@/lib/reports/types";
 import { actionErrorMessage } from "@/lib/utils/action-error";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 /**
  * Agendados e pendentes.
@@ -29,7 +30,7 @@ export function CenterPendingSection({ scheduled }: { scheduled: ReportListItem[
 
   if (scheduled.length === 0) return null;
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInBrasilia();
   const ordered = [...scheduled].sort((a, b) => {
     const aDue = a.schedule?.nextRunOn ?? "9999-12-31";
     const bDue = b.schedule?.nextRunOn ?? "9999-12-31";

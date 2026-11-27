@@ -3,6 +3,7 @@ import { AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { ClientProfile } from "@/lib/data/clients";
 import { formatDate } from "@/lib/utils/format";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 export function RiskProfileTab({ client }: { client: ClientProfile }) {
   const sorted = [...client.client_risk_profiles].sort((a, b) =>
@@ -10,7 +11,7 @@ export function RiskProfileTab({ client }: { client: ClientProfile }) {
   );
   const current = sorted[0];
   const history = sorted.slice(1);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInBrasilia();
   const isExpired = current?.valid_until ? current.valid_until < today : false;
 
   if (!current) {

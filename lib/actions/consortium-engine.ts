@@ -46,6 +46,7 @@ export type { ReproductionReport };
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { expectRows } from "@/lib/supabase/expect-rows";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 
 /**
  * Server Actions do motor de consórcios.
@@ -693,7 +694,7 @@ export async function importLotteryResult(input: {
       drawDate: input.drawDate,
       prizes: input.prizes.map((p) => p.trim()),
     };
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayInBrasilia();
     const validation = validateLotteryResult(result, { prizeDigits: input.prizeDigits, prizeCount: result.prizes.length || 5 }, today);
     const supabase = await createClient();
 
@@ -771,7 +772,7 @@ export async function verifyLotteryResult(resultId: string, confirmation: string
       return fail("Digite o 1º prêmio exatamente como consta na fonte oficial para confirmar a conferência.");
     }
     if (lotteryContentHash(lottery) !== lottery.contentHash) return fail("Hash do resultado não confere — conteúdo alterado desde a importação.");
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayInBrasilia();
     const validation = validateLotteryResult(lottery, { prizeDigits: lottery.prizeDigits, prizeCount: lottery.prizes.length }, today);
     if (validation.status !== "VALID") return fail(...validation.errors);
 

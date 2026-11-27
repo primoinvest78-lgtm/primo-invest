@@ -1,5 +1,6 @@
 import type { VaultDocument } from "@/lib/data/documents";
 import type { WealthAlert } from "@/lib/utils/wealth-helpers";
+import { calendarDaysFromToday } from "@/lib/utils/date-br";
 
 export const DOCUMENT_CATEGORIES = [
   "pessoal",
@@ -71,7 +72,7 @@ export function formatBytes(bytes: number | null): string {
 const DAY_MS = 1000 * 60 * 60 * 24;
 
 export function daysUntil(dateStr: string): number {
-  return Math.round((new Date(dateStr).getTime() - Date.now()) / DAY_MS);
+  return calendarDaysFromToday(dateStr);
 }
 
 export function isExpired(doc: { expiresAt: string | null }): boolean {

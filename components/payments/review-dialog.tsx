@@ -357,5 +357,10 @@ function friendlyConfirmError(status: string): string {
   if (status === "already_paid") return "Essa parcela já estava paga — não foi possível confirmar de novo.";
   if (status === "installment_not_found") return "Parcela não encontrada.";
   if (status === "evidence_not_found") return "Comprovante não encontrado.";
+  if (status === "already_confirmed") return "Este comprovante já foi conciliado — a baixa não foi registrada de novo.";
+  if (status === "installment_contract_mismatch") return "A parcela escolhida não pertence ao contrato selecionado. Confira o contrato e a parcela.";
+  if (status === "contract_not_found") return "Contrato não encontrado.";
+  if (status === "client_not_found") return "Cliente não encontrado.";
+  if (status === "match_not_found") return "Correspondência não encontrada para este comprovante.";
   return "Não foi possível confirmar.";
 }
