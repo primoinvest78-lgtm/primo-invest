@@ -310,7 +310,7 @@ export async function getCreditLettersOverview(
       severity: "critical",
       title: `${n} ${n === 1 ? "parcela em atraso" : "parcelas em atraso"}`,
       detail: `${l.clientName ?? "Sem cliente"} · ${l.administratorName ?? "—"}${l.groupNumber ? ` · Grupo ${l.groupNumber}` : ""}`,
-      href: `/consorcios/contratos/${contractId}`,
+      href: `/cartas-de-credito/carteira/${contractId}`,
     });
   }
   for (const a of (assembliesRes.data ?? []) as unknown as {
@@ -357,7 +357,7 @@ export async function getCreditLettersOverview(
       detail: `${l.clientName ?? "Sem cliente"} · ${l.administratorName ?? "—"}${
         l.latestStatement ? ` · último extrato de ${l.latestStatement.referenceDate.split("-").reverse().join("/")}` : ""
       }`,
-      href: `/consorcios/contratos/${l.id}?aba=extratos`,
+      href: `/cartas-de-credito/extratos?carta=${l.id}`,
     });
   }
   const roleToConfirm = current.filter((l) => l.primoRole === "TO_CONFIRM").length;
@@ -366,8 +366,8 @@ export async function getCreditLettersOverview(
       kind: "primo_role",
       severity: "info",
       title: `Papel do PRIMO a confirmar em ${roleToConfirm} ${roleToConfirm === 1 ? "carta" : "cartas"}`,
-      detail: "Informe na edição da carta quando o enquadramento estiver definido.",
-      href: "/consorcios/contratos",
+      detail: "Informe em Editar operação, na ficha da carta, quando o enquadramento estiver definido.",
+      href: "/cartas-de-credito/carteira",
     });
   }
   const order = { critical: 0, warning: 1, info: 2 };

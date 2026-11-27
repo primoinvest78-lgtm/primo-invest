@@ -5,7 +5,6 @@ import { Kpi } from "@/components/consortiums/contract-shared";
 import type { ConsortiumContract, ConsortiumInstallment } from "@/lib/data/consortiums";
 import type { CreditLetterStatement } from "@/lib/data/credit-letters";
 import type { TaskItem } from "@/lib/data/tasks";
-import { STATEMENT_CONFIDENCE_LABEL, STATEMENT_SOURCE_LABEL } from "@/lib/utils/credit-letter-labels";
 import {
   contractOutstandingBalance,
   contractProgressPct,
@@ -74,42 +73,6 @@ export function ContractOverviewTab({
         />
       </div>
 
-      <div className="card-premium rounded-2xl p-5 md:p-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-h2 font-bold text-foreground">Valores conferidos</h3>
-          <Link href="?aba=extratos" className="text-xs font-semibold text-accent hover:underline">
-            Ver extratos e valores
-          </Link>
-        </div>
-        {latestStatement ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div>
-              <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Crédito atualizado</p>
-              <p className="mt-1 text-sm font-bold text-foreground">{formatCurrencyBRL(latestStatement.updatedCredit)}</p>
-            </div>
-            <div>
-              <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Saldo devedor</p>
-              <p className="mt-1 text-sm font-bold text-foreground">{formatCurrencyBRL(latestStatement.outstandingBalance)}</p>
-            </div>
-            <div>
-              <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Data de referência</p>
-              <p className="mt-1 text-sm font-medium text-foreground">{formatDate(latestStatement.referenceDate)}</p>
-            </div>
-            <div>
-              <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Fonte</p>
-              <p className="mt-1 text-sm font-medium text-foreground">
-                {STATEMENT_SOURCE_LABEL[latestStatement.source] ?? latestStatement.source} ·{" "}
-                {STATEMENT_CONFIDENCE_LABEL[latestStatement.confidence] ?? latestStatement.confidence}
-              </p>
-            </div>
-          </div>
-        ) : (
-          <p className="text-body-sm text-card-beige-muted-foreground">
-            Nenhum extrato registrado. Os valores acima vêm do cadastro do contrato; o saldo devedor é uma estimativa
-            (parcelas restantes × valor da parcela) até haver um extrato da administradora.
-          </p>
-        )}
-      </div>
 
       <div className="card-premium rounded-2xl p-5 md:p-6">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

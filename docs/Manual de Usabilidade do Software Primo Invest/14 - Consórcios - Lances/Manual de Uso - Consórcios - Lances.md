@@ -2,7 +2,7 @@
 
 **Software:** Primo Invest
 **Módulo:** Consórcios → Lances
-**Onde fica:** menu lateral → grupo **Cartas de Crédito** → **Lances**.
+**Onde fica:** menu lateral → grupo **Consórcios** → **Lances**.
 
 ---
 

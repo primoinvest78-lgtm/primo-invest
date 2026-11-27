@@ -17,7 +17,7 @@ export default async function LancesPage() {
     <div className="space-y-6">
       <section className="flex flex-col gap-4 block-navy-3d rounded-2xl p-5 md:flex-row md:items-end md:justify-between md:p-6">
         <div className="min-w-0">
-          <p className="text-label font-bold uppercase text-primary">Cartas de Crédito</p>
+          <p className="text-label font-bold uppercase text-primary">Consórcios</p>
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">
             Lances
           </h1>
@@ -28,7 +28,7 @@ export default async function LancesPage() {
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <ReportShortcutButton type="consorcios" label="Relatório de consórcios" />
-          <BackLink href="/consorcios" label="Voltar à Visão Geral" />
+          <BackLink href="/consorcios" label="Voltar a Consórcios" />
         </div>
       </section>
 

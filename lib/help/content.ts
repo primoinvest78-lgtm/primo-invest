@@ -67,6 +67,10 @@ export const HELP_GROUPS: HelpGroup[] = [
       a("motor-de-apuracao", "Motor de apuração e roleta", "15 - Consórcios - Motor de Apuração"),
     ],
   },
+  {
+    title: "Cartas de Crédito",
+    articles: [a("cartas-de-credito", "Cartas de Crédito", "25 - Cartas de Crédito")],
+  },
   { title: "Pagamentos", articles: [a("pagamentos", "Pagamentos", "16 - Pagamentos")] },
   {
     title: "Documentos",

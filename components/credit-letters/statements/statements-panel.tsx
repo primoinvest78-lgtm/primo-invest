@@ -300,7 +300,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-export function ContractStatementsTab({
+export function StatementsPanel({
   contractId,
   statements,
   documents,

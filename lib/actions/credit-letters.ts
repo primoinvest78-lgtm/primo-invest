@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { expectRows } from "@/lib/supabase/expect-rows";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 
 export type StatementInput = {
@@ -99,8 +100,62 @@ export async function recordStatement(input: StatementInput): Promise<ActionResu
     return { ok: false, error: "Não foi possível registrar o extrato. Confira os valores e tente de novo." };
   }
 
-  revalidatePath(`/consorcios/contratos/${input.contractId}`);
-  revalidatePath("/consorcios/contratos");
-  revalidatePath("/consorcios");
+  revalidateCreditLetter(input.contractId);
+  return { ok: true };
+}
+
+function revalidateCreditLetter(contractId: string) {
+  revalidatePath("/cartas-de-credito");
+  revalidatePath("/cartas-de-credito/carteira");
+  revalidatePath(`/cartas-de-credito/carteira/${contractId}`);
+  revalidatePath("/cartas-de-credito/extratos");
+}
+
+export type OperationInput = {
+  contractId: string;
+  operationType: string | null;
+  originChannel: string | null;
+  originDetails: string;
+  primoRole: string;
+  primoRoleDetails: string;
+  responsibleId: string | null;
+  quotaIdentifier: string;
+  adjustmentIndex: string;
+};
+
+const OPERATION_TYPES = new Set(["NEW_ADHESION", "CONTEMPLATED_PURCHASE", "TRANSFER_IN"]);
+const ORIGINS = new Set(["DIRECT", "REFERRAL", "PARTNER", "BROKER", "TRANSFER", "OTHER"]);
+const PRIMO_ROLES = new Set(["TO_CONFIRM", "COMMERCIAL_REPRESENTATION", "ADVISORY", "INTERMEDIATION", "OTHER"]);
+
+/** Dados da operação da carta (módulo Cartas de Crédito). Não mexe nos dados do contrato de Consórcios. */
+export async function updateCreditLetterOperation(input: OperationInput): Promise<ActionResult> {
+  const { organizationId, role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  if (input.operationType && !OPERATION_TYPES.has(input.operationType)) return { ok: false, error: "Tipo de operação inválido." };
+  if (input.originChannel && !ORIGINS.has(input.originChannel)) return { ok: false, error: "Origem inválida." };
+  if (!PRIMO_ROLES.has(input.primoRole)) return { ok: false, error: "Papel do PRIMO inválido." };
+
+  const supabase = await createClient();
+  const { error } = await expectRows(
+    supabase
+      .from("consortium_contracts")
+      .update({
+        operation_type: input.operationType,
+        origin_channel: input.originChannel,
+        origin_details: input.originDetails.trim() || null,
+        primo_role: input.primoRole,
+        primo_role_details: input.primoRoleDetails.trim() || null,
+        responsible_id: input.responsibleId,
+        quota_identifier: input.quotaIdentifier.trim() || null,
+        adjustment_index: input.adjustmentIndex.trim() || null,
+      })
+      .eq("id", input.contractId)
+      .eq("organization_id", organizationId),
+  );
+  if (error) {
+    console.error("[cartas de crédito] falha ao salvar operação:", error);
+    return { ok: false, error: error.message.startsWith("Nenhum registro") ? error.message : "Não foi possível salvar os dados da operação. Tente de novo." };
+  }
+  revalidateCreditLetter(input.contractId);
   return { ok: true };
 }

@@ -9,7 +9,6 @@ import { ContractHistoryTab } from "@/components/consortiums/tabs/contract-histo
 import { ContractInstallmentsTab } from "@/components/consortiums/tabs/contract-installments-tab";
 import { ContractNotesTab } from "@/components/consortiums/tabs/contract-notes-tab";
 import { ContractOverviewTab } from "@/components/consortiums/tabs/contract-overview-tab";
-import { ContractStatementsTab } from "@/components/consortiums/tabs/contract-statements-tab";
 import type {
   ConsortiumBid,
   ConsortiumContract,
@@ -18,15 +17,7 @@ import type {
   ContractAuditEntry,
   ContractDocument,
 } from "@/lib/data/consortiums";
-import type { CreditLetterStatement } from "@/lib/data/credit-letters";
 import type { TaskItem } from "@/lib/data/tasks";
-
-const TABS = ["overview", "data", "statements", "installments", "bids", "contemplation", "documents", "history", "notes"] as const;
-/** Nomes em português usados no endereço (?aba=extratos). */
-const TAB_ALIAS: Record<string, (typeof TABS)[number]> = {
-  "visao-geral": "overview", dados: "data", extratos: "statements", parcelas: "installments", lances: "bids",
-  contemplacao: "contemplation", documentos: "documents", historico: "history", observacoes: "notes",
-};
 
 export function ContractDetailTabs({
   contract,
@@ -37,11 +28,6 @@ export function ContractDetailTabs({
   auditEntries,
   documents,
   tasks,
-  statements,
-  responsibleName,
-  canEdit,
-  initialTab,
-  openNewStatement = false,
 }: {
   contract: ConsortiumContract;
   organizationId: string;
@@ -51,22 +37,12 @@ export function ContractDetailTabs({
   auditEntries: ContractAuditEntry[];
   documents: ContractDocument[];
   tasks: TaskItem[];
-  statements: CreditLetterStatement[];
-  responsibleName: string | null;
-  canEdit: boolean;
-  initialTab?: string;
-  /** Abre o formulário "Registrar extrato" ao chegar (botão do cabeçalho / da Carteira). */
-  openNewStatement?: boolean;
 }) {
-  const latest = statements.find((s) => !s.supersededBy) ?? null;
-  const fromUrl = initialTab ? (TAB_ALIAS[initialTab] ?? initialTab) : "overview";
-  const defaultTab = (TABS as readonly string[]).includes(fromUrl) ? fromUrl : "overview";
   return (
-    <Tabs key={defaultTab} defaultValue={defaultTab}>
+    <Tabs defaultValue="overview">
       <TabsList variant="line" className="w-full justify-start overflow-x-auto">
         <TabsTrigger value="overview">Visão Geral</TabsTrigger>
         <TabsTrigger value="data">Dados do Contrato</TabsTrigger>
-        <TabsTrigger value="statements">Extratos e valores</TabsTrigger>
         <TabsTrigger value="installments">Parcelas</TabsTrigger>
         <TabsTrigger value="bids">Lances</TabsTrigger>
         <TabsTrigger value="contemplation">Contemplação</TabsTrigger>
@@ -76,19 +52,10 @@ export function ContractDetailTabs({
       </TabsList>
 
       <TabsContent value="overview" className="mt-5">
-        <ContractOverviewTab contract={contract} tasks={tasks} installments={installments} latestStatement={latest} />
+        <ContractOverviewTab contract={contract} tasks={tasks} installments={installments} />
       </TabsContent>
       <TabsContent value="data" className="mt-5">
-        <ContractDataTab contract={contract} responsibleName={responsibleName} />
-      </TabsContent>
-      <TabsContent value="statements" className="mt-5">
-        <ContractStatementsTab
-          contractId={contract.id}
-          statements={statements}
-          documents={documents}
-          canEdit={canEdit}
-          openOnLoad={openNewStatement}
-        />
+        <ContractDataTab contract={contract} />
       </TabsContent>
       <TabsContent value="installments" className="mt-5">
         <ContractInstallmentsTab contract={contract} installments={installments} />

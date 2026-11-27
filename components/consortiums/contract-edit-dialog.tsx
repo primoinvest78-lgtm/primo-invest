@@ -24,27 +24,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { updateContract } from "@/lib/actions/consortiums";
 import type { ConsortiumContract } from "@/lib/data/consortiums";
 import { CONTRACT_STATUS_OPTIONS, contractStatusLabel } from "@/lib/utils/consortium-helpers";
-import { OPERATION_TYPE_LABEL, ORIGIN_CHANNEL_LABEL, PRIMO_ROLE_LABEL } from "@/lib/utils/credit-letter-labels";
 import { reportActionError } from "@/lib/utils/action-error";
 
 export function ContractEditDialog({
   contract,
   clients,
-  team = [],
 }: {
   contract: ConsortiumContract;
   clients: { id: string; fullName: string }[];
-  /** Membros da equipe para o campo Responsável. */
-  team?: { id: string; fullName: string }[];
 }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(contract.status);
   const [clientId, setClientId] = useState(contract.clientId ?? "none");
-  const [operationType, setOperationType] = useState(contract.operationType ?? "none");
-  const [originChannel, setOriginChannel] = useState(contract.originChannel ?? "none");
-  const [primoRole, setPrimoRole] = useState(contract.primoRole || "TO_CONFIRM");
-  const [responsibleId, setResponsibleId] = useState(contract.responsibleId ?? "none");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,16 +71,6 @@ export function ContractEditDialog({
         status,
         clientId: clientId === "none" ? null : clientId,
         notes: String(form.get("notes") ?? ""),
-        operation: {
-          operationType: operationType === "none" ? null : operationType,
-          originChannel: originChannel === "none" ? null : originChannel,
-          originDetails: String(form.get("originDetails") ?? ""),
-          primoRole,
-          primoRoleDetails: String(form.get("primoRoleDetails") ?? ""),
-          responsibleId: responsibleId === "none" ? null : responsibleId,
-          quotaIdentifier: String(form.get("quotaIdentifier") ?? ""),
-          adjustmentIndex: String(form.get("adjustmentIndex") ?? ""),
-        },
       });
       if (!result.ok) {
         reportActionError(new Error(result.error), result.error);
@@ -129,63 +111,6 @@ export function ContractEditDialog({
               <Input name="quotaNumber" placeholder="Cota" defaultValue={contract.quotaNumber ?? ""} />
             </div>
             <Input name="assetDescription" placeholder="Bem/serviço (ex: Apartamento 3 quartos)" defaultValue={contract.assetDescription ?? ""} />
-            <div className="grid grid-cols-2 gap-3">
-              <Input name="quotaIdentifier" placeholder="Identificação da cota (se diferente)" defaultValue={contract.quotaIdentifier ?? ""} />
-              <Input name="adjustmentIndex" placeholder="Índice de reajuste (ex: INCC, IPCA)" defaultValue={contract.adjustmentIndex ?? ""} />
-            </div>
-          </div>
-
-          <div className="space-y-3 border-t border-black/10 pt-4">
-            <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Operação</p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label="Tipo de operação">
-                <Select value={operationType} onValueChange={(v) => setOperationType(v ?? "none")}>
-                  <SelectTrigger className="w-full"><SelectValue placeholder="Não informado" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Não informado</SelectItem>
-                    {Object.entries(OPERATION_TYPE_LABEL).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field label="Origem">
-                <Select value={originChannel} onValueChange={(v) => setOriginChannel(v ?? "none")}>
-                  <SelectTrigger className="w-full"><SelectValue placeholder="Não informada" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Não informada</SelectItem>
-                    {Object.entries(ORIGIN_CHANNEL_LABEL).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-            </div>
-            <Input name="originDetails" placeholder="Detalhe da origem (ex: nome do parceiro ou de quem indicou)" defaultValue={contract.originDetails ?? ""} />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label="Papel do PRIMO nesta operação">
-                <Select value={primoRole} onValueChange={(v) => setPrimoRole(v ?? "TO_CONFIRM")}>
-                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(PRIMO_ROLE_LABEL).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field label="Responsável pela operação">
-                <Select value={responsibleId} onValueChange={(v) => setResponsibleId(v ?? "none")}>
-                  <SelectTrigger className="w-full"><SelectValue placeholder="Sem responsável" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Sem responsável</SelectItem>
-                    {team.map((m) => (
-                      <SelectItem key={m.id} value={m.id}>{m.fullName}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-            </div>
-            <Input name="primoRoleDetails" placeholder="Observação sobre o papel do PRIMO (opcional)" defaultValue={contract.primoRoleDetails ?? ""} />
           </div>
 
           <div className="space-y-3 border-t border-black/10 pt-4">
@@ -308,14 +233,5 @@ export function ContractEditDialog({
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <label className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">{label}</label>
-      {children}
-    </div>
   );
 }

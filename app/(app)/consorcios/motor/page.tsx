@@ -29,7 +29,7 @@ export default async function MotorConsorciosPage() {
     <div className="space-y-6">
       <section className="flex flex-col gap-4 rounded-2xl border border-white/10 p-5 shadow-panel-3d block-navy-3d md:flex-row md:items-end md:justify-between md:p-6">
         <div className="min-w-0">
-          <p className="text-label font-bold uppercase text-primary">Cartas de Crédito</p>
+          <p className="text-label font-bold uppercase text-primary">Consórcios</p>
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">Motor de apuração</h1>
           <p className="mt-2 max-w-3xl text-body text-secondary-foreground/75">
             Grupos, regras versionadas, resultado oficial da Loteria Federal, assembleias, contemplações e crédito. Com

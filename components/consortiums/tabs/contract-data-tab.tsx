@@ -2,21 +2,9 @@ import Link from "next/link";
 
 import { InfoField } from "@/components/consortiums/contract-shared";
 import type { ConsortiumContract } from "@/lib/data/consortiums";
-import {
-  labelOf,
-  OPERATION_TYPE_LABEL,
-  ORIGIN_CHANNEL_LABEL,
-  PRIMO_ROLE_LABEL,
-} from "@/lib/utils/credit-letter-labels";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 
-export function ContractDataTab({
-  contract,
-  responsibleName = null,
-}: {
-  contract: ConsortiumContract;
-  responsibleName?: string | null;
-}) {
+export function ContractDataTab({ contract }: { contract: ConsortiumContract }) {
   return (
     <div className="space-y-5">
       <div className="card-premium rounded-2xl p-5 md:p-6">
@@ -35,27 +23,6 @@ export function ContractDataTab({
             </p>
           </div>
         </div>
-      </div>
-
-      <div className="card-premium rounded-2xl p-5 md:p-6">
-        <h3 className="mb-4 text-h2 font-bold text-foreground">Operação</h3>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <InfoField label="Tipo de operação" value={labelOf(OPERATION_TYPE_LABEL, contract.operationType)} />
-          <InfoField
-            label="Origem"
-            value={`${labelOf(ORIGIN_CHANNEL_LABEL, contract.originChannel, "Não informada")}${contract.originDetails ? ` · ${contract.originDetails}` : ""}`}
-          />
-          <InfoField label="Responsável" value={responsibleName ?? "Sem responsável"} />
-          <InfoField
-            label="Papel do PRIMO"
-            value={`${labelOf(PRIMO_ROLE_LABEL, contract.primoRole)}${contract.primoRoleDetails ? ` · ${contract.primoRoleDetails}` : ""}`}
-          />
-          <InfoField label="Índice de reajuste" value={contract.adjustmentIndex} />
-          <InfoField label="Identificação da cota" value={contract.quotaIdentifier} />
-        </div>
-        <p className="mt-3 text-[11px] text-card-beige-muted-foreground">
-          O PRIMO não é apresentado como administradora: quem administra o grupo é a administradora indicada abaixo.
-        </p>
       </div>
 
       <div className="card-premium rounded-2xl p-5 md:p-6">

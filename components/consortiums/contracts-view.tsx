@@ -5,30 +5,34 @@ import { useMemo, useState } from "react";
 import { ContractsFilterBar } from "@/components/consortiums/contracts-filter-bar";
 import { ContractsKpis } from "@/components/consortiums/contracts-kpis";
 import { ContractsTable } from "@/components/consortiums/contracts-table";
-import type { CreditLetter, TeamMember } from "@/lib/data/credit-letters";
+import type { ConsortiumContract } from "@/lib/data/consortiums";
 import {
-  applyCreditLetterFilters,
-  DEFAULT_CREDIT_LETTER_FILTERS,
-  type CreditLetterFilters,
-} from "@/lib/utils/credit-letter-filters";
+  applyContractFilters,
+  DEFAULT_CONTRACT_FILTERS,
+  type ContractFilters,
+} from "@/lib/utils/consortium-helpers";
 
 export function ContractsView({
-  letters,
+  contracts,
   clients,
-  team,
 }: {
-  letters: CreditLetter[];
+  contracts: ConsortiumContract[];
   clients: { id: string; fullName: string }[];
-  team: TeamMember[];
 }) {
-  const [filters, setFilters] = useState<CreditLetterFilters>(DEFAULT_CREDIT_LETTER_FILTERS);
-  const filtered = useMemo(() => applyCreditLetterFilters(letters, filters), [letters, filters]);
+  const [filters, setFilters] = useState<ContractFilters>(DEFAULT_CONTRACT_FILTERS);
+
+  const filtered = useMemo(() => applyContractFilters(contracts, filters), [contracts, filters]);
 
   return (
     <div className="space-y-6">
-      <ContractsKpis letters={letters} onFilter={(patch) => setFilters({ ...DEFAULT_CREDIT_LETTER_FILTERS, ...patch })} />
-      <ContractsFilterBar letters={letters} filters={filters} onChange={setFilters} />
-      <ContractsTable letters={filtered} clients={clients} team={team} total={letters.length} />
+      <ContractsKpis
+        contracts={contracts}
+        onSelectStatus={(status) => setFilters((f) => ({ ...f, status }))}
+      />
+
+      <ContractsFilterBar contracts={contracts} filters={filters} onChange={setFilters} />
+
+      <ContractsTable contracts={filtered} clients={clients} />
     </div>
   );
 }

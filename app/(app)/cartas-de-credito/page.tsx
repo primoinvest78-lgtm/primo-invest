@@ -1,0 +1,76 @@
+import Link from "next/link";
+
+import { AttentionList } from "@/components/credit-letters/overview/attention-list";
+import { OverviewCharts } from "@/components/credit-letters/overview/overview-charts";
+import { AnimatedNumber } from "@/components/ui/animated-number";
+import { getCreditLettersOverview } from "@/lib/data/credit-letters";
+import { requireActiveMembership } from "@/lib/supabase/session";
+import { contractStatusLabel } from "@/lib/utils/consortium-helpers";
+import { formatCurrencyBRL } from "@/lib/utils/format";
+
+const NAV_LINK =
+  "rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-secondary-foreground transition-colors hover:border-primary hover:bg-white/15";
+
+function Indicator({ label, value, hint, href }: { label: string; value: string; hint?: string; href: string }) {
+  return (
+    <Link href={href} className="card-premium block rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/70">
+      <p className="truncate text-label font-bold uppercase text-card-beige-muted-foreground">{label}</p>
+      <p className="mt-2 truncate text-lg font-bold text-foreground">
+        <AnimatedNumber value={value} />
+      </p>
+      {hint ? <p className="mt-1 truncate text-[11px] text-card-beige-muted-foreground">{hint}</p> : null}
+    </Link>
+  );
+}
+
+export default async function CartasDeCreditoPage() {
+  const { organizationId } = await requireActiveMembership();
+  const { totals, attention, charts } = await getCreditLettersOverview(organizationId, contractStatusLabel);
+
+  return (
+    <div className="space-y-6">
+      <section className="flex flex-col gap-4 block-navy-3d rounded-2xl p-5 md:flex-row md:items-end md:justify-between md:p-6">
+        <div className="min-w-0">
+          <p className="text-label font-bold uppercase text-primary">Cartas de Crédito</p>
+          <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">Visão geral</h1>
+          <p className="mt-2 max-w-2xl text-body text-secondary-foreground/75">
+            {totals.letters} {totals.letters === 1 ? "carta vigente" : "cartas vigentes"} de {totals.clients}{" "}
+            {totals.clients === 1 ? "cliente" : "clientes"}. Números calculados a partir dos registros do sistema.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/cartas-de-credito/carteira" className={NAV_LINK}>Carteira de Cartas</Link>
+          <Link href="/cartas-de-credito/extratos" className={NAV_LINK}>Extratos e Valores</Link>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        <Indicator label="Cartas vigentes" value={String(totals.letters)} hint={`${totals.clients} clientes com cartas`} href="/cartas-de-credito/carteira" />
+        <Indicator label="Crédito contratado" value={formatCurrencyBRL(totals.contractedCredit)} href="/cartas-de-credito/carteira" />
+        <Indicator
+          label="Valor atualizado"
+          value={formatCurrencyBRL(totals.updatedCredit)}
+          hint={`${totals.updatedCreditCoverage} de ${totals.letters} com extrato`}
+          href="/cartas-de-credito/extratos"
+        />
+        <Indicator label="Contempladas" value={String(totals.contemplated)} hint={`${totals.notContemplated} não contempladas`} href="/cartas-de-credito/carteira" />
+        <Indicator
+          label="Créditos em análise"
+          value={String(totals.creditInAnalysis)}
+          hint={`${totals.creditReleased} liberados · ${totals.creditUsed} utilizados`}
+          href="/consorcios/motor"
+        />
+      </div>
+
+      <AttentionList items={attention} />
+
+      <OverviewCharts
+        byCategory={charts.byCategory}
+        byAdministrator={charts.byAdministrator}
+        byStatus={charts.byStatus}
+        contemplated={totals.contemplated}
+        notContemplated={totals.notContemplated}
+      />
+    </div>
+  );
+}
