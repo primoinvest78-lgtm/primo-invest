@@ -16,6 +16,8 @@ export const CONTRACT_STATUS_LABEL: Record<string, string> = {
   completed: "Quitado",
   cancelled: "Cancelado",
   closed: "Encerrado",
+  // Titular anterior numa transferência (o histórico é preservado).
+  transferred: "Transferida",
 };
 
 export const CONTRACT_STATUS_OPTIONS = [
@@ -39,6 +41,7 @@ export const CONTRACT_STATUS_VARIANT: Record<string, "default" | "destructive" |
   completed: "secondary",
   cancelled: "destructive",
   closed: "outline",
+  transferred: "secondary",
 };
 
 export function contractStatusLabel(status: string): string {

@@ -16,12 +16,12 @@ export default async function ConsorciosPage() {
     <div className="space-y-6">
       <section className="flex flex-col gap-4 block-navy-3d rounded-2xl p-5 md:flex-row md:items-end md:justify-between md:p-6">
         <div className="min-w-0">
-          <p className="text-label font-bold uppercase text-primary">Consórcios</p>
+          <p className="text-label font-bold uppercase text-primary">Cartas de Crédito</p>
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">
-            Consórcios
+            Visão geral
           </h1>
           <p className="mt-2 max-w-2xl text-body text-secondary-foreground/75">
-            Gestão de contratos, parcelas e lances — {overview.contracts.length}{" "}
+            Cartas de crédito dos clientes, com parcelas e lances — {overview.contracts.length}{" "}
             {overview.contracts.length === 1 ? "contrato" : "contratos"}.
           </p>
         </div>
@@ -97,7 +97,7 @@ export default async function ConsorciosPage() {
 
       <div className="card-premium rounded-2xl p-5 md:p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-h2 font-bold text-foreground">Contratos</h3>
+          <h3 className="text-h2 font-bold text-foreground">Carteira de Cartas</h3>
           <Link href="/consorcios/contratos" className="text-xs font-semibold text-accent hover:underline">
             Ver detalhes
           </Link>

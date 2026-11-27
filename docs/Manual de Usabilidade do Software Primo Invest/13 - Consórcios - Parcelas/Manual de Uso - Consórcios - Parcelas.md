@@ -2,7 +2,7 @@
 
 **Software:** Primo Invest
 **Módulo:** Consórcios → Parcelas
-**Onde fica:** menu lateral → grupo **Consórcios** → **Parcelas**.
+**Onde fica:** menu lateral → grupo **Cartas de Crédito** → **Parcelas**.
 
 ---
 

@@ -51,7 +51,7 @@ export function ContractEditDialog({
         return Number.isFinite(parsed) ? parsed : null;
       }
 
-      await updateContract(contract.id, {
+      const result = await updateContract(contract.id, {
         administratorName: String(form.get("administratorName") ?? ""),
         contractNumber: String(form.get("contractNumber") ?? ""),
         consortiumType: String(form.get("consortiumType") ?? ""),
@@ -72,6 +72,10 @@ export function ContractEditDialog({
         clientId: clientId === "none" ? null : clientId,
         notes: String(form.get("notes") ?? ""),
       });
+      if (!result.ok) {
+        reportActionError(new Error(result.error), result.error);
+        return;
+      }
 
       setLoading(false);
       setOpen(false);

@@ -16,18 +16,18 @@ export default async function ContratosPage() {
     <div className="space-y-6">
       <section className="flex flex-col gap-4 block-navy-3d rounded-2xl p-5 md:flex-row md:items-end md:justify-between md:p-6">
         <div className="min-w-0">
-          <p className="text-label font-bold uppercase text-primary">Consórcios</p>
+          <p className="text-label font-bold uppercase text-primary">Cartas de Crédito</p>
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">
-            Contratos
+            Carteira de Cartas
           </h1>
           <p className="mt-2 max-w-2xl text-body text-secondary-foreground/75">
-            Registro central da operação — {contracts.length}{" "}
+            Todas as cartas de crédito e cotas dos clientes — {contracts.length}{" "}
             {contracts.length === 1 ? "contrato" : "contratos"}.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <ReportShortcutButton type="consorcios" label="Relatório de consórcios" />
-          <BackLink href="/consorcios" label="Voltar a Consórcios" />
+          <BackLink href="/consorcios" label="Voltar à Visão Geral" />
         </div>
       </section>
 

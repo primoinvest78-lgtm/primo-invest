@@ -2,7 +2,7 @@
 
 **Software:** Primo Invest
 **Módulo:** Consórcios → Motor de apuração (inclui a Roleta, o Treinamento e a Inteligência)
-**Onde fica:** menu lateral → grupo **Consórcios** → **Motor de apuração**. O treinamento fica no segundo item do menu, **Treinamento · Roleta**.
+**Onde fica:** menu lateral → grupo **Cartas de Crédito** → **Motor de apuração**. O treinamento fica no segundo item do menu, **Treinamento · Roleta**.
 
 ---
 

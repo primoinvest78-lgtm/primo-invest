@@ -93,6 +93,14 @@ export async function updateContract(
     .eq("id", contractId)
     .eq("organization_id", organizationId));
 
+  // Mesma cota com dois titulares vigentes: o banco recusa. Volta como resposta
+  // (não como erro lançado) para a mensagem chegar ao usuário em produção.
+  if (error && "code" in error && error.code === "23505" && error.message.includes("consortium_contracts_current_holder_key")) {
+    return {
+      ok: false as const,
+      error: "Esta cota (administradora, grupo e número) já pertence a outra carta vigente. Confira o grupo e a cota, ou registre a transferência do titular anterior.",
+    };
+  }
   if (error) throw error;
 
   if (before.status !== input.status) {
@@ -107,6 +115,7 @@ export async function updateContract(
   }
 
   revalidateContract(contractId, input.clientId);
+  return { ok: true as const };
 }
 
 export async function updateContractNotes(contractId: string, clientId: string | null, notes: string) {

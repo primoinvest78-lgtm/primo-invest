@@ -45,7 +45,7 @@ export function ContractsTable({
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="text-h2 font-bold text-foreground">Contratos</h3>
+        <h3 className="text-h2 font-bold text-foreground">Cartas</h3>
         <Select value={sortKey} onValueChange={(v) => setSortKey((v as SortKey) ?? "start")}>
           <SelectTrigger className="w-full sm:w-[190px]" size="sm">
             <SelectValue placeholder="Ordenar por" />

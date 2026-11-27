@@ -115,9 +115,10 @@ export const navigationGroups: SidebarGroup[] = [
     ],
   },
   {
-    title: "Consórcios",
+    title: "Cartas de Crédito",
     items: [
-      { label: "Contratos", icon: Building2, href: "/consorcios/contratos" },
+      { label: "Visão geral", icon: Gauge, href: "/consorcios" },
+      { label: "Carteira de Cartas", icon: Building2, href: "/consorcios/contratos" },
       { label: "Parcelas", icon: Wallet, href: "/consorcios/parcelas" },
       { label: "Lances", icon: ArrowUpRight, href: "/consorcios/lances" },
       { label: "Motor de apuração", icon: Calculator, href: "/consorcios/motor" },

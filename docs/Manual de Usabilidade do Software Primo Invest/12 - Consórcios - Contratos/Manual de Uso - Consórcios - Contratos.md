@@ -2,7 +2,7 @@
 
 **Software:** Primo Invest
 **Módulo:** Consórcios → Contratos
-**Onde fica:** menu lateral → grupo **Consórcios** → **Contratos**. A visão geral de consórcios fica em **https://www.primoinvest.com.br/consorcios**.
+**Onde fica:** menu lateral → grupo **Cartas de Crédito** → **Carteira de Cartas** (antes chamada *Contratos*). A **Visão geral** do grupo fica no primeiro item do mesmo grupo (**https://www.primoinvest.com.br/consorcios**). Os endereços não mudaram: links e favoritos antigos continuam funcionando.
 
 ---
 
@@ -28,6 +28,10 @@ Aqui você acompanha:
 ### Situações possíveis de um contrato
 
 *Proposta*, *Ativo*, *Inadimplente*, *Contemplado*, *Em utilização*, *Quitado*, *Cancelado* e *Encerrado*.
+
+Todas essas situações podem ser salvas pelo lápis (antes, algumas eram recusadas ao salvar). Existe ainda *Transferida*, usada pelo sistema para o titular anterior quando uma cota muda de dono — o histórico do antigo titular é preservado.
+
+A mesma cota (administradora + grupo + número da cota) só pode ter **um titular vigente**. Se você tentar cadastrar a mesma cota em outro contrato ativo, o sistema recusa e avisa.
 
 ---
 
