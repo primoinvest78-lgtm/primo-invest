@@ -384,3 +384,142 @@ export async function getCreditLettersOverview(
     },
   };
 }
+
+
+/* ────────────────────────────────────────────────────────────────
+ * Fase 3 — Administradoras e Nova Operação
+ * ──────────────────────────────────────────────────────────────── */
+
+export type Administrator = {
+  id: string;
+  name: string;
+  legalName: string | null;
+  cnpj: string | null;
+  website: string | null;
+  notes: string | null;
+  status: string;
+  origin: string;
+  letterCount: number;
+};
+
+export async function getAdministrators(organizationId: string): Promise<Administrator[]> {
+  const supabase = await createClient();
+  const [admins, contracts] = await Promise.all([
+    supabase
+      .from("consortium_administrators")
+      .select("id, name, legal_name, cnpj, website, notes, status, origin")
+      .eq("organization_id", organizationId)
+      .order("name"),
+    supabase.from("consortium_contracts").select("administrator_id, status").eq("organization_id", organizationId),
+  ]);
+  if (admins.error) throw admins.error;
+  if (contracts.error) throw contracts.error;
+  const counts = new Map<string, number>();
+  for (const c of (contracts.data ?? []) as { administrator_id: string | null; status: string }[]) {
+    if (!c.administrator_id || NOT_CURRENT_STATUSES.has(c.status)) continue;
+    counts.set(c.administrator_id, (counts.get(c.administrator_id) ?? 0) + 1);
+  }
+  return ((admins.data ?? []) as {
+    id: string; name: string; legal_name: string | null; cnpj: string | null; website: string | null;
+    notes: string | null; status: string; origin: string;
+  }[]).map((a) => ({
+    id: a.id, name: a.name, legalName: a.legal_name, cnpj: a.cnpj, website: a.website, notes: a.notes,
+    status: a.status, origin: a.origin, letterCount: counts.get(a.id) ?? 0,
+  }));
+}
+
+export type ClientOption = { id: string; fullName: string; document: string | null; status: string };
+
+export async function getNewOperationOptions(organizationId: string): Promise<{
+  clients: ClientOption[];
+  administrators: Administrator[];
+  team: TeamMember[];
+}> {
+  const supabase = await createClient();
+  const [clientsRes, administrators, team] = await Promise.all([
+    supabase.from("clients").select("id, full_name, document_number, status").eq("organization_id", organizationId).order("full_name"),
+    getAdministrators(organizationId),
+    getTeamDirectory(organizationId),
+  ]);
+  if (clientsRes.error) throw clientsRes.error;
+  return {
+    clients: ((clientsRes.data ?? []) as { id: string; full_name: string; document_number: string | null; status: string }[]).map((c) => ({
+      id: c.id, fullName: c.full_name, document: c.document_number, status: c.status,
+    })),
+    administrators: administrators.filter((a) => a.status === "ACTIVE"),
+    team,
+  };
+}
+
+export type DocumentedContemplation = {
+  id: string;
+  contemplationDate: string;
+  method: string;
+  assemblyNumber: number | null;
+  assemblyDate: string | null;
+  minutesNumber: string | null;
+  creditAtContemplation: number | null;
+  updatedCredit: number | null;
+  yieldsInformed: number | null;
+  bidPaid: number | null;
+  embeddedBid: number | null;
+  outstandingBalance: number | null;
+  remainingInstallments: number | null;
+  source: string;
+  contemplationStatus: string;
+  transferStatus: string;
+  usageStatus: string;
+  verificationStatus: string;
+  minutesDocumentId: string | null;
+  administratorDeclarationDocumentId: string | null;
+  statementDocumentId: string | null;
+  transferApprovalDocumentId: string | null;
+  guaranteesNotes: string | null;
+  notes: string | null;
+  createdAt: string;
+};
+
+export async function getDocumentedContemplation(organizationId: string, contractId: string): Promise<DocumentedContemplation | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("credit_letter_contemplations")
+    .select(`id, contemplation_date, method, assembly_number, assembly_date, minutes_number, credit_at_contemplation,
+      updated_credit, yields_informed, bid_paid, embedded_bid, outstanding_balance, remaining_installments, source,
+      contemplation_status, transfer_status, usage_status, verification_status, minutes_document_id,
+      administrator_declaration_document_id, statement_document_id, transfer_approval_document_id,
+      guarantees_notes, notes, created_at`)
+    .eq("organization_id", organizationId)
+    .eq("contract_id", contractId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const r = data as Record<string, unknown>;
+  const n = (k: string) => (r[k] === null || r[k] === undefined ? null : Number(r[k]));
+  return {
+    id: r.id as string,
+    contemplationDate: r.contemplation_date as string,
+    method: r.method as string,
+    assemblyNumber: r.assembly_number as number | null,
+    assemblyDate: r.assembly_date as string | null,
+    minutesNumber: r.minutes_number as string | null,
+    creditAtContemplation: n("credit_at_contemplation"),
+    updatedCredit: n("updated_credit"),
+    yieldsInformed: n("yields_informed"),
+    bidPaid: n("bid_paid"),
+    embeddedBid: n("embedded_bid"),
+    outstandingBalance: n("outstanding_balance"),
+    remainingInstallments: r.remaining_installments as number | null,
+    source: r.source as string,
+    contemplationStatus: r.contemplation_status as string,
+    transferStatus: r.transfer_status as string,
+    usageStatus: r.usage_status as string,
+    verificationStatus: r.verification_status as string,
+    minutesDocumentId: r.minutes_document_id as string | null,
+    administratorDeclarationDocumentId: r.administrator_declaration_document_id as string | null,
+    statementDocumentId: r.statement_document_id as string | null,
+    transferApprovalDocumentId: r.transfer_approval_document_id as string | null,
+    guaranteesNotes: r.guarantees_notes as string | null,
+    notes: r.notes as string | null,
+    createdAt: r.created_at as string,
+  };
+}

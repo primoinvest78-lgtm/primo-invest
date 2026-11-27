@@ -12,6 +12,7 @@ import {
   FileText,
   FolderKanban,
   History,
+  FilePlus2,
   Gauge,
   ReceiptText,
   WalletCards,
@@ -130,7 +131,9 @@ export const navigationGroups: SidebarGroup[] = [
     items: [
       { label: "Visão geral", icon: Gauge, href: "/cartas-de-credito" },
       { label: "Carteira de Cartas", icon: WalletCards, href: "/cartas-de-credito/carteira" },
+      { label: "Nova Operação", icon: FilePlus2, href: "/cartas-de-credito/nova-operacao" },
       { label: "Extratos e Valores", icon: ReceiptText, href: "/cartas-de-credito/extratos" },
+      { label: "Administradoras", icon: Landmark, href: "/cartas-de-credito/administradoras" },
     ],
   },
   { items: [{ label: "Pagamentos", icon: Receipt, href: "/pagamentos" }] },

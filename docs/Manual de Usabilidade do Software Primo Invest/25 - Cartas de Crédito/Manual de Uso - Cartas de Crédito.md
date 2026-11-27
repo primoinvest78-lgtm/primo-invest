@@ -1,12 +1,14 @@
 # Manual de Uso — Cartas de Crédito
 
-**Onde fica:** menu lateral → grupo **Cartas de Crédito**, logo abaixo de **Consórcios**. São três itens, cada um com uma função própria:
+**Onde fica:** menu lateral → grupo **Cartas de Crédito**, logo abaixo de **Consórcios**. Cada item tem uma função própria:
 
 | Item | Para que serve | Endereço |
 |---|---|---|
 | **Visão geral** | Números do módulo, o que precisa de atenção e gráficos | /cartas-de-credito |
 | **Carteira de Cartas** | Lista de todas as cartas, com busca e filtros; cada carta tem sua ficha | /cartas-de-credito/carteira |
+| **Nova Operação** | Cadastrar uma carta nova ou uma cota contemplada adquirida, em etapas | /cartas-de-credito/nova-operacao |
 | **Extratos e Valores** | Registrar e consultar os valores das cartas (crédito atualizado, saldo devedor…) | /cartas-de-credito/extratos |
+| **Administradoras** | Cadastro das administradoras dos grupos | /cartas-de-credito/administradoras |
 
 **Cartas de Crédito** e **Consórcios** são módulos separados. Os contratos cadastrados em **Consórcios → Contratos** aparecem automaticamente como cartas aqui. Crédito, parcelas, lances, documentos e datas do contrato continuam sendo editados em Consórcios; este módulo cuida da **gestão da carta**: dados da operação, valores conferidos e acompanhamento.
 
@@ -118,7 +120,33 @@ Clique em **Salvar**. Perfil **Visualizador** só consulta: os botões de regist
 
 ---
 
-## 6. Perguntas frequentes
+## 6. Nova Operação
+
+Botão verde **Nova operação** na Visão geral e na Carteira, ou o item **Nova Operação** no menu. O cadastro é feito em etapas curtas — o botão **Continuar** só avança quando a etapa está completa e mostra o que falta. Dá para voltar a uma etapa já feita clicando no nome dela no topo.
+
+1. **Cliente** — busque por nome, CPF ou CNPJ e clique no cliente. **Abrir cadastro** abre a ficha do cliente em outra aba. Se a pessoa ainda não existe, use **Cadastrar em Clientes** (abre o cadastro oficial em outra aba) e depois **Atualizar lista**. A Nova Operação nunca cria cliente: assim a mesma pessoa não tem dois cadastros.
+2. **Tipo da operação** — *Nova cota (adesão)* ou *Cota contemplada adquirida*; **Origem** (obrigatória) e detalhe; **Papel do PRIMO** (começa como *A confirmar*) e **Responsável**.
+3. **Administradora** — escolha uma administradora ativa (se não estiver na lista: **Cadastrar administradora** em outra aba e **Atualizar**); Número do contrato, **Tipo de consórcio** (*Imóveis, Automóveis, Motocicletas, Veículos pesados, Serviços* ou *Outros*), Categoria, Bem de referência, Regulamento aplicável, Origem da informação e Data de conferência.
+4. **Carta / cota** — **Grupo** e **Cota** (obrigatórios), Identificação da cota, **Valor original do crédito**, Data de adesão, Dia de vencimento, **Quantidade de parcelas**, Parcelas pagas, Valor da parcela e Índice de reajuste. Assim que administradora, grupo e cota estão preenchidos, o sistema confere se a cota **já pertence a outra carta vigente** e avisa na hora, com link para a carta existente.
+   - **Valores atuais (opcional)** — se você tem o extrato, informe crédito atualizado, saldo devedor, total pago, parcelas vencidas, lance, lance embutido e líquido estimado, com **data de referência**, **fonte** e **grau de confirmação**. Eles viram o primeiro registro de **Extratos e Valores**.
+5. **Contemplação** (só para cota contemplada) — **Data**, **Forma** (sorteio ou lance) e **Fonte** (obrigatórias), assembleia, ata, crédito na contemplação, crédito atualizado, rendimentos, lance pago, lance embutido, saldo devedor, parcelas restantes, garantias e restrições. A tela lista os documentos que serão exigidos na validação.
+6. **Revisão** — confira tudo e clique em **Confirmar e cadastrar**. A operação é gravada de uma vez: se algo falhar, **nada fica pela metade**. Em seguida abre a ficha da carta nova.
+
+**Cota contemplada não é dinheiro disponível.** Ela entra com a situação **Documentação incompleta** e a ficha mostra as pendências: falta de ata, falta de declaração da administradora, extrato ausente ou desatualizado, divergência entre valor informado e extrato, parcelas vencidas, saldo não confirmado, transferência pendente e garantias não esclarecidas. Informação do vendedor da cota não comprova contemplação. A situação só pode chegar a **Transferência confirmada** com a ata, a declaração e o documento de aprovação da transferência anexados.
+
+---
+
+## 7. Administradoras
+
+Lista das administradoras com CNPJ, situação e quantidade de cartas vigentes.
+
+- **Nova administradora** — Nome (obrigatório), Razão social, **CNPJ** (o sistema confere os dígitos e não aceita CNPJ repetido), Site e Observações.
+- **Editar** e **Desativar / Reativar**. Administradora desativada continua nas cartas antigas, mas não aparece em novas operações. Administradoras não são apagadas.
+- As administradoras que já existiam nos contratos foram criadas automaticamente (*"Criada a partir dos contratos já existentes. Complete o CNPJ."*).
+
+---
+
+## 8. Perguntas frequentes
 
 **Por que o valor atualizado da Visão geral é menor que o crédito contratado?**
 Ele só soma cartas que têm extrato registrado. Veja a cobertura embaixo do número.

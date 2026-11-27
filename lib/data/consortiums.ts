@@ -36,6 +36,11 @@ export type ConsortiumContract = {
   responsibleId: string | null;
   quotaIdentifier: string | null;
   adjustmentIndex: string | null;
+  category: string | null;
+  regulationReference: string | null;
+  informationSource: string | null;
+  informationCheckedAt: string | null;
+  installmentDueDay: number | null;
 };
 
 const CONTRACT_SELECT = `id, administrator_name, contract_number, consortium_type, credit_amount, installment_amount,
@@ -43,7 +48,8 @@ const CONTRACT_SELECT = `id, administrator_name, contract_number, consortium_typ
        group_number, quota_number, asset_description, admin_fee_percentage, reserve_fund_percentage,
        insurance_amount, contemplated_at, notes, bid_rules,
        administrator_id, operation_type, origin_channel, origin_details, primo_role, primo_role_details,
-       responsible_id, quota_identifier, adjustment_index,
+       responsible_id, quota_identifier, adjustment_index, category, regulation_reference,
+       information_source, information_checked_at, installment_due_day,
        client:clients!consortium_contracts_client_id_fkey(id, full_name, document_number)`;
 
 type RawContract = {
@@ -78,6 +84,11 @@ type RawContract = {
   responsible_id: string | null;
   quota_identifier: string | null;
   adjustment_index: string | null;
+  category: string | null;
+  regulation_reference: string | null;
+  information_source: string | null;
+  information_checked_at: string | null;
+  installment_due_day: number | null;
   client: { id: string; full_name: string; document_number: string | null } | null;
 };
 
@@ -117,6 +128,11 @@ function mapContract(row: RawContract): ConsortiumContract {
     responsibleId: row.responsible_id,
     quotaIdentifier: row.quota_identifier,
     adjustmentIndex: row.adjustment_index,
+    category: row.category,
+    regulationReference: row.regulation_reference,
+    informationSource: row.information_source,
+    informationCheckedAt: row.information_checked_at,
+    installmentDueDay: row.installment_due_day,
   };
 }
 

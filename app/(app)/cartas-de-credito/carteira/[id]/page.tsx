@@ -3,11 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { InfoField } from "@/components/consortiums/contract-shared";
+import { ContemplationValidationCard } from "@/components/credit-letters/contemplation-validation-card";
 import { OperationEditDialog } from "@/components/credit-letters/operation-edit-dialog";
 import { BackLink } from "@/components/ui/back-link";
 import { Badge } from "@/components/ui/badge";
-import { getConsortiumContractDetail } from "@/lib/data/consortiums";
-import { getContractStatements, getTeamDirectory, toCreditLetter } from "@/lib/data/credit-letters";
+import { getConsortiumContractDetail, getConsortiumInstallments } from "@/lib/data/consortiums";
+import { getContractStatements, getDocumentedContemplation, getTeamDirectory, toCreditLetter } from "@/lib/data/credit-letters";
+import { assessContemplatedPurchase } from "@/lib/utils/contemplated-purchase";
+import { todayInBrasilia } from "@/lib/utils/date-br";
+import { isEffectivelyOverdue } from "@/lib/utils/installment-helpers";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { CONTRACT_STATUS_VARIANT, contractStatusLabel } from "@/lib/utils/consortium-helpers";
 import {
@@ -29,10 +33,12 @@ const ACTION_SECONDARY =
 export default async function CartaDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { organizationId, role } = await requireActiveMembership();
-  const [contract, statements, team] = await Promise.all([
+  const [contract, statements, team, contemplation, installments] = await Promise.all([
     getConsortiumContractDetail(organizationId, id),
     getContractStatements(organizationId, id),
     getTeamDirectory(organizationId),
+    getDocumentedContemplation(organizationId, id),
+    getConsortiumInstallments(organizationId),
   ]);
   if (!contract) notFound();
 
@@ -44,6 +50,23 @@ export default async function CartaDetailPage({ params }: { params: Promise<{ id
   const latest = letter.latestStatement;
   const remaining = Math.max(letter.totalInstallments - letter.paidInstallments, 0);
   const canEdit = role !== "viewer";
+  const overdue = installments.filter((i) => i.contractId === id && isEffectivelyOverdue(i)).length;
+  const purchaseAlerts = contemplation
+    ? assessContemplatedPurchase(
+        contemplation,
+        latest
+          ? {
+              referenceDate: latest.referenceDate,
+              confidence: latest.confidence,
+              updatedCredit: latest.updatedCredit,
+              outstandingBalance: latest.outstandingBalance,
+              evidenceDocumentId: latest.evidenceDocumentId,
+            }
+          : null,
+        overdue,
+        todayInBrasilia(),
+      )
+    : [];
 
   return (
     <div className="space-y-6">
@@ -141,6 +164,8 @@ export default async function CartaDetailPage({ params }: { params: Promise<{ id
           </p>
         </section>
 
+        {contemplation ? <ContemplationValidationCard contemplation={contemplation} alerts={purchaseAlerts} /> : null}
+
         <section className="card-premium rounded-2xl p-5 md:p-6 lg:col-span-2">
           <h2 className="mb-4 text-h2 font-bold text-foreground">Dados essenciais</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -150,6 +175,12 @@ export default async function CartaDetailPage({ params }: { params: Promise<{ id
             <InfoField label="Adesão" value={formatDate(letter.startDate)} />
             <InfoField label="Contemplação" value={letter.contemplatedAt ? formatDate(letter.contemplatedAt) : letter.isContemplated ? "Contemplada" : "Não contemplada"} />
             <InfoField label="Última atualização" value={formatDate(letter.lastUpdate)} />
+            <InfoField label="Categoria" value={letter.category} />
+            <InfoField label="Bem de referência" value={letter.assetDescription} />
+            <InfoField label="Dia de vencimento" value={letter.installmentDueDay ? `Dia ${letter.installmentDueDay}` : null} />
+            <InfoField label="Regulamento" value={letter.regulationReference} />
+            <InfoField label="Origem da informação" value={letter.informationSource} />
+            <InfoField label="Data de conferência" value={letter.informationCheckedAt ? formatDate(letter.informationCheckedAt) : null} />
           </div>
           <p className="mt-4 text-[11px] text-card-beige-muted-foreground">
             Parcelas, lances, documentos e histórico do contrato ficam em <Link href={`/consorcios/contratos/${letter.id}`} className="font-semibold text-accent hover:underline">Consórcios → Contratos</Link>.

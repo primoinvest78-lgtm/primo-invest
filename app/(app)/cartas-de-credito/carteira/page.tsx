@@ -1,3 +1,6 @@
+import { FilePlus2 } from "lucide-react";
+import Link from "next/link";
+
 import { PortfolioView } from "@/components/credit-letters/portfolio/portfolio-view";
 import { BackLink } from "@/components/ui/back-link";
 import { getCreditLetterPortfolio } from "@/lib/data/credit-letters";
@@ -19,7 +22,17 @@ export default async function CarteiraDeCartasPage() {
             {letters.length > current ? ` e ${letters.length - current} transferidas ou canceladas` : ""}.
           </p>
         </div>
-        <BackLink href="/cartas-de-credito" label="Voltar à Visão geral" />
+        <div className="flex flex-wrap items-center gap-2">
+          {role !== "viewer" ? (
+            <Link
+              href="/cartas-de-credito/nova-operacao"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5"
+            >
+              <FilePlus2 className="h-4 w-4" /> Nova operação
+            </Link>
+          ) : null}
+          <BackLink href="/cartas-de-credito" label="Voltar à Visão geral" />
+        </div>
       </section>
 
       {letters.length === 0 ? (
