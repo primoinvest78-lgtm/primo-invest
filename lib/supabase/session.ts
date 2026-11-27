@@ -61,7 +61,14 @@ export const requireActiveMembership = cache(async function requireActiveMembers
     .limit(1)
     .maybeSingle();
 
-  if (error || !membership) {
+  // Falha de consulta (rede/banco) não é "conta sem acesso": antes ela
+  // mandava a pessoa para /sem-acesso como se tivesse sido bloqueada.
+  // Agora cai na tela de erro, que oferece tentar de novo.
+  if (error) {
+    console.error("[sessão] falha ao consultar o vínculo com a organização:", error.code, error.message);
+    throw new Error("Não foi possível confirmar o seu acesso agora. Tente de novo em instantes.");
+  }
+  if (!membership) {
     throw new Error(NO_ACTIVE_ORGANIZATION);
   }
 
