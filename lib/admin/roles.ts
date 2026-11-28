@@ -27,7 +27,7 @@ export const ROLE_LABEL: Record<AppRole, string> = {
 };
 
 export const ROLE_DESCRIPTION: Record<AppRole, string> = {
-  admin: "Acesso total à organização, incluindo usuários, permissões e configurações.",
+  admin: "Acesso total ao sistema da PRIMO INVEST, incluindo usuários, permissões e configurações.",
   manager: "Visão de gestão sobre clientes, pipeline, relatórios e usuários.",
   advisor: "Atendimento e carteira de clientes no dia a dia.",
   operations: "Integrações, sincronizações e rotinas operacionais.",
@@ -68,7 +68,7 @@ export const PERMISSION_MODULE_LABEL: Record<string, string> = {
   documents: "Documentos",
   integrations: "Integrações",
   notifications: "Notificações",
-  organization: "Organização",
+  organization: "Dados da instituição",
   reports: "Relatórios",
   users: "Usuários",
   wealth: "Patrimônio",

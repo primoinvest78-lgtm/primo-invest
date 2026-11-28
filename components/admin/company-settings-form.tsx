@@ -70,7 +70,7 @@ export function CompanySettingsForm({ organization, canManage }: { organization:
         </div>
         <div>
           <label className="mb-1 block text-label font-bold uppercase text-card-beige-muted-foreground">
-            Organização desde
+            Cadastrada desde
           </label>
           <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-body-sm text-card-beige-muted-foreground">
             {formatDate(organization.createdAt)}

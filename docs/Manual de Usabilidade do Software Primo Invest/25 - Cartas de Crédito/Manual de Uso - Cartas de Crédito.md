@@ -125,8 +125,8 @@ Histórico dos valores das cartas informados pela administradora ou por outra fo
 Pelo **lápis** na Carteira ou por **Editar operação** na ficha:
 
 - **Tipo de operação** — *Nova cota (adesão)*, *Cota contemplada adquirida* ou *Cota recebida por transferência*;
-- **Origem** — *Venda direta*, *Indicação*, *Parceiro*, *Corretor*, *Transferência* ou *Outra origem*, com detalhe;
-- **Papel do PRIMO nesta operação** — *A confirmar*, *Representação comercial*, *Assessoria*, *Intermediação* ou *Outro*, com observação;
+- **Origem** — *Venda direta*, *Indicação*, *Transferência* ou *Outra origem*, com detalhe. A PRIMO INVEST não tem parceiros: *Parceiro* e *Corretor* não aparecem mais nas escolhas, mas um registro antigo que já tenha essa origem continua mostrando o valor;
+- **Papel do PRIMO nesta operação** — *A confirmar* ou *Outro*, com observação. As demais opções serão definidas com a orientação jurídica; registros antigos continuam mostrando o valor gravado;
 - **Responsável pela operação** — alguém da equipe;
 - **Identificação da cota** (se diferente do número) e **Índice de reajuste**.
 

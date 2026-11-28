@@ -58,7 +58,7 @@ Mostra o nome, a situação e: **Ambiente** (*Testes* ou *Produção*), **Frequ�
 ### 3.2 Ações
 
 - **Testar conexão** e **Sincronizar agora** — registram uma execução no histórico;
-- **Ativar** / **Desativar**;
+- **Ativar** / **Desativar** — só é possível ativar uma integração que já tem conector. Hoje só o **Calendário** tem; nas demais o botão **Ativar** fica desligado. Se você tentar mesmo assim, aparece *"Esta integração ainda não tem conector. Ela só pode ser ativada quando o conector existir e houver contrato e credencial."*;
 - **Configurar** — escolha **Ambiente**, **Frequência** e **Responsável** e marque **Credenciais configuradas por fora**. Esse campo é só um sinalizador de governança: **nenhuma senha ou chave é digitada ou guardada aqui**. Clique em **Salvar configuração**.
 
 ### 3.3 Mapeamento de dados

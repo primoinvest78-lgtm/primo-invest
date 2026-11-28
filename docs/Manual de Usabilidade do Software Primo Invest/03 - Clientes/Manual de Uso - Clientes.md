@@ -8,7 +8,7 @@
 
 ## 1. Para que serve o módulo Clientes
 
-O módulo Clientes é a **base de relacionamento** da sua carteira. Aqui ficam todas as pessoas físicas e empresas atendidas pelo escritório.
+O módulo Clientes é a **base de relacionamento** da sua carteira. Aqui ficam todas as pessoas físicas e empresas atendidas pela PRIMO INVEST.
 
 Com ele você pode:
 

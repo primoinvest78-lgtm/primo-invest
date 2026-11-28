@@ -107,7 +107,7 @@ export async function getDashboardData(
       href: "/patrimonio",
     },
     {
-      title: "Investimentos sob gestão",
+      title: "Investimentos acompanhados",
       value: formatCurrencyBRL(overview.investmentsTotal),
       change: null,
       delta: null,

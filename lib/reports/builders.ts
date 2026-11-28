@@ -1376,7 +1376,7 @@ async function buildExecutivo(
       title: "Indicadores gerais",
       source: source("Patrimônio", MODULE_ROUTES.patrimonio),
       kpis: [
-        { label: "Patrimônio sob gestão", value: formatCurrencyBRL(overview.netWorth) },
+        { label: "Patrimônio acompanhado", value: formatCurrencyBRL(overview.netWorth) },
         { label: "Ativos totais", value: formatCurrencyBRL(overview.totalAssets) },
         { label: "Clientes ativos", value: String(clients.filter((c) => c.status === "active").length) },
         { label: "Contratos de consórcio", value: String(contracts.length) },
@@ -1403,7 +1403,7 @@ async function buildExecutivo(
               {
                 id: "evolucao-linha",
                 kind: "line",
-                title: "Patrimônio sob gestão por mês",
+                title: "Patrimônio acompanhado por mês",
                 format: "currency",
                 data: scoped.map((p) => ({ label: formatMonthLabel(p.month), value: p.value })),
               },

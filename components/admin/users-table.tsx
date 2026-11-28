@@ -161,7 +161,7 @@ export function UsersTable({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Usuários</p>
-          <h3 className="mt-0.5 text-h2 font-bold text-foreground">Usuários da organização</h3>
+          <h3 className="mt-0.5 text-h2 font-bold text-foreground">Equipe da PRIMO INVEST</h3>
         </div>
         {canManage ? <AddUserDialog /> : null}
       </div>

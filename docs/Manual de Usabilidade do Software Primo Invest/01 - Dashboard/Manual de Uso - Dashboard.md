@@ -10,7 +10,7 @@
 
 O Dashboard é a primeira tela que você vê depois de entrar no Primo Invest.
 
-Ele reúne, em um único lugar, um resumo de tudo o que está acontecendo na sua organização: o patrimônio dos clientes, os investimentos sob gestão, o andamento comercial, as tarefas que precisam de atenção e as atividades mais recentes.
+Ele reúne, em um único lugar, um resumo de tudo o que está acontecendo na PRIMO INVEST: o patrimônio dos clientes, os investimentos acompanhados, o andamento comercial, as tarefas que precisam de atenção e as atividades mais recentes.
 
 Pense nele como o "painel do carro": você não resolve tudo por aqui, mas olha para ele para saber **para onde ir primeiro**. Quase todos os números e quadros do Dashboard são clicáveis e levam você direto para o módulo onde o assunto é tratado em detalhe.
 
@@ -129,11 +129,11 @@ Logo abaixo ficam quatro cartões com os números mais importantes. Ao abrir a p
 | Cartão | O que mostra | Para onde leva ao clicar |
 |---|---|---|
 | **Patrimônio líquido** | Tudo o que os clientes têm (contas e investimentos) menos o que devem (passivos). Quando existe histórico de pelo menos dois meses, aparece também a variação em relação ao mês anterior, por exemplo *"+2,3% no mês"*. | Patrimônio → Visão geral |
-| **Investimentos sob gestão** | Soma do valor atual de todas as posições de investimento cadastradas. | Patrimônio → Investimentos |
-| **Clientes** | Quantidade de clientes cadastrados na organização. | Clientes |
+| **Investimentos acompanhados** | Soma do valor atual de todas as posições de investimento cadastradas. | Patrimônio → Investimentos |
+| **Clientes** | Quantidade de clientes cadastrados na PRIMO INVEST. | Clientes |
 | **Pipeline de oportunidades** | Soma do valor estimado de todas as oportunidades comerciais que ainda estão abertas (não ganhas nem perdidas). | Oportunidades, já filtrado pelas abertas |
 
-### 4.5 Gráfico "Patrimônio sob gestão"
+### 4.5 Gráfico "Patrimônio acompanhado"
 
 Mostra a evolução do patrimônio mês a mês. No canto aparece quantos meses estão sendo exibidos, por exemplo *"Evolução nos últimos 6 meses"*.
 
@@ -224,7 +224,7 @@ Porque ainda não há dados suficientes nos módulos de origem. Por exemplo, o g
 Não. O Dashboard é somente para consulta. Para alterar qualquer dado, clique no cartão ou quadro correspondente e faça a alteração no módulo de origem.
 
 **O número de clientes não bate com o que eu esperava. O que fazer?**
-O cartão conta todos os clientes cadastrados na sua organização. Confira a lista completa em **Clientes**.
+O cartão conta todos os clientes cadastrados na PRIMO INVEST. Confira a lista completa em **Clientes**.
 
 **O que significa "Pipeline"?**
 É o conjunto das oportunidades comerciais em andamento — o "funil" de negócios que ainda podem ser fechados.

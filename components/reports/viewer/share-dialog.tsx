@@ -185,7 +185,7 @@ export function ShareDialog({ report }: { report: ReportDetail }) {
           ) : null}
 
           <p className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-caption text-card-beige-muted-foreground">
-            O relatório não é publicado. Só membros ativos desta organização conseguem abri-lo — o
+            O relatório não é publicado. Só a equipe ativa da PRIMO INVEST consegue abri-lo — o
             registro acima existe para auditoria de quem foi autorizado a recebê-lo. Envios feitos
             pelo botão verde Compartilhar também entram nesta lista.
           </p>

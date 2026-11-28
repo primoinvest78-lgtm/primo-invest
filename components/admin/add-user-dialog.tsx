@@ -20,7 +20,7 @@ import { APP_ROLES, ROLE_LABEL, type AppRole } from "@/lib/admin/roles";
 
 const RESULT_MESSAGE: Record<string, string> = {
   added: "Usuário adicionado como convite pendente.",
-  already_member: "Essa pessoa já faz parte da organização.",
+  already_member: "Essa pessoa já faz parte da equipe da PRIMO INVEST.",
   not_found: "Nenhuma conta encontrada com esse e-mail. A pessoa precisa criar uma conta na Primo Invest antes de ser adicionada.",
 };
 

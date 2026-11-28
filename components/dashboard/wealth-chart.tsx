@@ -23,7 +23,7 @@ export function WealthChart({ data }: { data: WealthPoint[] }) {
           </p>
 
           <h3 className="mt-1 truncate text-h2 font-bold text-foreground">
-            Patrimônio sob gestão
+            Patrimônio acompanhado
           </h3>
         </div>
 

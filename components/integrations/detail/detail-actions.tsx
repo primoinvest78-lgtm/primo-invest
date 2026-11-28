@@ -102,7 +102,12 @@ export function DetailActions({
             variant={integration.status === "active" ? "destructive" : "default"}
             size="sm"
             onClick={handleToggle}
-            disabled={toggling}
+            disabled={toggling || (integration.status !== "active" && !integration.available)}
+            title={
+              integration.status !== "active" && !integration.available
+                ? "Sem conector ainda: só pode ser ativada quando o conector existir."
+                : undefined
+            }
           >
             {toggling ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

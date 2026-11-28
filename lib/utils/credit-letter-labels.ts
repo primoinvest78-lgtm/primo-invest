@@ -31,6 +31,27 @@ export const PRIMO_ROLE_LABEL: Record<string, string> = {
   OTHER: "Outro",
 };
 
+/**
+ * O que pode ser ESCOLHIDO hoje (28/11/2026). A PRIMO INVEST é uma
+ * instituição própria, sem parceria com ninguém: "Parceiro" e "Corretor"
+ * (origem) e "Representação comercial"/"Assessoria"/"Intermediação"
+ * (papel) supõem vínculo com terceiros e saem das escolhas novas. Os
+ * rótulos acima continuam para exibir registros antigos. As opções de
+ * papel serão definidas com a orientação jurídica — até lá, "A confirmar".
+ */
+export const SELECTABLE_ORIGIN_CHANNELS = ["DIRECT", "REFERRAL", "TRANSFER", "OTHER"] as const;
+export const SELECTABLE_PRIMO_ROLES = ["TO_CONFIRM", "OTHER"] as const;
+
+/** Opções para um campo de escolha; mantém o valor antigo do registro, se houver. */
+export function choiceOptions(
+  labels: Record<string, string>,
+  selectable: readonly string[],
+  current?: string | null,
+): [string, string][] {
+  const keys = current && !selectable.includes(current) && labels[current] ? [...selectable, current] : [...selectable];
+  return keys.map((k) => [k, labels[k] ?? k]);
+}
+
 export const STATEMENT_SOURCE_LABEL: Record<string, string> = {
   ADMINISTRATOR_STATEMENT: "Extrato da administradora",
   ADMINISTRATOR_PORTAL: "Portal da administradora",

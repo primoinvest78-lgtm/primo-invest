@@ -16,8 +16,8 @@ function revalidateAdmin() {
 
 const FRIENDLY_ERROR: Record<string, string> = {
   not_found: "Registro não encontrado.",
-  already_member: "Essa pessoa já faz parte da organização.",
-  last_admin: "Não é possível remover o último Administrador ativo da organização.",
+  already_member: "Essa pessoa já faz parte da equipe da PRIMO INVEST.",
+  last_admin: "Não é possível remover o último Administrador ativo da PRIMO INVEST.",
   admin_not_temporary: "Administrador não pode ter acesso provisório. Escolha outro perfil ou acesso permanente.",
 };
 
@@ -117,7 +117,7 @@ export async function inviteOrgMember(input: { email: string; role: AppRole; dur
     ok: true,
     message:
       (addStatus === "already_member"
-        ? "Essa pessoa já fazia parte da organização. Um novo link de acesso foi enviado."
+        ? "Essa pessoa já fazia parte da equipe. Um novo link de acesso foi enviado."
         : "Convite enviado! A pessoa recebe um link por e-mail para entrar e criar a senha.") + expiryNote,
   };
 }

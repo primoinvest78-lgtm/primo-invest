@@ -12,7 +12,14 @@ import { updateCreditLetterOperation } from "@/lib/actions/credit-letters";
 import type { ConsortiumContract } from "@/lib/data/consortiums";
 import type { CreditLetterDocument, TeamMember } from "@/lib/data/credit-letters";
 import { reportActionError } from "@/lib/utils/action-error";
-import { OPERATION_TYPE_LABEL, ORIGIN_CHANNEL_LABEL, PRIMO_ROLE_LABEL } from "@/lib/utils/credit-letter-labels";
+import {
+  choiceOptions,
+  OPERATION_TYPE_LABEL,
+  ORIGIN_CHANNEL_LABEL,
+  PRIMO_ROLE_LABEL,
+  SELECTABLE_ORIGIN_CHANNELS,
+  SELECTABLE_PRIMO_ROLES,
+} from "@/lib/utils/credit-letter-labels";
 
 /**
  * Edita só os dados da OPERAÇÃO da carta (tipo, origem, papel do PRIMO, responsável…).
@@ -136,20 +143,20 @@ export function OperationEditDialog({
                 <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Não informada</SelectItem>
-                  {Object.entries(ORIGIN_CHANNEL_LABEL).map(([value, label]) => (
+                  {choiceOptions(ORIGIN_CHANNEL_LABEL, SELECTABLE_ORIGIN_CHANNELS, letter.originChannel).map(([value, label]) => (
                     <SelectItem key={value} value={value}>{label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </Field>
           </div>
-          <Input name="originDetails" placeholder="Detalhe da origem (ex: nome do parceiro ou de quem indicou)" value={originDetails} onChange={(e) => setOriginDetails(e.target.value)} />
+          <Input name="originDetails" placeholder="Detalhe da origem (ex.: nome de quem indicou ou da campanha)" value={originDetails} onChange={(e) => setOriginDetails(e.target.value)} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Papel do PRIMO nesta operação">
               <Select value={primoRole} onValueChange={(v) => setPrimoRole(v ?? "TO_CONFIRM")}>
                 <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {Object.entries(PRIMO_ROLE_LABEL).map(([value, label]) => (
+                  {choiceOptions(PRIMO_ROLE_LABEL, SELECTABLE_PRIMO_ROLES, letter.primoRole).map(([value, label]) => (
                     <SelectItem key={value} value={value}>{label}</SelectItem>
                   ))}
                 </SelectContent>

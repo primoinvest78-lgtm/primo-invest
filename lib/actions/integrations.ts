@@ -53,6 +53,21 @@ export async function activateIntegration(integrationId: string) {
   assertCanAccessIntegrations(role);
 
   const supabase = await createClient();
+
+  // Só ativa o que tem conector de verdade. Marcar como "ativa" uma
+  // integração sem conector mostrava uma conexão que não existe.
+  const { data: row, error: readError } = await supabase
+    .from("integration_connections")
+    .select("provider")
+    .eq("id", integrationId)
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+  if (readError) throw readError;
+  if (!row) throw new Error("Integração não encontrada.");
+  if (!catalogEntry(row.provider)?.available) {
+    throw new Error("Esta integração ainda não tem conector. Ela só pode ser ativada quando o conector existir e houver contrato e credencial.");
+  }
+
   const { error } = await expectRows(supabase
     .from("integration_connections")
     .update({ status: "active", activated_at: new Date().toISOString(), activated_by: userId })

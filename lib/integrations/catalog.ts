@@ -76,7 +76,7 @@ export const INTEGRATION_CATALOG: IntegrationCatalogEntry[] = [
     providerKey: "custodia",
     category: "custodia",
     name: "Custódias",
-    description: "Extratos de custódia de instituições parceiras.",
+    description: "Extratos de custódia das instituições onde os clientes têm conta.",
     available: false,
   },
   {

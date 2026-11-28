@@ -11,8 +11,11 @@ import {
   CONTEMPLATION_METHOD_LABEL,
   CONTEMPLATION_SOURCE_LABEL,
   OPERATION_TYPE_LABEL,
+  choiceOptions,
   ORIGIN_CHANNEL_LABEL,
   PRIMO_ROLE_LABEL,
+  SELECTABLE_ORIGIN_CHANNELS,
+  SELECTABLE_PRIMO_ROLES,
   STATEMENT_CONFIDENCE_LABEL,
   STATEMENT_SOURCE_LABEL,
 } from "@/lib/utils/credit-letter-labels";
@@ -133,9 +136,9 @@ export function StepType({ form, set, team }: StepProps & { team: TeamMember[] }
         </p>
       ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        <ChoiceField form={form} set={set} name="originChannel" label="Origem *" emptyLabel="Escolha" options={Object.entries(ORIGIN_CHANNEL_LABEL)} />
-        <TextField form={form} set={set} name="originDetails" label="Detalhe da origem" placeholder="Ex.: nome do parceiro ou de quem indicou" />
-        <ChoiceField form={form} set={set} name="primoRole" label="Papel do PRIMO nesta operação" options={Object.entries(PRIMO_ROLE_LABEL)} />
+        <ChoiceField form={form} set={set} name="originChannel" label="Origem *" emptyLabel="Escolha" options={choiceOptions(ORIGIN_CHANNEL_LABEL, SELECTABLE_ORIGIN_CHANNELS)} />
+        <TextField form={form} set={set} name="originDetails" label="Detalhe da origem" placeholder="Ex.: nome de quem indicou ou da campanha" />
+        <ChoiceField form={form} set={set} name="primoRole" label="Papel do PRIMO nesta operação" options={choiceOptions(PRIMO_ROLE_LABEL, SELECTABLE_PRIMO_ROLES)} />
         <ChoiceField
           form={form}
           set={set}
