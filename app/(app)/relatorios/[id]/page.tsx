@@ -4,10 +4,14 @@ import { ReportDocument } from "@/components/reports/document/report-document";
 import { ReportActions } from "@/components/reports/viewer/report-actions";
 import { ReportTraceability } from "@/components/reports/viewer/report-traceability";
 import { ReportViewTracker } from "@/components/reports/viewer/report-view-tracker";
+import { ShareButton } from "@/components/shared/share-button";
 import { BackLink } from "@/components/ui/back-link";
+import { getClientContact } from "@/lib/data/clients";
 import { getReport } from "@/lib/data/reports";
 import { canDeleteReport } from "@/lib/reports/permissions";
 import { REPORT_TYPE_LABEL } from "@/lib/reports/types";
+import { buildReportShareContent } from "@/lib/share/builders/report";
+import { clientAsRecipient } from "@/lib/share/builders/client";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { formatDateTime } from "@/lib/utils/format";
 
@@ -21,7 +25,7 @@ import { formatDateTime } from "@/lib/utils/format";
  */
 export default async function RelatorioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { organizationId, userId, role } = await requireActiveMembership();
+  const { organizationId, userId, role, fullName } = await requireActiveMembership();
   const report = await getReport(organizationId, id);
 
   if (!report) {
@@ -29,6 +33,13 @@ export default async function RelatorioPage({ params }: { params: Promise<{ id: 
   }
 
   const isScheduled = report.status === "agendado";
+  const hasContent = Boolean(report.payload && report.payload.sections?.length);
+  const clientContact =
+    hasContent && report.clientId ? await getClientContact(organizationId, report.clientId) : null;
+  const shareContent =
+    hasContent && report.payload
+      ? buildReportShareContent({ reportId: report.id, payload: report.payload, title: report.title })
+      : null;
 
   return (
     <div className="space-y-6">
@@ -50,7 +61,16 @@ export default async function RelatorioPage({ params }: { params: Promise<{ id: 
           </p>
         </div>
 
-        <BackLink href="/relatorios/historico" label="Voltar ao histórico" />
+        <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
+          <BackLink href="/relatorios/historico" label="Voltar ao histórico" />
+          {shareContent ? (
+            <ShareButton
+              content={shareContent}
+              suggestedRecipient={clientContact ? clientAsRecipient(clientContact) : null}
+              senderName={fullName}
+            />
+          ) : null}
+        </div>
       </section>
 
       {isScheduled ? (

@@ -28,7 +28,8 @@ import { formatDateTime } from "@/lib/utils/format";
 import { actionErrorMessage } from "@/lib/utils/action-error";
 
 /**
- * Compartilhamento com registro.
+ * Autorizações registradas (antigo "Compartilhar"; o envio por WhatsApp,
+ * e-mail e PDF agora é o botão verde — components/shared/share-button).
  *
  * Relatório financeiro NUNCA vira link público: não existe token
  * anônimo aqui. Compartilhar registra com quem, por quem e quando — o
@@ -81,7 +82,7 @@ export function ShareDialog({ report }: { report: ReportDetail }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         <Share2 className="h-3.5 w-3.5" />
-        Compartilhar
+        Autorizações
         {report.shares.length > 0 ? (
           <span className="ml-1 rounded-full bg-primary/15 px-1.5 text-[10px] font-bold text-primary">
             {report.shares.length}
@@ -90,7 +91,7 @@ export function ShareDialog({ report }: { report: ReportDetail }) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Compartilhar relatório</DialogTitle>
+          <DialogTitle>Autorizações do relatório</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -185,7 +186,8 @@ export function ShareDialog({ report }: { report: ReportDetail }) {
 
           <p className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-caption text-card-beige-muted-foreground">
             O relatório não é publicado. Só membros ativos desta organização conseguem abri-lo — o
-            registro acima existe para auditoria de quem foi autorizado a recebê-lo.
+            registro acima existe para auditoria de quem foi autorizado a recebê-lo. Envios feitos
+            pelo botão verde Compartilhar também entram nesta lista.
           </p>
 
           {error ? (

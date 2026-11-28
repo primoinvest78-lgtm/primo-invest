@@ -41,6 +41,7 @@ export const TABLE_MODULE_LABEL: Record<string, string> = {
   document_versions: "Documentos",
   document_requests: "Documentos",
   document_shares: "Documentos",
+  share_events: "Compartilhamentos",
   reports: "Relatórios",
   report_templates: "Relatórios",
   integration_connections: "Integrações",

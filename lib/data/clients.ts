@@ -339,3 +339,19 @@ export async function getClientWealthHistory(
       return { month, value: cumulative };
     });
 }
+
+/** Contato do cliente para o botão Compartilhar (destinatário sugerido). */
+export async function getClientContact(
+  organizationId: string,
+  clientId: string,
+): Promise<{ id: string; full_name: string; phone: string | null; email: string | null } | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, full_name, phone, email")
+    .eq("organization_id", organizationId)
+    .eq("id", clientId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}

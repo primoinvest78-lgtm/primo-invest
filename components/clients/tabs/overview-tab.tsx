@@ -9,9 +9,8 @@ import { TopClientsBarChart } from "@/components/wealth/top-clients-bar-chart";
 import { WealthLineChart } from "@/components/wealth/wealth-line-chart";
 import type { ClientProfile, WealthHistoryPoint } from "@/lib/data/clients";
 import { computeClientAlerts, isTaskOverdue } from "@/lib/utils/client-alerts";
+import { computeClientWealth } from "@/lib/utils/client-wealth";
 import { formatCurrencyBRL, formatDate, formatMonthLabel } from "@/lib/utils/format";
-
-const LIQUID_KEYWORDS = ["corrente", "poupança", "poupanca", "checking", "savings", "caixa", "cash"];
 
 const ALERT_ICON = { danger: AlertTriangle, warning: TriangleAlert, info: Info };
 const ALERT_STYLE = {
@@ -59,23 +58,8 @@ export function OverviewTab({
   client: ClientProfile;
   wealthHistory: WealthHistoryPoint[];
 }) {
-  const holdingsFlat = client.financial_accounts.flatMap((account) =>
-    account.holdings.map((h) => ({ ...h, accountType: account.account_type })),
-  );
-
-  const investmentsTotal = holdingsFlat.reduce((s, h) => s + Number(h.valuation ?? 0), 0);
-  const liquidTotal = holdingsFlat
-    .filter((h) => LIQUID_KEYWORDS.some((k) => h.accountType?.toLowerCase().includes(k)))
-    .reduce((s, h) => s + Number(h.valuation ?? 0), 0);
-  const consortiumTotal = client.consortium_contracts
-    .filter((c) => c.status === "active")
-    .reduce((s, c) => s + Number(c.credit_amount ?? 0), 0);
-  const liabilitiesTotal = client.liabilities
-    .filter((l) => l.status === "active")
-    .reduce((s, l) => s + Number(l.outstanding_amount ?? 0), 0);
-  const totalWealth = investmentsTotal + consortiumTotal - liabilitiesTotal;
-
-  const activeGoals = client.wealth_goals.filter((g) => g.status === "active").length;
+  const { holdingsFlat, investmentsTotal, liquidTotal, consortiumTotal, liabilitiesTotal, totalWealth, activeGoals } =
+    computeClientWealth(client);
   const openOpportunities = client.opportunities.filter(
     (o) => o.status !== "won" && o.status !== "lost",
   ).length;

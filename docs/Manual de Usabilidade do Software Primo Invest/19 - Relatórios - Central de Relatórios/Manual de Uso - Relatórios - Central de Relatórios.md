@@ -109,10 +109,14 @@ Sem emissões: *"Nenhum relatório emitido ainda"*.
 
 ## 5. Visualizar um relatório
 
-O documento aparece como foi gerado. O quadro **Ações** oferece:
+O documento aparece como foi gerado.
 
-- **Imprimir / PDF**;
-- **Compartilhar** — escolha o **Destinatário**, informe **Nome / identificação** e marque **Autorizado a baixar o documento**. Clique em **Registrar compartilhamento**. *O relatório não é publicado:* só membros da organização conseguem abri-lo; o registro serve para auditoria. É possível **Revogar compartilhamento**;
+No alto da tela, ao lado de **Voltar ao histórico**, fica o botão verde **Compartilhar**, para mandar o relatório por WhatsApp, Telegram, Gmail, Outlook ou PDF. Se o relatório é de um cliente, ele já aparece como destinatário, com telefone e e-mail. O passo a passo está no manual **03 - Clientes**, seção *Compartilhar*; aqui ele funciona do mesmo jeito. O texto usa os números gravados no relatório, os mesmos da tela.
+
+O quadro **Ações** oferece:
+
+- **Imprimir / PDF** — imprime o relatório completo, com capa e gráficos;
+- **Autorizações** — escolha o **Destinatário**, informe **Nome / identificação** e marque **Autorizado a baixar o documento**. Clique em **Registrar compartilhamento**. *O relatório não é publicado:* só membros da organização conseguem abri-lo; o registro serve para auditoria. É possível **Revogar compartilhamento**. Os envios feitos pelo botão verde **Compartilhar** também entram nesta lista;
 - **Gerar novamente** — recalcula com os dados de hoje e cria **nova versão**; a anterior continua registrada;
 - **Duplicar configuração**;
 - **Excluir**.
@@ -132,4 +136,4 @@ Porque o relatório é o retrato do dia em que foi gerado. Use **Gerar novamente
 Não. Na data, ele aparece em **Pendentes** para você emitir com um clique.
 
 **O cliente consegue abrir o link do relatório?**
-Não. Compartilhar registra a autorização. Para entregar ao cliente, use **Imprimir / PDF**.
+Não. O link do sistema exige login de membro da organização. Para entregar ao cliente, use o botão verde **Compartilhar**: ele manda o texto pelo WhatsApp, Telegram ou e-mail, ou gera o PDF para você anexar.

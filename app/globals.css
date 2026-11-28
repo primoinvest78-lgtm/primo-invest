@@ -544,6 +544,11 @@ td {
   margin: 14mm 12mm;
 }
 
+/* Documento do botão Compartilhar: existe só para a impressão. */
+[data-share-print-root] {
+  display: none;
+}
+
 @media print {
   html,
   body {
@@ -587,9 +592,29 @@ td {
    * um documento cinza, ilegível como peça institucional.
    */
   [data-report-document],
-  [data-report-document] * {
+  [data-report-document] *,
+  [data-share-print-root],
+  [data-share-print-root] * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  /* PDF do botão Compartilhar: só o documento vai para o papel. */
+  html[data-share-printing] body > *:not([data-share-print-root]) {
+    display: none !important;
+  }
+
+  html[data-share-printing] [data-share-print-root] {
+    display: block !important;
+  }
+
+  [data-share-print-root] section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  [data-share-print-root] thead {
+    display: table-header-group;
   }
 
   [data-report-document] {

@@ -207,6 +207,8 @@ Mostra o **nome do cliente** e o **assessor responsável** (ou *"Sem assessor vi
 
 **"Relatório do cliente"** — abre a Central de Relatórios com o relatório deste cliente já selecionado. Você não precisa escolher o cliente de novo.
 
+**"Compartilhar"** (botão verde) — manda a posição do cliente por WhatsApp, Telegram, Gmail, Outlook ou PDF. Veja a seção **4.4**.
+
 ### 4.2 Ações rápidas
 
 Quatro botões para registrar algo sem sair da ficha:
@@ -298,6 +300,35 @@ Lista as oportunidades de negócio do cliente, com tipo, etapa e data prevista d
 
 Para criar uma nova, use **"Nova oportunidade"** nas ações rápidas.
 
+
+### 4.4 Compartilhar
+
+O botão verde **Compartilhar** fica no cabeçalho da ficha. Ele monta uma mensagem com a posição do cliente e abre o canal escolhido com o texto já preenchido. Você confere e envia por lá.
+
+1. Clique em **Compartilhar**.
+2. Escolha o **Formato**:
+   - **Resumido** — os números principais: Patrimônio total, Investimentos, Liquidez, Consórcios ativos, Passivos ativos e Metas ativas;
+   - **Detalhado** — os números principais e mais: Dados do cliente, Contas e investimentos, Consórcios, Passivos e Metas.
+3. Escolha o **Destinatário**:
+   - **Cliente** — o próprio cliente, com o telefone e o e-mail do cadastro;
+   - **Outra pessoa** — informe nome, telefone com DDD e e-mail. Todos são opcionais.
+4. Confira o quadro **Texto que vai sair**. Você pode editar o texto antes de enviar. **Restaurar texto** desfaz a edição.
+5. Em **Enviar por**, clique no canal:
+   - **WhatsApp** — abre a conversa com o cliente (se o telefone estiver cadastrado) e a mensagem pronta. Sem telefone, o WhatsApp pede para você escolher o contato;
+   - **Telegram** — abre o Telegram para você escolher o contato. A mensagem leva o endereço do sistema, que só abre com login;
+   - **Gmail** — abre um e-mail novo no Gmail com destinatário, assunto e texto;
+   - **Outlook** — abre um e-mail novo no Outlook da empresa (Microsoft 365) com destinatário, assunto e texto;
+   - **PDF** — abre a janela de impressão com o documento da Primo Invest. Escolha **Salvar como PDF**.
+
+**Regras**
+
+- **Nenhum link público é criado.** Sai só o texto que você viu.
+- **O CPF ou CNPJ sai mascarado**, por exemplo 123.\*\*\*.\*\*\*-45.
+- **Nunca saem:** notas internas, tarefas, contatos registrados, documentos anexados, e-mail, telefone e endereço do cliente.
+- **Anexo:** WhatsApp, Telegram e e-mail não aceitam anexo enviado pelo botão. Para mandar o PDF, gere o arquivo e anexe na conversa ou no e-mail.
+- **Texto longo:** se o Detalhado ficar grande demais para o canal, ele é encurtado e termina com o aviso *"texto encurtado — a versão completa está no PDF"*. Em tabelas com muitos itens, o texto mostra os 12 primeiros e avisa quantos faltam. O PDF sempre sai completo.
+- **Registro:** cada envio fica registrado com o seu nome, a ficha, o canal, o formato, o destinatário e a data. Ele aparece na **Administração → Auditoria**, módulo *Compartilhamentos*. O texto da mensagem não é guardado.
+- O **Visualizador** também pode compartilhar o que consegue ver.
 ---
 
 ## 5. Passo a passo das tarefas mais comuns
@@ -328,6 +359,9 @@ Não. Abra "Novo cliente" de novo e clique em **"Continuar rascunho"**. Só os a
 
 **Posso concluir o cadastro sem todos os documentos?**
 Sim. Os documentos pendentes viram solicitações e podem ser enviados depois.
+
+**Mandei pelo WhatsApp e o cliente não recebeu. O que houve?**
+O botão só abre o WhatsApp com a mensagem pronta. O envio acontece quando você aperta enviar no próprio WhatsApp.
 
 **Qual a diferença entre "Novo contato" e "Nova nota"?**
 "Novo contato" registra uma interação real com o cliente (ligação, e-mail, reunião). "Nova nota" é uma anotação interna, sem interação.

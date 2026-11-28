@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { ClientProfileTabs } from "@/components/clients/client-profile-tabs";
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
 import { ClientQuickActions } from "@/components/clients/quick-actions";
+import { ShareButton } from "@/components/shared/share-button";
 import { BackLink } from "@/components/ui/back-link";
 import { getClientProfile, getClientWealthHistory } from "@/lib/data/clients";
+import { buildClientShareContent, clientAsRecipient } from "@/lib/share/builders/client";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function ClientProfilePage({
@@ -13,7 +15,7 @@ export default async function ClientProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, fullName } = await requireActiveMembership();
   const client = await getClientProfile(organizationId, id);
 
   if (!client) {
@@ -49,6 +51,11 @@ export default async function ClientProfilePage({
               label="Relatório do cliente"
             />
             <ClientQuickActions clientId={client.id} />
+            <ShareButton
+              content={buildClientShareContent(client)}
+              suggestedRecipient={clientAsRecipient(client)}
+              senderName={fullName}
+            />
           </div>
         </div>
       </section>
