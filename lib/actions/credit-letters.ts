@@ -112,6 +112,8 @@ function revalidateCreditLetter(contractId: string) {
   revalidatePath("/cartas-de-credito/extratos");
   revalidatePath("/cartas-de-credito/documentos");
   revalidatePath("/cartas-de-credito/transferencias");
+  revalidatePath("/cartas-de-credito/contemplacoes");
+  revalidatePath("/cartas-de-credito/pos-contemplacao");
   revalidatePath(`/consorcios/contratos/${contractId}`);
 }
 
@@ -612,4 +614,32 @@ export async function classifyCreditLetterDocument(documentId: string, contractI
   if (error) return { ok: false, error: friendly(error as { code?: string; message: string }, "Não foi possível classificar o documento.") };
   revalidateCreditLetter(contractId);
   return { ok: true };
+}
+
+/**
+ * Abre o acompanhamento do crédito (pós-contemplação) a partir da contemplação
+ * documentada e CONFIRMADA pela administradora. Valores vêm da contemplação; o banco
+ * confere a confirmação, a carta e o papel (open_credit_letter_credit).
+ */
+export async function openCreditLetterCredit(
+  contemplationId: string,
+  contractId: string,
+  updatedCredit: number | null,
+  notes: string,
+): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const { role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  if (updatedCredit !== null && (!Number.isFinite(updatedCredit) || updatedCredit < 0)) {
+    return { ok: false, error: "Crédito atualizado inválido." };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("open_credit_letter_credit", {
+    p_contemplation_id: contemplationId,
+    p_updated_credit: updatedCredit,
+    p_notes: notes.trim() || null,
+  });
+  if (error) return { ok: false, error: friendly(error, "Não foi possível abrir o acompanhamento do crédito.") };
+  revalidateCreditLetter(contractId);
+  revalidatePath("/consorcios/motor");
+  return { ok: true, id: data as string };
 }

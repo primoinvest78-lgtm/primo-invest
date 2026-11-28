@@ -12,6 +12,7 @@
 | **Grupos e Cotas** | Grupos acompanhados e a situação das cotas (cadastro no motor de apuração) | /cartas-de-credito/grupos |
 | **Assembleias** | Próxima e última assembleia, resultado e origem da informação | /cartas-de-credito/assembleias |
 | **Contemplações** | As 8 etapas de cada carta, da publicação do resultado ao crédito utilizado | /cartas-de-credito/contemplacoes |
+| **Pós-Contemplação** | Do crédito contemplado ao crédito utilizado: requisitos, garantias, aprovação, liberação e uso | /cartas-de-credito/pos-contemplacao |
 | **Transferências de Cotas** | Troca de titularidade, do pedido à confirmação pela administradora | /cartas-de-credito/transferencias |
 | **Documentos** | Documentos de cada carta, checklist do que é exigido e o que fica liberado ao cliente | /cartas-de-credito/documentos |
 
@@ -191,7 +192,27 @@ Estas três páginas **só acompanham**. Grupos, cotas e assembleias são cadast
 
 ---
 
-## 11. Perguntas frequentes
+## 11. Pós-Contemplação
+
+Contemplação não é crédito liberado. Esta página acompanha cada carta contemplada até o crédito utilizado, com as **mesmas regras do pós-contemplação do motor de apuração** (não existe um segundo controle).
+
+- **Em acompanhamento** — situação do crédito (*Documentação pendente*, *Em análise*, *Aprovado*, *Crédito disponível*, *Parcialmente utilizado*, *Utilizado*, *Encerrado*, *Cancelado*), crédito atualizado, lance embutido, **crédito líquido** (atualizado − lance embutido, sempre calculado), utilizado, saldo e pendências. Botão **Abrir acompanhamento**.
+- **Prontas para abrir o acompanhamento** — cotas contempladas adquiridas **confirmadas pela administradora** (declaração vinculada em Documentos). Informe, se quiser, o crédito atualizado (senão vale o da contemplação) e clique **Abrir acompanhamento do crédito**. Os valores vêm da contemplação; a abertura fica no Histórico da carta.
+- **Aguardando confirmação da administradora** — contemplações só informadas ou documentadas, com o atalho **Vincular evidências**.
+- **Homologadas no motor, sem acompanhamento** — o crédito dessas é aberto na assembleia do motor.
+
+Na página de acompanhamento ficam os **requisitos por etapa** (obrigatório, condicional, recomendado, informativo), as **garantias**, as mudanças de situação, a **utilização do crédito**, amortização e quitação, e a trilha de auditoria.
+
+Regras garantidas pelo banco:
+- só contemplação **confirmada pela administradora** abre o acompanhamento; uma vez por contemplação;
+- a carta e o crédito contratado não podem ser trocados; a operação não pode ser apagada (só cancelada);
+- **cota contemplada adquirida só tem crédito aprovado ou disponível depois da transferência confirmada** pela administradora;
+- aprovar ou disponibilizar exige papel de governança (administrador, gestor ou compliance) e todos os requisitos obrigatórios aprovados; disponibilizar exige também as garantias aprovadas;
+- a etapa da utilização aparece sozinha na jornada de **Contemplações** (etapas 5 a 8).
+
+---
+
+## 12. Perguntas frequentes
 
 **Por que o valor atualizado da Visão geral é menor que o crédito contratado?**
 Ele só soma cartas que têm extrato registrado. Veja a cobertura embaixo do número.
@@ -207,3 +228,6 @@ Documentos enviados antes não têm tipo. Em **Documentos**, use **Classificar c
 
 **A carta aparece contemplada, mas as etapas 1 e 2 estão em aberto.**
 A contemplação foi marcada só no cadastro do contrato. Registre o resultado no motor de apuração, ou vincule a ata e a declaração da administradora em **Documentos**.
+
+**Tentei aprovar o crédito e apareceu "A transferência da cota ainda não foi confirmada pela administradora".**
+Na cota contemplada adquirida, o crédito só é do cliente depois da troca de titularidade. Confirme a transferência em **Transferências de Cotas** (com o documento de aprovação) e tente de novo.

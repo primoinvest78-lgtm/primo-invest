@@ -82,7 +82,7 @@ export default async function ContemplacoesPage({ searchParams }: { searchParams
                   </span>
                 ) : null}
                 {creditOperationId ? (
-                  <Link href={`/consorcios/motor/credito/${creditOperationId}`} className="font-semibold text-accent hover:underline">Operação de crédito</Link>
+                  <Link href={`/cartas-de-credito/pos-contemplacao/${creditOperationId}`} className="font-semibold text-accent hover:underline">Acompanhamento do crédito</Link>
                 ) : null}
               </div>
             </li>

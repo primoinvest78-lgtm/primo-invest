@@ -48,6 +48,7 @@ export default async function CartasDeCreditoPage() {
           <Link href="/cartas-de-credito/grupos" className={NAV_LINK}>Grupos e Cotas</Link>
           <Link href="/cartas-de-credito/assembleias" className={NAV_LINK}>Assembleias</Link>
           <Link href="/cartas-de-credito/contemplacoes" className={NAV_LINK}>Contemplações</Link>
+          <Link href="/cartas-de-credito/pos-contemplacao" className={NAV_LINK}>Pós-Contemplação</Link>
         </div>
       </section>
 
@@ -65,7 +66,7 @@ export default async function CartasDeCreditoPage() {
           label="Créditos em análise"
           value={String(totals.creditInAnalysis)}
           hint={`${totals.creditReleased} liberados · ${totals.creditUsed} utilizados`}
-          href="/consorcios/motor"
+          href="/cartas-de-credito/pos-contemplacao"
         />
         <Indicator label="Transferências pendentes" value={String(totals.transfersPending)} href="/cartas-de-credito/transferencias" />
         <Indicator label="Documentação incompleta" value={String(totals.documentationIncomplete)} href="/cartas-de-credito/documentos" />

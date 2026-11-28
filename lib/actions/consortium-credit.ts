@@ -48,6 +48,8 @@ function revalidateCredit(id?: string) {
   revalidatePath("/consorcios/motor");
   revalidatePath("/consorcios/motor/credito");
   if (id) revalidatePath(`/consorcios/motor/credito/${id}`);
+  // A mesma operação aparece em Cartas de Crédito → Pós-Contemplação.
+  revalidatePath("/cartas-de-credito", "layout");
 }
 
 async function loadOp(organizationId: string, id: string) {

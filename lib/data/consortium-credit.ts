@@ -15,7 +15,9 @@ import { todayInBrasilia } from "@/lib/utils/date-br";
 
 export type CreditOperation = {
   id: string;
-  contemplationId: string;
+  /** Contemplação do motor (null quando a origem é a contemplação documentada pela administradora). */
+  contemplationId: string | null;
+  creditLetterContemplationId: string | null;
   quotaId: string | null;
   contractId: string | null;
   contractedCredit: number;
@@ -45,7 +47,8 @@ export type CreditOperation = {
 
 type RawOp = {
   id: string;
-  contemplation_id: string;
+  contemplation_id: string | null;
+  credit_letter_contemplation_id: string | null;
   quota_id: string | null;
   contract_id: string | null;
   contracted_credit: number;
@@ -64,16 +67,15 @@ type RawOp = {
 };
 
 const OP_SELECT =
-  "id, contemplation_id, quota_id, contract_id, contracted_credit, updated_credit, bid_amount, embedded_bid_amount, net_available_credit, used_credit, remaining_credit, status, approved_at, available_at, closed_at, notes, created_at";
+  "id, contemplation_id, credit_letter_contemplation_id, quota_id, contract_id, contracted_credit, updated_credit, bid_amount, embedded_bid_amount, net_available_credit, used_credit, remaining_credit, status, approved_at, available_at, closed_at, notes, created_at";
 
 async function withContext(rows: RawOp[]): Promise<CreditOperation[]> {
   if (rows.length === 0) return [];
   const supabase = await createClient();
-  const contemplationIds = rows.map((r) => r.contemplation_id);
-  const { data: conts, error } = await supabase
-    .from("consortium_contemplations")
-    .select("id, assembly_id, quota_number, method")
-    .in("id", contemplationIds);
+  const contemplationIds = rows.map((r) => r.contemplation_id).filter((id): id is string => Boolean(id));
+  const { data: conts, error } = contemplationIds.length
+    ? await supabase.from("consortium_contemplations").select("id, assembly_id, quota_number, method").in("id", contemplationIds)
+    : { data: [], error: null };
   if (error) throw error;
   const contById = new Map((conts ?? []).map((c) => [c.id as string, c as { id: string; assembly_id: string; quota_number: number; method: string }]));
   const assemblyIds = [...new Set([...contById.values()].map((c) => c.assembly_id))];
@@ -97,12 +99,13 @@ async function withContext(rows: RawOp[]): Promise<CreditOperation[]> {
   const holderById = new Map(((quotaRes.data ?? []) as { id: string; holder_label: string | null }[]).map((q) => [q.id, q.holder_label]));
 
   return rows.map((r) => {
-    const c = contById.get(r.contemplation_id);
+    const c = r.contemplation_id ? contById.get(r.contemplation_id) : undefined;
     const a = c ? asmById.get(c.assembly_id) : undefined;
     const g = a ? groupById.get(a.group_id) : undefined;
     return {
       id: r.id,
       contemplationId: r.contemplation_id,
+      creditLetterContemplationId: r.credit_letter_contemplation_id,
       quotaId: r.quota_id,
       contractId: r.contract_id,
       contractedCredit: Number(r.contracted_credit),
@@ -323,7 +326,7 @@ export async function listContemplationsWithoutCredit(organizationId: string) {
   ]);
   if (contRes.error) throw contRes.error;
   if (opRes.error) throw opRes.error;
-  const opened = new Set((opRes.data ?? []).map((o) => o.contemplation_id as string));
+  const opened = new Set((opRes.data ?? []).map((o) => o.contemplation_id as string | null).filter(Boolean));
   return ((contRes.data ?? []) as { id: string; assembly_id: string; quota_number: number; method: string; credit_amount: number | null; homologated_at: string | null }[])
     .filter((c) => !opened.has(c.id))
     .map((c) => ({
