@@ -7,6 +7,7 @@ import { CREDIT_LETTER_DOC_TYPE_LABEL, TRANSFER_STATUS_FLOW_LABEL, type Checklis
 import { STATEMENT_CONFIDENCE_LABEL, STATEMENT_SOURCE_LABEL } from "@/lib/utils/credit-letter-labels";
 import { formatCurrencyBRL, formatDate, formatDateTime } from "@/lib/utils/format";
 import { INSTALLMENT_STATUS_LABEL, isEffectivelyOverdue } from "@/lib/utils/installment-helpers";
+import { EVENT_LABEL } from "@/lib/utils/credit-letter-history";
 
 const LINK = "text-xs font-semibold text-accent hover:underline";
 
@@ -140,17 +141,6 @@ export function DocumentsSummaryPanel({
 }
 
 /* ── Histórico ──────────────────────────────────────────────────────── */
-const EVENT_LABEL: Record<string, string> = {
-  operation_created: "Operação cadastrada",
-  document_uploaded: "Documento enviado",
-  transfer_confirmed: "Transferência confirmada",
-  status_change: "Situação alterada",
-  update: "Dados atualizados",
-  installment_added: "Parcela registrada",
-  payment: "Pagamento",
-  contemplation: "Contemplação",
-  bid_won: "Lance vencedor",
-};
 
 export function HistoryPanel({ events, transfers }: { events: ConsortiumEvent[]; transfers: CreditLetterTransfer[] }) {
   return (

@@ -82,7 +82,7 @@ function NewTransferForm({
   return (
     <section className="card-premium rounded-2xl p-5">
       <h2 className="mb-3 flex items-center gap-2 text-h2 font-bold text-foreground"><Plus className="h-5 w-5 text-accent" /> Nova transferência</h2>
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
         <div className="space-y-1">
           <Label htmlFor="tr-carta">Carta *</Label>
           <Select value={letterId} onValueChange={(v) => chooseLetter(v ?? NONE)}>
@@ -202,7 +202,7 @@ function TransferCard({
       {open && canEdit ? (
         <div className="mt-4 space-y-3 border-t border-black/10 pt-4">
           <div className="flex flex-wrap items-end gap-2">
-            <Input value={protocol} onChange={(e) => setProtocol(e.target.value)} placeholder="Protocolo na administradora" className="w-[220px]" />
+            <Input value={protocol} onChange={(e) => setProtocol(e.target.value)} placeholder="Protocolo na administradora" className="w-full sm:w-[220px]" />
             {t.status !== "DOCUMENTS_PENDING" ? (
               <button type="button" disabled={busy} onClick={() => run(() => advanceTransfer(t.id, t.contractId, "DOCUMENTS_PENDING", protocol))} className={BTN}>
                 Documentação pendente
@@ -215,7 +215,7 @@ function TransferCard({
             ) : null}
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <div className="min-w-[240px] flex-1 space-y-1">
+            <div className="min-w-0 flex-1 space-y-1 sm:min-w-[240px]">
               <Label htmlFor={`tr-doc-${t.id}`}>Documento de aprovação da administradora</Label>
               <Select value={doc} onValueChange={(v) => setDoc(v ?? NONE)}>
                 <SelectTrigger id={`tr-doc-${t.id}`} className="w-full"><SelectValue /></SelectTrigger>
@@ -225,7 +225,7 @@ function TransferCard({
                 </SelectContent>
               </Select>
             </div>
-            <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Observação (obrigatória para recusar ou cancelar)" className="min-w-[240px] flex-1" />
+            <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Observação (obrigatória para recusar ou cancelar)" className="min-w-0 flex-1 sm:min-w-[240px]" />
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" disabled={busy || doc === NONE} onClick={() => run(() => confirmTransfer(t.id, t.contractId, doc, notes))} className="gap-1.5">

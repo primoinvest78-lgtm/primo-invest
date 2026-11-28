@@ -15,6 +15,7 @@
 | **Pós-Contemplação** | Do crédito contemplado ao crédito utilizado: requisitos, garantias, aprovação, liberação e uso | /cartas-de-credito/pos-contemplacao |
 | **Transferências de Cotas** | Troca de titularidade, do pedido à confirmação pela administradora | /cartas-de-credito/transferencias |
 | **Área do Cliente** | Liberar, suspender e reativar o acesso do cliente às cartas dele | /cartas-de-credito/area-do-cliente |
+| **Histórico e Auditoria** | O que aconteceu em cada carta e cada alteração registrada (antes → depois, quem, quando) | /cartas-de-credito/historico |
 | **Documentos** | Documentos de cada carta, checklist do que é exigido e o que fica liberado ao cliente | /cartas-de-credito/documentos |
 
 **Cartas de Crédito** e **Consórcios** são módulos separados. Os contratos cadastrados em **Consórcios → Contratos** aparecem automaticamente como cartas aqui. Crédito, parcelas, lances, documentos e datas do contrato continuam sendo editados em Consórcios; este módulo cuida da **gestão da carta**: dados da operação, valores conferidos e acompanhamento.
@@ -231,7 +232,19 @@ O cliente entra com o próprio login e vê **só as cartas dele**, numa área se
 
 ---
 
-## 13. Perguntas frequentes
+## 13. Histórico e Auditoria
+
+Escolha uma carta no seletor (ou veja o resumo de todas).
+
+- **Histórico** — os eventos de cada carta: operação cadastrada, documento enviado, transferência confirmada, acompanhamento do crédito aberto, parcelas, reajustes e negociações. Visível para toda a equipe.
+- **Auditoria de alterações** — cada criação, alteração ou exclusão registrada automaticamente pelo banco nas informações das cartas (carta, extratos, parcelas, contemplação, transferências, documentos, crédito, garantias, Área do Cliente e administradoras), com **quem fez**, **quando** e o **valor anterior → valor novo**. Visível só para **Administrador**, **Gestor** e **Compliance**.
+- Nada nesta página pode ser editado ou apagado. O histórico das cartas é só de inclusão: o banco recusa alterar ou apagar um evento.
+
+O que o sistema **nunca apaga em silêncio**: resultado oficial verificado, contemplação homologada, extratos (correção vira um novo extrato com motivo), transferência concluída, documento de contrato/ata/declaração/aprovação, operação de crédito, movimentos financeiros e o histórico da carta. Exclusões permitidas (ex.: um documento comum) ficam registradas na auditoria com tudo o que existia.
+
+---
+
+## 14. Perguntas frequentes
 
 **Por que o valor atualizado da Visão geral é menor que o crédito contratado?**
 Ele só soma cartas que têm extrato registrado. Veja a cobertura embaixo do número.
@@ -253,3 +266,6 @@ Na cota contemplada adquirida, o crédito só é do cliente depois da troca de t
 
 **O cliente entrou, mas não aparece nenhum documento.**
 Só aparecem documentos marcados como **Liberar ao cliente** em **Documentos**. Por padrão, nenhum documento é liberado.
+
+**Não vejo a coluna "Auditoria de alterações".**
+Ela aparece só para Administrador, Gestor e Compliance. O Histórico continua disponível para todos.

@@ -50,6 +50,7 @@ export default async function CartasDeCreditoPage() {
           <Link href="/cartas-de-credito/contemplacoes" className={NAV_LINK}>Contemplações</Link>
           <Link href="/cartas-de-credito/pos-contemplacao" className={NAV_LINK}>Pós-Contemplação</Link>
           <Link href="/cartas-de-credito/area-do-cliente" className={NAV_LINK}>Área do Cliente</Link>
+          <Link href="/cartas-de-credito/historico" className={NAV_LINK}>Histórico e Auditoria</Link>
         </div>
       </section>
 
