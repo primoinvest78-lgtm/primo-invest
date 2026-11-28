@@ -45,6 +45,9 @@ export default async function CartasDeCreditoPage() {
           <Link href="/cartas-de-credito/documentos" className={NAV_LINK}>Documentos</Link>
           <Link href="/cartas-de-credito/transferencias" className={NAV_LINK}>Transferências</Link>
           <Link href="/cartas-de-credito/administradoras" className={NAV_LINK}>Administradoras</Link>
+          <Link href="/cartas-de-credito/grupos" className={NAV_LINK}>Grupos e Cotas</Link>
+          <Link href="/cartas-de-credito/assembleias" className={NAV_LINK}>Assembleias</Link>
+          <Link href="/cartas-de-credito/contemplacoes" className={NAV_LINK}>Contemplações</Link>
         </div>
       </section>
 
@@ -57,7 +60,7 @@ export default async function CartasDeCreditoPage() {
           hint={`${totals.updatedCreditCoverage} de ${totals.letters} com extrato`}
           href="/cartas-de-credito/extratos"
         />
-        <Indicator label="Contempladas" value={String(totals.contemplated)} hint={`${totals.notContemplated} não contempladas`} href="/cartas-de-credito/carteira" />
+        <Indicator label="Contempladas" value={String(totals.contemplated)} hint={`${totals.notContemplated} não contempladas`} href="/cartas-de-credito/contemplacoes" />
         <Indicator
           label="Créditos em análise"
           value={String(totals.creditInAnalysis)}

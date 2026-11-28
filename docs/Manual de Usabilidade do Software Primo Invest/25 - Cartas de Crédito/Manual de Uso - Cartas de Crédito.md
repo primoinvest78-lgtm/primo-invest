@@ -9,6 +9,9 @@
 | **Nova Operação** | Cadastrar uma carta nova ou uma cota contemplada adquirida, em etapas | /cartas-de-credito/nova-operacao |
 | **Extratos e Valores** | Registrar e consultar os valores das cartas (crédito atualizado, saldo devedor…) | /cartas-de-credito/extratos |
 | **Administradoras** | Cadastro das administradoras dos grupos | /cartas-de-credito/administradoras |
+| **Grupos e Cotas** | Grupos acompanhados e a situação das cotas (cadastro no motor de apuração) | /cartas-de-credito/grupos |
+| **Assembleias** | Próxima e última assembleia, resultado e origem da informação | /cartas-de-credito/assembleias |
+| **Contemplações** | As 8 etapas de cada carta, da publicação do resultado ao crédito utilizado | /cartas-de-credito/contemplacoes |
 | **Transferências de Cotas** | Troca de titularidade, do pedido à confirmação pela administradora | /cartas-de-credito/transferencias |
 | **Documentos** | Documentos de cada carta, checklist do que é exigido e o que fica liberado ao cliente | /cartas-de-credito/documentos |
 
@@ -91,11 +94,12 @@ Página de consulta da carta. No topo: **nome do cliente**, administradora, grup
 - **Contrato em Consórcios** — parcelas, lances e histórico no módulo Consórcios;
 - **Voltar à Carteira de Cartas**.
 
-A ficha tem quatro abas, só de consulta (dá para abrir direto uma aba pelo endereço, ex.: **?aba=financeiro**):
+A ficha tem cinco abas, só de consulta (dá para abrir direto uma aba pelo endereço, ex.: **?aba=financeiro**):
 
 - **Visão Geral** — Valores conferidos, Operação, Cota contemplada adquirida (quando houver, com as pendências de validação) e Dados essenciais.
 - **Financeiro** — parcelas cadastradas (vencimento, valor, pago, pago em, situação; atrasadas em vermelho) e o histórico de valores dos extratos.
 - **Documentos** — checklist dos documentos exigidos e os documentos enviados.
+- **Contemplação** — as 8 etapas da carta e a origem da informação (seção 10).
 - **Histórico** — eventos da carta (cadastro, documentos, transferência confirmada…) e o histórico de titulares.
 
 ---
@@ -175,7 +179,19 @@ A situação da validação é calculada sozinha: ata + declaração → *Em val
 
 ---
 
-## 10. Perguntas frequentes
+## 10. Grupos, Assembleias e Contemplações
+
+Estas três páginas **só acompanham**. Grupos, cotas e assembleias são cadastrados e apurados no **motor de apuração** (Consórcios → Motor de apuração); cada linha tem o botão **Abrir no motor**. Não existe um segundo motor nem sorteio gerado aqui.
+
+- **Grupos e Cotas** — por grupo: cotas, cadastradas, ligadas a cartas, inadimplentes, contempladas e prazo.
+- **Assembleias** — destaque para a **próxima** e a **última** assembleia; para cada uma: total de cotas, aptas pelo cadastro, inadimplentes, contempladas por sorteio e por lance, homologadas, e o **resultado** com fonte, concurso e situação (*Aguardando verificação*, *Verificado*, *Inválido*), se foi coletado da fonte oficial ou informado manualmente, e se tem documento. Resultado não verificado nunca aparece como oficial.
+- **Contemplações** — filtro *Contempladas* / *Todas as cartas*. Cada carta mostra as **8 etapas**: 1 Resultado publicado · 2 Resultado conferido · 3 Contemplação identificada · 4 Contemplação homologada · 5 Crédito disponibilizado · 6 Crédito em análise para utilização · 7 Crédito aprovado para utilização · 8 Crédito utilizado. Verde = concluída; destacada = etapa atual.
+- **Origem** — sempre indicada: *Apuração do motor do PRIMO (conferência)*, que não substitui o resultado da administradora; *Documentada* ou *Confirmada pela administradora*; *Informada pelo vendedor — sem comprovação*; ou *Marcada como contemplada no cadastro do contrato*, quando só o contrato diz isso e ainda falta resultado e documento.
+- Nenhuma data de contemplação é prometida.
+
+---
+
+## 11. Perguntas frequentes
 
 **Por que o valor atualizado da Visão geral é menor que o crédito contratado?**
 Ele só soma cartas que têm extrato registrado. Veja a cobertura embaixo do número.
@@ -188,3 +204,6 @@ Em **Consórcios → Contratos** (ou pelo botão **Contrato em Consórcios** na 
 
 **O checklist diz que falta o contrato, mas ele foi enviado em Consórcios.**
 Documentos enviados antes não têm tipo. Em **Documentos**, use **Classificar como… → Contrato**.
+
+**A carta aparece contemplada, mas as etapas 1 e 2 estão em aberto.**
+A contemplação foi marcada só no cadastro do contrato. Registre o resultado no motor de apuração, ou vincule a ata e a declaração da administradora em **Documentos**.

@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { InfoField } from "@/components/consortiums/contract-shared";
 import { ContemplationValidationCard } from "@/components/credit-letters/contemplation-validation-card";
 import { DocumentsSummaryPanel, FinancialPanel, HistoryPanel } from "@/components/credit-letters/detail/detail-panels";
+import { JourneySteps } from "@/components/credit-letters/contemplation/journey-steps";
 import { LetterDetailTabs } from "@/components/credit-letters/detail/letter-detail-tabs";
+import { getContemplationTracking } from "@/lib/data/credit-letter-contemplations";
 import { OperationEditDialog } from "@/components/credit-letters/operation-edit-dialog";
 import { BackLink } from "@/components/ui/back-link";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +51,7 @@ export default async function CartaDetailPage({
 }) {
   const [{ id }, { aba }] = await Promise.all([params, searchParams]);
   const { organizationId, role } = await requireActiveMembership();
-  const [contract, statements, team, contemplation, installments, documents, events, allTransfers] = await Promise.all([
+  const [contract, statements, team, contemplation, installments, documents, events, allTransfers, tracking] = await Promise.all([
     getConsortiumContractDetail(organizationId, id),
     getContractStatements(organizationId, id),
     getTeamDirectory(organizationId),
@@ -58,6 +60,7 @@ export default async function CartaDetailPage({
     getCreditLetterDocuments(organizationId, id),
     getContractEvents(organizationId, id),
     getTransfers(organizationId),
+    getContemplationTracking(organizationId),
   ]);
   if (!contract) notFound();
 
@@ -248,6 +251,25 @@ export default async function CartaDetailPage({
                 checklist={documentChecklist(letter.operationType, activeDocTypes)}
               />
             ),
+          },
+          {
+            key: "contemplacao",
+            label: "Contemplação",
+            content: (() => {
+              const row = tracking.find((t) => t.letter.id === letter.id);
+              if (!row) return null;
+              return (
+                <section className="card-premium space-y-3 rounded-2xl p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-h2 font-bold text-foreground">Da contemplação ao crédito utilizado</h2>
+                    <Link href="/cartas-de-credito/contemplacoes" className="text-xs font-semibold text-accent hover:underline">Ver todas as contemplações</Link>
+                  </div>
+                  <JourneySteps journey={row.journey} />
+                  <p className="text-xs text-card-beige-muted-foreground">Origem: <strong className="text-foreground">{row.journey.origin}</strong></p>
+                  <p className="text-[11px] text-card-beige-muted-foreground">Nenhuma data de contemplação é prometida. A apuração do motor do PRIMO é conferência e não substitui o resultado da administradora.</p>
+                </section>
+              );
+            })(),
           },
           { key: "historico", label: "Histórico", content: <HistoryPanel events={events} transfers={transfers} /> },
         ]}
