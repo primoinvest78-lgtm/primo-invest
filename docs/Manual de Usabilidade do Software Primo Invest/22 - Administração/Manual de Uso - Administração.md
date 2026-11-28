@@ -80,6 +80,22 @@ Tabela **Equipe da PRIMO INVEST** com **Nome**, **E-mail**, **Perfil**, **Status
 
 ### 2.5 Acessos
 
+A aba tem duas partes: **Sessões ativas** e **Histórico de acessos**.
+
+**Sessões ativas**
+
+Cada linha é um **aparelho conectado** (computador ou celular) da equipe ou de um cliente da **Área do Cliente**. As pessoas aparecem agrupadas, com o total de aparelhos, e cada aparelho mostra o navegador, o IP, desde quando está conectado e a última atividade. O aparelho que você está usando aparece com o selo **Esta sessão**.
+
+- **Encerrar** — desconecta aquele aparelho. Só o **Administrador** vê o botão;
+- **Encerrar todas** — desconecta todos os aparelhos da pessoa. A sua própria sessão em uso nunca é encerrada por aqui; para sair dela, use **Sair**;
+- a confirmação aparece na própria tela: **Confirmar** ou **Cancelar**;
+- depois de encerrar, o aparelho não consegue mais renovar o acesso e **sai em até 1 hora**, quando vence a autorização que já estava com ele;
+- quem tem vínculo **Inativo** e ainda está com aparelho conectado aparece primeiro, com o aviso **Atenção**. Essa pessoa não vê dados, porque o banco bloqueia, mas vale encerrar;
+- cada encerramento fica registrado na **Auditoria**, no módulo *Acessos*;
+- **Gestor** vê as sessões, mas não encerra.
+
+**Histórico de acessos**
+
 O **Histórico de acessos** mostra quem entrou, saiu ou errou a senha no sistema, tanto da equipe quanto dos clientes da **Área do Cliente**. Ele começou a ser gravado em **28/11/2026**; antes disso não há registro.
 
 **Indicadores no topo:** **Entradas nas últimas 24 horas**, **Falhas de senha nas últimas 24 horas** (fica em vermelho quando há alguma) e **Pessoas que entraram em 7 dias**.

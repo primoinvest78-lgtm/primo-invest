@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { AccessHistory } from "@/components/admin/access-history";
 import { AccessMatrix } from "@/components/admin/access-matrix";
+import { ActiveSessions } from "@/components/admin/active-sessions";
 import { AddUserDialog } from "@/components/admin/add-user-dialog";
 import { AdminAlerts } from "@/components/admin/admin-alerts";
 import { AdminCharts } from "@/components/admin/admin-charts";
@@ -105,7 +106,8 @@ export function AdminShell({
         <AuditCenter key={auditUserId ?? "none"} members={dashboardData.members} initialUserId={auditUserId} />
       </TabsContent>
 
-      <TabsContent value="acessos" className="mt-5">
+      <TabsContent value="acessos" className="mt-5 space-y-6">
+        <ActiveSessions canManage={canManage} />
         <AccessHistory members={dashboardData.members} />
       </TabsContent>
 
