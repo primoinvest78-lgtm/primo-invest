@@ -9,6 +9,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PasswordField } from "@/components/ui/password-field";
 import { LOGO_SRC } from "@/lib/constants/brand";
+import { recordAccessEvent } from "@/lib/actions/access";
 import { createClient } from "@/lib/supabase/client";
 
 type Stage = "checking" | "ready" | "expired";
@@ -48,6 +49,7 @@ export default function DefinirSenhaPage() {
           refresh_token: refreshToken,
         });
         if (sessionError) console.error("[definir-senha] setSession falhou:", sessionError.message);
+        else void recordAccessEvent({ event: "link_login", method: "link" });
       } else if (params.get("error")) {
         console.error("[definir-senha] link recusado:", params.get("error_code"), params.get("error_description"));
       }

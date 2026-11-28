@@ -8,6 +8,7 @@ import { type FormEvent, Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PasswordField } from "@/components/ui/password-field";
 import { LOGO_SRC } from "@/lib/constants/brand";
+import { recordAccessEvent } from "@/lib/actions/access";
 import { createClient } from "@/lib/supabase/client";
 import { AUTH_INPUT_CLASS } from "@/lib/utils/auth-ui";
 
@@ -62,11 +63,14 @@ function LoginForm() {
     });
 
     if (signInError) {
+      // Histórico de acessos: a falha é registrada sem revelar se a conta existe.
+      void recordAccessEvent({ event: "login_failed", method: "password", email });
       setError("E-mail ou senha inválidos.");
       setLoading(false);
       return;
     }
 
+    await recordAccessEvent({ event: "login", method: "password" });
     router.push("/dashboard");
     router.refresh();
   }

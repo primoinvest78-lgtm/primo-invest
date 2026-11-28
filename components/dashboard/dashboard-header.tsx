@@ -8,6 +8,7 @@ import { useState } from "react";
 import type { AppShellUser } from "@/components/dashboard/app-shell";
 import { isAppRole, ROLE_LABEL } from "@/lib/admin/roles";
 import type { Theme } from "@/lib/hooks/use-theme";
+import { recordAccessEvent } from "@/lib/actions/access";
 import { createClient } from "@/lib/supabase/client";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import type { AppNotification } from "@/lib/data/notifications";
@@ -39,6 +40,7 @@ export function DashboardHeader({
 
   async function handleLogout() {
     const supabase = createClient();
+    await recordAccessEvent({ event: "logout", method: "none" });
     await supabase.auth.signOut();
     router.push("/login");
     router.refresh();

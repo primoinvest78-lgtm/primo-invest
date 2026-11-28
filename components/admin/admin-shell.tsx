@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { AccessHistory } from "@/components/admin/access-history";
 import { AccessMatrix } from "@/components/admin/access-matrix";
 import { AddUserDialog } from "@/components/admin/add-user-dialog";
 import { AdminAlerts } from "@/components/admin/admin-alerts";
@@ -42,7 +43,7 @@ export function AdminShell({
   const searchParams = useSearchParams();
   const [tab, setTab] = useState(() => {
     const aba = searchParams.get("aba");
-    return aba && ["dashboard", "usuarios", "perfis", "auditoria", "configuracoes"].includes(aba) ? aba : "dashboard";
+    return aba && ["dashboard", "usuarios", "perfis", "auditoria", "acessos", "configuracoes"].includes(aba) ? aba : "dashboard";
   });
   const [auditUserId, setAuditUserId] = useState<string | null>(null);
 
@@ -67,6 +68,7 @@ export function AdminShell({
         <TabsTrigger value="usuarios">Usuários</TabsTrigger>
         <TabsTrigger value="perfis">Perfis e permissões</TabsTrigger>
         <TabsTrigger value="auditoria">Auditoria</TabsTrigger>
+        <TabsTrigger value="acessos">Acessos</TabsTrigger>
         <TabsTrigger value="configuracoes">Configurações</TabsTrigger>
       </TabsList>
 
@@ -101,6 +103,10 @@ export function AdminShell({
 
       <TabsContent value="auditoria" className="mt-5">
         <AuditCenter key={auditUserId ?? "none"} members={dashboardData.members} initialUserId={auditUserId} />
+      </TabsContent>
+
+      <TabsContent value="acessos" className="mt-5">
+        <AccessHistory members={dashboardData.members} />
       </TabsContent>
 
       <TabsContent value="configuracoes" className="mt-5 space-y-6">

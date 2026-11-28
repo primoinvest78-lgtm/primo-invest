@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { recordAccessEventWith } from "@/lib/access/record";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -20,6 +21,13 @@ export async function GET(request: NextRequest) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      // Histórico de acessos: sem `next` é o login com Google; com
+      // /redefinir-senha é o link de recuperação de senha.
+      const recovery = next.startsWith("/redefinir-senha");
+      await recordAccessEventWith(supabase, {
+        event: recovery ? "password_recovery" : "login",
+        method: recovery ? "link" : "google",
+      });
       return NextResponse.redirect(`${origin}${next}`);
     }
     // Log de verdade do motivo — sem isso, uma falha de troca de

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { recordAccessEvent } from "@/lib/actions/access";
 import { createClient } from "@/lib/supabase/client";
 
 export function NoAccessActions() {
@@ -12,6 +13,7 @@ export function NoAccessActions() {
 
   async function switchAccount() {
     setPending(true);
+    await recordAccessEvent({ event: "logout", method: "none" });
     await createClient().auth.signOut();
     router.push("/login");
     router.refresh();

@@ -47,7 +47,7 @@ Além disso, o acesso de cada pessoa é **Permanente** ou **Provisório** (com d
 
 Logo no alto da tela, acima das abas, fica uma **faixa laranja** com o botão laranja **Convidar pessoa** (com um ponto piscando). Ela aparece em **todas as abas**, para você não precisar procurar. Só quem pode convidar vê essa faixa.
 
-A tela tem cinco abas: **Dashboard**, **Usuários**, **Perfis e permissões**, **Auditoria** e **Configurações**.
+A tela tem seis abas: **Dashboard**, **Usuários**, **Perfis e permissões**, **Auditoria**, **Acessos** e **Configurações**. Para abrir direto numa aba, use o endereço com *?aba=*, por exemplo **/administracao?aba=acessos**.
 
 ### 2.1 Dashboard
 
@@ -78,7 +78,37 @@ Tabela **Equipe da PRIMO INVEST** com **Nome**, **E-mail**, **Perfil**, **Status
 
 **Ver detalhes** abre o **Detalhe do evento**, com **O que mudou** em linguagem comum (antes e depois), os **Dados registrados** ou os **Dados removidos**.
 
-### 2.5 Configurações
+### 2.5 Acessos
+
+O **Histórico de acessos** mostra quem entrou, saiu ou errou a senha no sistema, tanto da equipe quanto dos clientes da **Área do Cliente**. Ele começou a ser gravado em **28/11/2026**; antes disso não há registro.
+
+**Indicadores no topo:** **Entradas nas últimas 24 horas**, **Falhas de senha nas últimas 24 horas** (fica em vermelho quando há alguma) e **Pessoas que entraram em 7 dias**.
+
+**Filtros:** **Todas as pessoas** (ou uma pessoa da equipe) e **Todos os eventos** (ou um evento). A lista mostra os 300 eventos mais recentes do filtro.
+
+**Colunas:**
+
+- **Quando** — data e hora;
+- **Pessoa** — o nome e se é da **Equipe**, **Cliente** ou **Não identificado**;
+- **Evento:**
+  - **Entrada** — com e-mail e senha ou pelo Google;
+  - **Saída** — pelo botão Sair;
+  - **Falha de senha** — e-mail ou senha errados. A falha mostra o e-mail digitado e não diz se a conta existe;
+  - **Recuperação de senha** — entrou pelo link de "esqueci a senha";
+  - **Entrada por link** — entrou pelo link do convite;
+- **Meio** — *E-mail e senha*, *Google* ou *Link por e-mail*;
+- **Navegador** — por exemplo *Chrome no Windows* ou *Safari no iPhone*;
+- **Endereço (IP)** — o endereço de internet de onde veio o acesso.
+
+**Regras**
+
+- O histórico **não pode ser editado nem apagado**, nem pelo Administrador.
+- Só **Administrador** e **Gestor** veem esta aba.
+- Muitas falhas seguidas no mesmo e-mail podem indicar alguém tentando adivinhar a senha. O sistema guarda no máximo 20 falhas por e-mail a cada 10 minutos.
+- O navegador e o endereço servem para investigar, mas não são prova: podem ser disfarçados.
+- Quem fecha o navegador sem clicar em **Sair** não gera o evento *Saída*.
+
+### 2.6 Configurações
 
 - **Empresa** — **Nome**, **Razão social**, **Documento (CNPJ)** e **Cadastrada desde**. Só o Administrador altera. Clique em salvar; aparece *"Salvo."*
 - **Notificações** — explica quando cada pessoa recebe aviso (tarefas atribuídas, documentos, pagamentos, consórcios e o resumo do dia) e tem o botão **Abrir minhas notificações**.

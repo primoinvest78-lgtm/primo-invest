@@ -4,6 +4,7 @@ import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { recordAccessEvent } from "@/lib/actions/access";
 import { createClient } from "@/lib/supabase/client";
 
 export function PortalSignOut() {
@@ -12,6 +13,7 @@ export function PortalSignOut() {
   async function signOut() {
     setPending(true);
     try {
+      await recordAccessEvent({ event: "logout", method: "none" });
       await createClient().auth.signOut();
     } finally {
       router.push("/login");
