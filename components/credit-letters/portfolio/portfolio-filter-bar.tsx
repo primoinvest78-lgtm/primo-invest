@@ -120,6 +120,13 @@ export function PortfolioFilterBar({
         width="w-[170px]"
       />
       <FilterSelect
+        label="Situação operacional"
+        value={filters.operational}
+        onChange={(v) => set("operational", v as CreditLetterFilters["operational"])}
+        options={[["all", "Todas"], ["transfer_pending", "Transferência pendente"], ["documentation_incomplete", "Documentação incompleta"], ["closed", "Operação encerrada"]]}
+        width="w-[190px]"
+      />
+      <FilterSelect
         label="Valores"
         value={filters.financial}
         onChange={(v) => set("financial", v as CreditLetterFilters["financial"])}

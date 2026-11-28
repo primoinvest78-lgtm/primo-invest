@@ -110,6 +110,16 @@ function revalidateCreditLetter(contractId: string) {
   revalidatePath("/cartas-de-credito/carteira");
   revalidatePath(`/cartas-de-credito/carteira/${contractId}`);
   revalidatePath("/cartas-de-credito/extratos");
+  revalidatePath("/cartas-de-credito/documentos");
+  revalidatePath("/cartas-de-credito/transferencias");
+  revalidatePath(`/consorcios/contratos/${contractId}`);
+}
+
+function friendly(error: { code?: string; message: string }, fallback: string): string {
+  if (error.code === "P0001") return error.message;
+  if (error.code === "42501") return "Seu perfil não tem permissão para esta ação.";
+  if (error.message.startsWith("Nenhum registro")) return error.message;
+  return fallback;
 }
 
 export type OperationInput = {
@@ -384,4 +394,222 @@ export async function createCreditLetterOperation(input: NewOperationPayload): P
   }
   revalidateCreditLetter(String(data));
   return { ok: true, id: String(data) };
+}
+
+
+/* ────────────────────────────────────────────────────────────────
+ * Fase 4 — Documentos
+ * ──────────────────────────────────────────────────────────────── */
+
+const DOC_TYPES = new Set([
+  "CONTRACT", "REGULATION", "STATEMENT", "ASSEMBLY_MINUTES", "ADMINISTRATOR_DECLARATION", "PAYMENT_RECEIPT",
+  "BALANCE_STATEMENT", "USAGE_CONDITIONS", "GUARANTEE", "TRANSFER_DOCUMENTS", "TRANSFER_APPROVAL", "COMMUNICATION", "OTHER",
+]);
+
+/** Registra um arquivo já enviado ao armazenamento privado (pasta da organização). */
+export async function registerCreditLetterDocument(input: {
+  contractId: string;
+  name: string;
+  docType: string;
+  clientVisible: boolean;
+  storagePath: string;
+  fileSize: number;
+  mimeType: string;
+}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const { organizationId, role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  if (!DOC_TYPES.has(input.docType)) return { ok: false, error: "Escolha o tipo do documento." };
+  if (!input.name.trim()) return { ok: false, error: "Informe o nome do documento." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("register_credit_letter_document", {
+    p: {
+      organization_id: organizationId, contract_id: input.contractId, name: input.name, doc_type: input.docType,
+      client_visible: input.clientVisible, storage_path: input.storagePath, file_size: input.fileSize, mime_type: input.mimeType,
+    },
+  });
+  if (error) {
+    console.error("[cartas de crédito] falha ao registrar documento:", error.code, error.message);
+    return { ok: false, error: friendly(error, "Não foi possível registrar o documento.") };
+  }
+  revalidateCreditLetter(input.contractId);
+  return { ok: true, id: String(data) };
+}
+
+export async function setDocumentClientVisibility(documentId: string, contractId: string, visible: boolean): Promise<ActionResult> {
+  const { organizationId, role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  const supabase = await createClient();
+  const { error } = await expectRows(
+    supabase.from("documents").update({ client_visible: visible }).eq("id", documentId).eq("organization_id", organizationId).eq("consortium_contract_id", contractId),
+  );
+  if (error) return { ok: false, error: friendly(error as { code?: string; message: string }, "Não foi possível alterar a visibilidade.") };
+  revalidateCreditLetter(contractId);
+  return { ok: true };
+}
+
+export async function setDocumentArchived(documentId: string, contractId: string, archived: boolean): Promise<ActionResult> {
+  const { organizationId, role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  const supabase = await createClient();
+  const { error } = await expectRows(
+    supabase.from("documents").update({ status: archived ? "archived" : "active" }).eq("id", documentId).eq("organization_id", organizationId).eq("consortium_contract_id", contractId),
+  );
+  if (error) return { ok: false, error: friendly(error as { code?: string; message: string }, "Não foi possível arquivar o documento.") };
+  revalidateCreditLetter(contractId);
+  return { ok: true };
+}
+
+const EVIDENCE_COLUMN = {
+  minutes: "minutes_document_id",
+  declaration: "administrator_declaration_document_id",
+  statement: "statement_document_id",
+} as const;
+
+/** Vincula (ou desvincula) a ata, a declaração ou o extrato como evidência da cota contemplada. */
+export async function linkContemplationEvidence(
+  contractId: string,
+  kind: keyof typeof EVIDENCE_COLUMN,
+  documentId: string | null,
+): Promise<ActionResult> {
+  const { organizationId, role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  const supabase = await createClient();
+  const { error } = await expectRows(
+    supabase.from("credit_letter_contemplations").update({ [EVIDENCE_COLUMN[kind]]: documentId }).eq("contract_id", contractId).eq("organization_id", organizationId),
+  );
+  if (error) return { ok: false, error: friendly(error as { code?: string; message: string }, "Não foi possível vincular a evidência.") };
+  revalidateCreditLetter(contractId);
+  return { ok: true };
+}
+
+/** Situação da contemplação: confirmada pela administradora (exige declaração) ou com divergência. */
+export async function setContemplationStatus(
+  contractId: string,
+  status: "DOCUMENTED" | "CONFIRMED_BY_ADMINISTRATOR" | "DIVERGENT",
+  notes: string,
+): Promise<ActionResult> {
+  const { organizationId, role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  if (status === "DIVERGENT" && notes.trim().length < 5) return { ok: false, error: "Descreva a divergência encontrada." };
+  const supabase = await createClient();
+  const patch: Record<string, unknown> = { contemplation_status: status };
+  if (notes.trim()) patch.notes = notes.trim();
+  const { error } = await expectRows(
+    supabase.from("credit_letter_contemplations").update(patch).eq("contract_id", contractId).eq("organization_id", organizationId),
+  );
+  if (error) {
+    const e = error as { code?: string; message: string };
+    if (e.code === "23514") return { ok: false, error: "Para confirmar, vincule antes a declaração da administradora." };
+    return { ok: false, error: friendly(e, "Não foi possível alterar a situação da contemplação.") };
+  }
+  revalidateCreditLetter(contractId);
+  return { ok: true };
+}
+
+/* ────────────────────────────────────────────────────────────────
+ * Fase 4 — Transferências
+ * ──────────────────────────────────────────────────────────────── */
+
+export async function requestTransfer(input: {
+  contractId: string;
+  fromClientId: string | null;
+  fromHolderName: string;
+  toClientId: string;
+  reason: string;
+  administratorProtocol: string;
+}): Promise<ActionResult> {
+  const { organizationId, role, userId } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  if (!input.toClientId) return { ok: false, error: "Escolha o novo titular." };
+  if (!input.fromClientId && !input.fromHolderName.trim()) return { ok: false, error: "Informe o titular atual." };
+  if (input.fromClientId && input.fromClientId === input.toClientId) return { ok: false, error: "O novo titular precisa ser diferente do atual." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("credit_letter_transfers").insert({
+    organization_id: organizationId,
+    contract_id: input.contractId,
+    from_client_id: input.fromClientId,
+    from_holder_name: input.fromHolderName.trim() || null,
+    to_client_id: input.toClientId,
+    reason: input.reason.trim() || null,
+    administrator_protocol: input.administratorProtocol.trim() || null,
+    requested_by: userId,
+  });
+  if (error) {
+    if (error.code === "23505") return { ok: false, error: "Esta carta já tem uma transferência em andamento." };
+    return { ok: false, error: friendly(error, "Não foi possível solicitar a transferência.") };
+  }
+  revalidateCreditLetter(input.contractId);
+  return { ok: true };
+}
+
+export async function advanceTransfer(
+  transferId: string,
+  contractId: string,
+  status: "DOCUMENTS_PENDING" | "AWAITING_ADMINISTRATOR",
+  administratorProtocol: string,
+): Promise<ActionResult> {
+  const { organizationId, role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  const supabase = await createClient();
+  const patch: Record<string, unknown> = { status };
+  if (administratorProtocol.trim()) patch.administrator_protocol = administratorProtocol.trim();
+  const { error } = await expectRows(
+    supabase.from("credit_letter_transfers").update(patch).eq("id", transferId).eq("organization_id", organizationId),
+  );
+  if (error) return { ok: false, error: friendly(error as { code?: string; message: string }, "Não foi possível atualizar a transferência.") };
+  revalidateCreditLetter(contractId);
+  return { ok: true };
+}
+
+export async function confirmTransfer(transferId: string, contractId: string, approvalDocumentId: string, notes: string): Promise<ActionResult> {
+  const { role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  if (!approvalDocumentId) return { ok: false, error: "Escolha o documento de aprovação da administradora." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("confirm_credit_letter_transfer", {
+    p_transfer_id: transferId,
+    p_approval_document_id: approvalDocumentId,
+    p_notes: notes,
+  });
+  if (error) {
+    console.error("[cartas de crédito] falha ao confirmar transferência:", error.code, error.message);
+    if (error.code === "23505") return { ok: false, error: "O novo titular já tem outra carta vigente com esta mesma cota." };
+    return { ok: false, error: friendly(error, "Não foi possível confirmar a transferência. Nada foi alterado.") };
+  }
+  revalidateCreditLetter(contractId);
+  return { ok: true };
+}
+
+export async function closeTransfer(transferId: string, contractId: string, status: "REJECTED" | "CANCELLED", notes: string): Promise<ActionResult> {
+  const { organizationId, role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  if (notes.trim().length < 5) return { ok: false, error: "Explique o motivo (pelo menos 5 caracteres)." };
+  const supabase = await createClient();
+  const { error } = await expectRows(
+    supabase.from("credit_letter_transfers").update({ status, decision_notes: notes.trim() }).eq("id", transferId).eq("organization_id", organizationId),
+  );
+  if (error) return { ok: false, error: friendly(error as { code?: string; message: string }, "Não foi possível encerrar a transferência.") };
+  revalidateCreditLetter(contractId);
+  return { ok: true };
+}
+
+
+/** Classifica um documento que ainda está sem tipo (ex.: enviado antes, pelo módulo Consórcios). */
+export async function classifyCreditLetterDocument(documentId: string, contractId: string, docType: string): Promise<ActionResult> {
+  const { organizationId, role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  if (!DOC_TYPES.has(docType)) return { ok: false, error: "Escolha o tipo do documento." };
+  const supabase = await createClient();
+  const { error } = await expectRows(
+    supabase
+      .from("documents")
+      .update({ credit_letter_doc_type: docType })
+      .eq("id", documentId)
+      .eq("organization_id", organizationId)
+      .eq("consortium_contract_id", contractId)
+      .is("credit_letter_doc_type", null),
+  );
+  if (error) return { ok: false, error: friendly(error as { code?: string; message: string }, "Não foi possível classificar o documento.") };
+  revalidateCreditLetter(contractId);
+  return { ok: true };
 }

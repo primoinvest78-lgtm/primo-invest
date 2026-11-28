@@ -48,6 +48,19 @@ describe("Carteira de Cartas — filtros", () => {
   });
 });
 
+describe("Carteira de Cartas — situação operacional", () => {
+  const ops = [
+    row({ id: "t", transferPending: true }),
+    row({ id: "d", documentationIncomplete: true }),
+    row({ id: "e", isClosed: true, status: "settled" }),
+  ];
+  it("transferência pendente, documentação incompleta e operação encerrada", () => {
+    assert.deepEqual(applyCreditLetterFilters(ops, { ...DEFAULT_CREDIT_LETTER_FILTERS, operational: "transfer_pending" }).map((r) => r.id), ["t"]);
+    assert.deepEqual(applyCreditLetterFilters(ops, { ...DEFAULT_CREDIT_LETTER_FILTERS, operational: "documentation_incomplete" }).map((r) => r.id), ["d"]);
+    assert.deepEqual(applyCreditLetterFilters(ops, { ...DEFAULT_CREDIT_LETTER_FILTERS, operational: "closed" }).map((r) => r.id), ["e"]);
+  });
+});
+
 describe("Carteira de Cartas — ordenação e paginação", () => {
   it("ordena por crédito e deixa sem valor no fim nos dois sentidos", () => {
     assert.deepEqual(sortCreditLetters(rows, "credit", "desc").map((r) => r.id), ["b", "a", "c", "d"]);

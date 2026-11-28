@@ -65,10 +65,12 @@ export function PortfolioKpis({
   const updated = withUpdated.reduce((s, l) => s + Number(l.latestStatement?.updatedCredit ?? 0), 0);
   const balance = withBalance.reduce((s, l) => s + Number(l.latestStatement?.outstandingBalance ?? 0), 0);
   const stale = current.filter((l) => l.financialDataStale).length;
+  const transfers = current.filter((l) => l.transferPending).length;
+  const docs = current.filter((l) => l.documentationIncomplete).length;
   const coverage = (n: number) => `${n} de ${current.length} com extrato`;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
       <Kpi label="Cartas vigentes" value={String(current.length)} index={0} onClick={onFilter ? () => onFilter({}) : undefined} />
       <Kpi
         label="Contempladas"
@@ -87,6 +89,20 @@ export function PortfolioKpis({
         valueClassName={stale > 0 ? "text-destructive" : "text-foreground"}
         index={5}
         onClick={onFilter ? () => onFilter({ financial: "stale" }) : undefined}
+      />
+      <Kpi
+        label="Transferências pendentes"
+        value={String(transfers)}
+        valueClassName={transfers > 0 ? "text-destructive" : "text-foreground"}
+        index={6}
+        onClick={onFilter ? () => onFilter({ operational: "transfer_pending" }) : undefined}
+      />
+      <Kpi
+        label="Documentação incompleta"
+        value={String(docs)}
+        valueClassName={docs > 0 ? "text-destructive" : "text-foreground"}
+        index={7}
+        onClick={onFilter ? () => onFilter({ operational: "documentation_incomplete" }) : undefined}
       />
     </div>
   );

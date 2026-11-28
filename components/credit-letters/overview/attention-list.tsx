@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CalendarClock, ChevronRight, FileWarning, Gavel, Hourglass, Info } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, CalendarClock, ChevronRight, FileWarning, Files, Gavel, Hourglass, Info } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 
@@ -13,6 +13,8 @@ const ICON: Record<AttentionItem["kind"], typeof Info> = {
   stalled_analysis: Hourglass,
   stale_financial: FileWarning,
   primo_role: Info,
+  transfer: ArrowLeftRight,
+  documents: Files,
 };
 
 const STRIPE: Record<AttentionItem["severity"], string> = {
@@ -32,7 +34,7 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
       </div>
       {items.length === 0 ? (
         <p className="text-body-sm text-card-beige-muted-foreground">
-          Nenhuma parcela em atraso, assembleia próxima, contemplação aguardando homologação, análise parada ou valor desatualizado.
+          Nenhuma parcela em atraso, assembleia próxima, contemplação aguardando homologação, análise parada, transferência sem confirmação, documento pendente ou valor desatualizado.
         </p>
       ) : (
         <ul className="space-y-2">

@@ -42,11 +42,13 @@ export default async function CartasDeCreditoPage() {
           <Link href="/cartas-de-credito/nova-operacao" className="rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5">Nova operação</Link>
           <Link href="/cartas-de-credito/carteira" className={NAV_LINK}>Carteira de Cartas</Link>
           <Link href="/cartas-de-credito/extratos" className={NAV_LINK}>Extratos e Valores</Link>
+          <Link href="/cartas-de-credito/documentos" className={NAV_LINK}>Documentos</Link>
+          <Link href="/cartas-de-credito/transferencias" className={NAV_LINK}>Transferências</Link>
           <Link href="/cartas-de-credito/administradoras" className={NAV_LINK}>Administradoras</Link>
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
         <Indicator label="Cartas vigentes" value={String(totals.letters)} hint={`${totals.clients} clientes com cartas`} href="/cartas-de-credito/carteira" />
         <Indicator label="Crédito contratado" value={formatCurrencyBRL(totals.contractedCredit)} href="/cartas-de-credito/carteira" />
         <Indicator
@@ -62,6 +64,8 @@ export default async function CartasDeCreditoPage() {
           hint={`${totals.creditReleased} liberados · ${totals.creditUsed} utilizados`}
           href="/consorcios/motor"
         />
+        <Indicator label="Transferências pendentes" value={String(totals.transfersPending)} href="/cartas-de-credito/transferencias" />
+        <Indicator label="Documentação incompleta" value={String(totals.documentationIncomplete)} href="/cartas-de-credito/documentos" />
       </div>
 
       <AttentionList items={attention} />

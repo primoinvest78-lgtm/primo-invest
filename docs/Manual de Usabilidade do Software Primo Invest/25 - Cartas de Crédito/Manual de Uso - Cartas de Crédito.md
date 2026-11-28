@@ -9,6 +9,8 @@
 | **Nova Operação** | Cadastrar uma carta nova ou uma cota contemplada adquirida, em etapas | /cartas-de-credito/nova-operacao |
 | **Extratos e Valores** | Registrar e consultar os valores das cartas (crédito atualizado, saldo devedor…) | /cartas-de-credito/extratos |
 | **Administradoras** | Cadastro das administradoras dos grupos | /cartas-de-credito/administradoras |
+| **Transferências de Cotas** | Troca de titularidade, do pedido à confirmação pela administradora | /cartas-de-credito/transferencias |
+| **Documentos** | Documentos de cada carta, checklist do que é exigido e o que fica liberado ao cliente | /cartas-de-credito/documentos |
 
 **Cartas de Crédito** e **Consórcios** são módulos separados. Os contratos cadastrados em **Consórcios → Contratos** aparecem automaticamente como cartas aqui. Crédito, parcelas, lances, documentos e datas do contrato continuam sendo editados em Consórcios; este módulo cuida da **gestão da carta**: dados da operação, valores conferidos e acompanhamento.
 
@@ -56,11 +58,13 @@ O que precisa de ação, do mais urgente para o menos urgente (faixa vermelha, l
 - **Crédito contratado**.
 - **Valor atualizado** e **Saldo devedor** — somente de extratos registrados, com a cobertura embaixo (*"x de y com extrato"*).
 - **Valores desatualizados** — sem extrato ou com extrato de mais de 60 dias. Clique para filtrá-las.
+- **Transferências pendentes** e **Documentação incompleta** — clique para filtrar.
 
 ### 2.2 Filtros
 
 - **Buscar** — nome do cliente, **CPF/CNPJ** (com ou sem pontuação), grupo, cota, contrato, administradora ou bem. Acentos e maiúsculas não importam.
 - **Administradora**, **Categoria**, **Cliente**, **Contemplação**, **Situação** e **Valores** (desatualizados ou em dia).
+- **Situação operacional** — *Transferência pendente*, *Documentação incompleta* ou *Operação encerrada*.
 - **Incluir transferidas e canceladas** — por padrão a carteira mostra só as cartas vigentes.
 - **Limpar filtros**.
 
@@ -78,18 +82,21 @@ Colunas: **Cliente**, **Administradora** (e categoria), **Grupo · Cota**, **Cr�
 
 ## 3. Ficha da carta
 
-Página de consulta da carta. No topo: **nome do cliente**, administradora, grupo, cota e contrato, e os selos **Crédito**, **Contemplada / Não contemplada** e **Operação** (código curto da operação). Botões:
+Página de consulta da carta. No topo: **nome do cliente**, administradora, grupo, cota e contrato, e os selos **Crédito**, **Contemplada / Não contemplada**, **Operação** (código curto) e, quando for o caso, **Transferência pendente** e **Documentação incompleta**. Botões sempre visíveis:
 
 - **Registrar extrato** (verde) — abre **Extratos e Valores** com o formulário pronto para esta carta;
-- **Editar operação** — abre **Dados da operação** (seção 5);
-- **Contrato em Consórcios** — abre o contrato no módulo Consórcios (parcelas, lances, documentos, histórico);
+- **Editar operação** — **Dados da operação** (seção 5);
+- **Documentos** — abre a página **Documentos** nesta carta;
+- **Transferir** — abre **Transferências de Cotas** com esta carta escolhida;
+- **Contrato em Consórcios** — parcelas, lances e histórico no módulo Consórcios;
 - **Voltar à Carteira de Cartas**.
 
-Blocos:
+A ficha tem quatro abas, só de consulta (dá para abrir direto uma aba pelo endereço, ex.: **?aba=financeiro**):
 
-- **Valores conferidos** — crédito atualizado, saldo devedor, total pago e data de referência do último extrato, com a fonte e o grau de confirmação. Link **Histórico de extratos**.
-- **Operação** — Tipo de operação, Origem, Responsável, Papel do PRIMO, Índice de reajuste e Identificação da cota.
-- **Dados essenciais** — Crédito contratado, Parcelas pagas e restantes, Adesão, Contemplação e Última atualização.
+- **Visão Geral** — Valores conferidos, Operação, Cota contemplada adquirida (quando houver, com as pendências de validação) e Dados essenciais.
+- **Financeiro** — parcelas cadastradas (vencimento, valor, pago, pago em, situação; atrasadas em vermelho) e o histórico de valores dos extratos.
+- **Documentos** — checklist dos documentos exigidos e os documentos enviados.
+- **Histórico** — eventos da carta (cadastro, documentos, transferência confirmada…) e o histórico de titulares.
 
 ---
 
@@ -146,7 +153,29 @@ Lista das administradoras com CNPJ, situação e quantidade de cartas vigentes.
 
 ---
 
-## 8. Perguntas frequentes
+## 8. Documentos
+
+Escolha a carta no seletor. Sem carta escolhida aparece a lista de **cartas com documento obrigatório pendente**.
+
+- **Documentos exigidos** — checklist conforme o tipo de operação. *Nova cota*: contrato e regulamento obrigatórios. *Cota contemplada adquirida*: ata da assembleia, declaração da administradora, extrato, contrato, regulamento, demonstrativo do saldo devedor e condições de utilização obrigatórios; comprovantes, garantias e documentos da transferência conforme o caso. Cartas antigas sem tipo de operação: contrato.
+- **Enviar documento** — escolha o **Tipo**, o arquivo e, se for o caso, marque **Liberar ao cliente** (por padrão nenhum documento é visível ao cliente). O arquivo fica no armazenamento privado e só é aberto por link temporário.
+- **Documentos da carta** — **Abrir**, **Liberar ao cliente / Ocultar do cliente**, **Arquivar / Reativar**. Documentos enviados antes sem tipo mostram **Classificar como…** para entrarem no checklist.
+- Contrato, ata, declaração da administradora e aprovação de transferência **não podem ser apagados** — só arquivados.
+- **Evidências da contemplação** (cota contemplada) — vincule a **ata**, a **declaração da administradora** e o **extrato**. Botões **Confirmada pela administradora** (exige a declaração vinculada) e **Registrar divergência** (exige observação).
+
+A situação da validação é calculada sozinha: ata + declaração → *Em validação*; transferência enviada → *Aguardando administradora*; transferência confirmada com ata e declaração → *Transferência confirmada*; divergência registrada → *Operação com divergência*.
+
+---
+
+## 9. Transferências de Cotas
+
+- **Nova transferência** — **Carta**, **Titular atual** (um cliente ou *Pessoa fora da carteira*, como o vendedor da cota, com o nome), **Novo titular** (cliente), Motivo e Protocolo na administradora. Cada carta só pode ter uma transferência em andamento.
+- **Em andamento** — **Documentação pendente**, **Enviada · aguardando administradora**, **Confirmar transferência** (exige o **documento de aprovação da administradora**, enviado antes em Documentos com o tipo *Aprovação da transferência*), **Recusada pela administradora** e **Cancelar** (ambos exigem motivo).
+- Ao confirmar, o titular da carta muda para o novo cliente e o titular anterior fica no **Histórico**. Transferência encerrada não pode ser alterada nem apagada.
+
+---
+
+## 10. Perguntas frequentes
 
 **Por que o valor atualizado da Visão geral é menor que o crédito contratado?**
 Ele só soma cartas que têm extrato registrado. Veja a cobertura embaixo do número.
@@ -156,3 +185,6 @@ Extratos não são apagados. Use **Corrigir** e informe o motivo — o históric
 
 **Onde registro parcelas e lances?**
 Em **Consórcios → Contratos** (ou pelo botão **Contrato em Consórcios** na ficha da carta).
+
+**O checklist diz que falta o contrato, mas ele foi enviado em Consórcios.**
+Documentos enviados antes não têm tipo. Em **Documentos**, use **Classificar como… → Contrato**.

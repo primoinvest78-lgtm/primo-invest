@@ -7,6 +7,11 @@ import {
 } from "@/lib/utils/credit-letter-labels";
 import { calendarDaysFromToday, todayInBrasilia } from "@/lib/utils/date-br";
 import { isEffectivelyOverdue } from "@/lib/utils/installment-helpers";
+import {
+  CLOSED_CONTRACT_STATUSES,
+  documentationIncomplete,
+  OPEN_TRANSFER_STATUSES,
+} from "@/lib/utils/credit-letter-documents";
 
 /* ────────────────────────────────────────────────────────────────
  * Extratos e valores (consortium_statements — somente inclusão)
@@ -172,12 +177,19 @@ export type CreditLetter = ConsortiumContract & {
   /** Último extrato ausente ou com mais de 60 dias. */
   financialDataStale: boolean;
   lastUpdate: string;
+  /** Há transferência de titularidade em aberto. */
+  transferPending: boolean;
+  /** Falta documento obrigatório para o tipo de operação. */
+  documentationIncomplete: boolean;
+  /** Operação encerrada (quitada/encerrada). */
+  isClosed: boolean;
 };
 
 export function toCreditLetter(
   contract: ConsortiumContract,
   latest: CreditLetterStatement | null,
   names: Map<string, string>,
+  extras: { docTypes?: string[]; transferPending?: boolean } = {},
 ): CreditLetter {
   const statementAge = latest ? -calendarDaysFromToday(latest.referenceDate) : null;
   const candidates = [contract.updatedAt ?? contract.createdAt, latest?.createdAt].filter(Boolean) as string[];
@@ -189,17 +201,56 @@ export function toCreditLetter(
     isContemplated: CONTEMPLATED_STATUSES.has(contract.status) || Boolean(contract.contemplatedAt),
     financialDataStale: statementAge === null || statementAge > STALE_STATEMENT_DAYS,
     lastUpdate: candidates.sort().at(-1) ?? contract.createdAt,
+    transferPending: extras.transferPending ?? false,
+    documentationIncomplete: documentationIncomplete(contract.operationType, extras.docTypes ?? []),
+    isClosed: CLOSED_CONTRACT_STATUSES.has(contract.status),
   };
 }
 
+/** Tipos de documento ativos de cada carta (para o checklist). */
+export async function getDocTypesByContract(organizationId: string): Promise<Map<string, string[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("documents")
+    .select("consortium_contract_id, credit_letter_doc_type")
+    .eq("organization_id", organizationId)
+    .eq("status", "active")
+    .not("consortium_contract_id", "is", null)
+    .not("credit_letter_doc_type", "is", null);
+  if (error) throw error;
+  const map = new Map<string, string[]>();
+  for (const r of (data ?? []) as { consortium_contract_id: string; credit_letter_doc_type: string }[]) {
+    map.set(r.consortium_contract_id, [...(map.get(r.consortium_contract_id) ?? []), r.credit_letter_doc_type]);
+  }
+  return map;
+}
+
+export async function getOpenTransferContractIds(organizationId: string): Promise<Set<string>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("credit_letter_transfers")
+    .select("contract_id, status")
+    .eq("organization_id", organizationId)
+    .in("status", Array.from(OPEN_TRANSFER_STATUSES));
+  if (error) throw error;
+  return new Set(((data ?? []) as { contract_id: string }[]).map((r) => r.contract_id));
+}
+
 export async function getCreditLetterPortfolio(organizationId: string): Promise<{ letters: CreditLetter[]; team: TeamMember[] }> {
-  const [contracts, latest, team] = await Promise.all([
+  const [contracts, latest, team, docTypes, openTransfers] = await Promise.all([
     getConsortiumContracts(organizationId),
     getLatestStatements(organizationId),
     getTeamDirectory(organizationId),
+    getDocTypesByContract(organizationId),
+    getOpenTransferContractIds(organizationId),
   ]);
   const names = new Map(team.map((m) => [m.id, m.fullName]));
-  return { letters: contracts.map((c) => toCreditLetter(c, latest.get(c.id) ?? null, names)), team };
+  return {
+    letters: contracts.map((c) =>
+      toCreditLetter(c, latest.get(c.id) ?? null, names, { docTypes: docTypes.get(c.id) ?? [], transferPending: openTransfers.has(c.id) }),
+    ),
+    team,
+  };
 }
 
 /* ────────────────────────────────────────────────────────────────
@@ -207,7 +258,7 @@ export async function getCreditLetterPortfolio(organizationId: string): Promise<
  * ──────────────────────────────────────────────────────────────── */
 
 export type AttentionItem = {
-  kind: "overdue" | "assembly" | "homologation" | "stalled_analysis" | "stale_financial" | "primo_role";
+  kind: "overdue" | "assembly" | "homologation" | "stalled_analysis" | "stale_financial" | "primo_role" | "transfer" | "documents";
   title: string;
   detail: string;
   href: string;
@@ -228,6 +279,8 @@ export type CreditLettersOverview = {
     creditInAnalysis: number;
     creditReleased: number;
     creditUsed: number;
+    transfersPending: number;
+    documentationIncomplete: number;
   };
   attention: AttentionItem[];
   charts: {
@@ -294,6 +347,8 @@ export async function getCreditLettersOverview(
     creditInAnalysis: creditOps.filter((o) => o.status === "PENDING_DOCUMENTS" || o.status === "UNDER_ANALYSIS").length,
     creditReleased: creditOps.filter((o) => o.status === "APPROVED" || o.status === "AVAILABLE").length,
     creditUsed: creditOps.filter((o) => o.status === "PARTIALLY_USED" || o.status === "USED").length,
+    transfersPending: current.filter((l) => l.transferPending).length,
+    documentationIncomplete: current.filter((l) => l.documentationIncomplete).length,
   };
 
   const attention: AttentionItem[] = [];
@@ -358,6 +413,25 @@ export async function getCreditLettersOverview(
         l.latestStatement ? ` · último extrato de ${l.latestStatement.referenceDate.split("-").reverse().join("/")}` : ""
       }`,
       href: `/cartas-de-credito/extratos?carta=${l.id}`,
+    });
+  }
+  for (const l of current.filter((x) => x.transferPending)) {
+    attention.push({
+      kind: "transfer",
+      severity: "warning",
+      title: "Transferência sem confirmação",
+      detail: `${l.clientName ?? "Sem cliente"} · ${l.administratorName ?? "—"}${l.groupNumber ? ` · Grupo ${l.groupNumber}` : ""}`,
+      href: `/cartas-de-credito/transferencias?carta=${l.id}`,
+    });
+  }
+  const docsMissing = current.filter((l) => l.documentationIncomplete);
+  if (docsMissing.length > 0) {
+    attention.push({
+      kind: "documents",
+      severity: "warning",
+      title: `Documentos pendentes em ${docsMissing.length} ${docsMissing.length === 1 ? "carta" : "cartas"}`,
+      detail: docsMissing.slice(0, 3).map((l) => l.clientName ?? "Sem cliente").join(", ") + (docsMissing.length > 3 ? "…" : ""),
+      href: `/cartas-de-credito/documentos?carta=${docsMissing[0].id}`,
     });
   }
   const roleToConfirm = current.filter((l) => l.primoRole === "TO_CONFIRM").length;
@@ -522,4 +596,105 @@ export async function getDocumentedContemplation(organizationId: string, contrac
     notes: r.notes as string | null,
     createdAt: r.created_at as string,
   };
+}
+
+
+/* ────────────────────────────────────────────────────────────────
+ * Fase 4 — Documentos e Transferências
+ * ──────────────────────────────────────────────────────────────── */
+
+export type CreditLetterDocument = {
+  id: string;
+  name: string;
+  docType: string | null;
+  clientVisible: boolean;
+  status: string;
+  createdAt: string;
+  storagePath: string | null;
+  mimeType: string | null;
+  versionCount: number;
+};
+
+export async function getCreditLetterDocuments(organizationId: string, contractId: string): Promise<CreditLetterDocument[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("documents")
+    .select("id, name, credit_letter_doc_type, client_visible, status, created_at, storage_path, document_type, document_versions(id)")
+    .eq("organization_id", organizationId)
+    .eq("consortium_contract_id", contractId)
+    .neq("status", "deleted")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return ((data ?? []) as unknown as {
+    id: string; name: string; credit_letter_doc_type: string | null; client_visible: boolean; status: string;
+    created_at: string; storage_path: string | null; document_type: string | null; document_versions: { id: string }[] | null;
+  }[]).map((d) => ({
+    id: d.id, name: d.name, docType: d.credit_letter_doc_type, clientVisible: d.client_visible, status: d.status,
+    createdAt: d.created_at, storagePath: d.storage_path, mimeType: d.document_type, versionCount: d.document_versions?.length ?? 0,
+  }));
+}
+
+export type CreditLetterTransfer = {
+  id: string;
+  contractId: string;
+  status: string;
+  fromClientId: string | null;
+  fromClientName: string | null;
+  fromHolderName: string | null;
+  toClientId: string;
+  toClientName: string | null;
+  reason: string | null;
+  administratorProtocol: string | null;
+  approvalDocumentId: string | null;
+  decisionNotes: string | null;
+  requestedAt: string;
+  confirmedAt: string | null;
+  letterLabel: string;
+};
+
+export async function getTransfers(organizationId: string): Promise<CreditLetterTransfer[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("credit_letter_transfers")
+    .select(`id, contract_id, status, from_client_id, from_holder_name, to_client_id, reason, administrator_protocol,
+      approval_document_id, decision_notes, requested_at, confirmed_at,
+      from_client:clients!credit_letter_transfers_from_client_id_fkey(full_name),
+      to_client:clients!credit_letter_transfers_to_client_id_fkey(full_name),
+      contract:consortium_contracts!credit_letter_transfers_contract_id_fkey(administrator_name, group_number, quota_number)`)
+    .eq("organization_id", organizationId)
+    .order("requested_at", { ascending: false });
+  if (error) throw error;
+  return ((data ?? []) as unknown as {
+    id: string; contract_id: string; status: string; from_client_id: string | null; from_holder_name: string | null;
+    to_client_id: string; reason: string | null; administrator_protocol: string | null; approval_document_id: string | null;
+    decision_notes: string | null; requested_at: string; confirmed_at: string | null;
+    from_client: { full_name: string } | null; to_client: { full_name: string } | null;
+    contract: { administrator_name: string | null; group_number: string | null; quota_number: string | null } | null;
+  }[]).map((t) => ({
+    id: t.id, contractId: t.contract_id, status: t.status, fromClientId: t.from_client_id,
+    fromClientName: t.from_client?.full_name ?? null, fromHolderName: t.from_holder_name, toClientId: t.to_client_id,
+    toClientName: t.to_client?.full_name ?? null, reason: t.reason, administratorProtocol: t.administrator_protocol,
+    approvalDocumentId: t.approval_document_id, decisionNotes: t.decision_notes, requestedAt: t.requested_at,
+    confirmedAt: t.confirmed_at,
+    letterLabel: `${t.contract?.administrator_name ?? "—"}${t.contract?.group_number ? ` · Grupo ${t.contract.group_number}` : ""}${t.contract?.quota_number ? ` · Cota ${t.contract.quota_number}` : ""}`,
+  }));
+}
+
+
+/** Documentos de aprovação de transferência (ativos) por carta — opções para confirmar a transferência. */
+export async function getTransferApprovalDocuments(organizationId: string): Promise<Record<string, { id: string; name: string }[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("documents")
+    .select("id, name, consortium_contract_id")
+    .eq("organization_id", organizationId)
+    .eq("status", "active")
+    .eq("credit_letter_doc_type", "TRANSFER_APPROVAL");
+  if (error) throw error;
+  const out: Record<string, { id: string; name: string }[]> = {};
+  for (const d of (data ?? []) as { id: string; name: string; consortium_contract_id: string | null }[]) {
+    if (!d.consortium_contract_id) continue;
+    (out[d.consortium_contract_id] ??= []).push({ id: d.id, name: d.name });
+  }
+  return out;
 }

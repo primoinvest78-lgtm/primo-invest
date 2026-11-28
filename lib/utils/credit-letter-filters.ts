@@ -25,6 +25,9 @@ export type CreditLetterRow = {
   lastUpdate: string;
   responsibleName: string | null;
   latestStatement: { updatedCredit: number | null; outstandingBalance: number | null } | null;
+  transferPending?: boolean;
+  documentationIncomplete?: boolean;
+  isClosed?: boolean;
 };
 
 export type CreditLetterFilters = {
@@ -35,6 +38,8 @@ export type CreditLetterFilters = {
   status: string;
   contemplation: "all" | "yes" | "no";
   financial: "all" | "stale" | "ok";
+  /** Situação operacional (especificação §6). */
+  operational: "all" | "transfer_pending" | "documentation_incomplete" | "closed";
   /** Por padrão a carteira mostra só cartas vigentes (sem transferidas/canceladas). */
   includeNotCurrent: boolean;
 };
@@ -47,6 +52,7 @@ export const DEFAULT_CREDIT_LETTER_FILTERS: CreditLetterFilters = {
   status: "all",
   contemplation: "all",
   financial: "all",
+  operational: "all",
   includeNotCurrent: false,
 };
 
@@ -65,6 +71,7 @@ export function hasActiveCreditLetterFilters(f: CreditLetterFilters): boolean {
     f.status !== "all" ||
     f.contemplation !== "all" ||
     f.financial !== "all" ||
+    f.operational !== "all" ||
     f.includeNotCurrent
   );
 }
@@ -97,6 +104,9 @@ export function applyCreditLetterFilters<T extends CreditLetterRow>(rows: T[], f
     if (f.contemplation === "no" && r.isContemplated) return false;
     if (f.financial === "stale" && !r.financialDataStale) return false;
     if (f.financial === "ok" && r.financialDataStale) return false;
+    if (f.operational === "transfer_pending" && !r.transferPending) return false;
+    if (f.operational === "documentation_incomplete" && !r.documentationIncomplete) return false;
+    if (f.operational === "closed" && !r.isClosed) return false;
     return true;
   });
 }

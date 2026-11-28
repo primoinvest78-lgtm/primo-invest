@@ -1,14 +1,24 @@
-import { ExternalLink, FilePlus2, History } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, FilePlus2, Files, History } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { InfoField } from "@/components/consortiums/contract-shared";
 import { ContemplationValidationCard } from "@/components/credit-letters/contemplation-validation-card";
+import { DocumentsSummaryPanel, FinancialPanel, HistoryPanel } from "@/components/credit-letters/detail/detail-panels";
+import { LetterDetailTabs } from "@/components/credit-letters/detail/letter-detail-tabs";
 import { OperationEditDialog } from "@/components/credit-letters/operation-edit-dialog";
 import { BackLink } from "@/components/ui/back-link";
 import { Badge } from "@/components/ui/badge";
-import { getConsortiumContractDetail, getConsortiumInstallments } from "@/lib/data/consortiums";
-import { getContractStatements, getDocumentedContemplation, getTeamDirectory, toCreditLetter } from "@/lib/data/credit-letters";
+import { getConsortiumContractDetail, getConsortiumInstallments, getContractEvents } from "@/lib/data/consortiums";
+import {
+  getContractStatements,
+  getCreditLetterDocuments,
+  getDocumentedContemplation,
+  getTeamDirectory,
+  getTransfers,
+  toCreditLetter,
+} from "@/lib/data/credit-letters";
+import { documentChecklist, OPEN_TRANSFER_STATUSES } from "@/lib/utils/credit-letter-documents";
 import { assessContemplatedPurchase } from "@/lib/utils/contemplated-purchase";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 import { isEffectivelyOverdue } from "@/lib/utils/installment-helpers";
@@ -30,23 +40,36 @@ const ACTION_PRIMARY =
 const ACTION_SECONDARY =
   "inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-secondary-foreground transition-colors hover:border-primary hover:bg-white/15";
 
-export default async function CartaDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function CartaDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ aba?: string }>;
+}) {
+  const [{ id }, { aba }] = await Promise.all([params, searchParams]);
   const { organizationId, role } = await requireActiveMembership();
-  const [contract, statements, team, contemplation, installments] = await Promise.all([
+  const [contract, statements, team, contemplation, installments, documents, events, allTransfers] = await Promise.all([
     getConsortiumContractDetail(organizationId, id),
     getContractStatements(organizationId, id),
     getTeamDirectory(organizationId),
     getDocumentedContemplation(organizationId, id),
     getConsortiumInstallments(organizationId),
+    getCreditLetterDocuments(organizationId, id),
+    getContractEvents(organizationId, id),
+    getTransfers(organizationId),
   ]);
   if (!contract) notFound();
 
+  const transfers = allTransfers.filter((t) => t.contractId === id);
+  const activeDocTypes = documents.filter((d) => d.status === "active" && d.docType).map((d) => d.docType as string);
   const letter = toCreditLetter(
     contract,
     statements.find((s) => !s.supersededBy) ?? null,
     new Map(team.map((m) => [m.id, m.fullName])),
+    { docTypes: activeDocTypes, transferPending: transfers.some((t) => OPEN_TRANSFER_STATUSES.has(t.status)) },
   );
+  const letterInstallments = installments.filter((i) => i.contractId === id);
   const latest = letter.latestStatement;
   const remaining = Math.max(letter.totalInstallments - letter.paidInstallments, 0);
   const canEdit = role !== "viewer";
@@ -92,6 +115,12 @@ export default async function CartaDetailPage({ params }: { params: Promise<{ id
             <span className="rounded-full border border-white/15 px-2.5 py-1 text-secondary-foreground/70" title={letter.id}>
               Operação {letter.id.slice(0, 8).toUpperCase()}
             </span>
+            {letter.transferPending ? (
+              <span className="rounded-full border border-warning/50 bg-warning/20 px-2.5 py-1 font-semibold text-secondary-foreground">Transferência pendente</span>
+            ) : null}
+            {letter.documentationIncomplete ? (
+              <span className="rounded-full border border-warning/50 bg-warning/20 px-2.5 py-1 font-semibold text-secondary-foreground">Documentação incompleta</span>
+            ) : null}
           </div>
         </div>
 
@@ -105,6 +134,14 @@ export default async function CartaDetailPage({ params }: { params: Promise<{ id
               </Link>
             ) : null}
             {canEdit ? <OperationEditDialog letter={letter} team={team} variant="button" /> : null}
+            <Link href={`/cartas-de-credito/documentos?carta=${letter.id}`} className={ACTION_SECONDARY}>
+              <Files className="h-3.5 w-3.5" /> Documentos
+            </Link>
+            {canEdit ? (
+              <Link href={`/cartas-de-credito/transferencias?carta=${letter.id}`} className={ACTION_SECONDARY}>
+                <ArrowLeftRight className="h-3.5 w-3.5" /> Transferir
+              </Link>
+            ) : null}
             <Link href={`/consorcios/contratos/${letter.id}`} className={ACTION_SECONDARY}>
               <ExternalLink className="h-3.5 w-3.5" /> Contrato em Consórcios
             </Link>
@@ -112,81 +149,109 @@ export default async function CartaDetailPage({ params }: { params: Promise<{ id
         </div>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="card-premium rounded-2xl p-5 md:p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-h2 font-bold text-foreground">Valores conferidos</h2>
-            <Link href={`/cartas-de-credito/extratos?carta=${letter.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
-              <History className="h-3.5 w-3.5" /> Histórico de extratos
-            </Link>
-          </div>
-          {latest ? (
-            <>
-              <div className="grid grid-cols-2 gap-4">
-                <InfoField label="Crédito atualizado" value={latest.updatedCredit !== null ? formatCurrencyBRL(latest.updatedCredit) : null} />
-                <InfoField label="Saldo devedor" value={latest.outstandingBalance !== null ? formatCurrencyBRL(latest.outstandingBalance) : null} />
-                <InfoField label="Total pago" value={latest.totalPaid !== null ? formatCurrencyBRL(latest.totalPaid) : null} />
-                <InfoField label="Data de referência" value={formatDate(latest.referenceDate)} />
+      <LetterDetailTabs
+        initial={aba}
+        panels={[
+          {
+            key: "visao-geral",
+            label: "Visão Geral",
+            content: (
+              <div className="grid gap-5 lg:grid-cols-2">
+                <section className="card-premium rounded-2xl p-5 md:p-6">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-h2 font-bold text-foreground">Valores conferidos</h2>
+                    <Link href={`/cartas-de-credito/extratos?carta=${letter.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                      <History className="h-3.5 w-3.5" /> Histórico de extratos
+                    </Link>
+                  </div>
+                  {latest ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-4">
+                        <InfoField label="Crédito atualizado" value={latest.updatedCredit !== null ? formatCurrencyBRL(latest.updatedCredit) : null} />
+                        <InfoField label="Saldo devedor" value={latest.outstandingBalance !== null ? formatCurrencyBRL(latest.outstandingBalance) : null} />
+                        <InfoField label="Total pago" value={latest.totalPaid !== null ? formatCurrencyBRL(latest.totalPaid) : null} />
+                        <InfoField label="Data de referência" value={formatDate(latest.referenceDate)} />
+                      </div>
+                      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-card-beige-muted-foreground">
+                        <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${STATEMENT_CONFIDENCE_CLASS[latest.confidence] ?? ""}`}>
+                          {STATEMENT_CONFIDENCE_LABEL[latest.confidence] ?? latest.confidence}
+                        </span>
+                        <span>{STATEMENT_SOURCE_LABEL[latest.source] ?? latest.source}</span>
+                        {letter.financialDataStale ? <span className="font-semibold text-destructive">· extrato com mais de 60 dias</span> : null}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-body-sm text-card-beige-muted-foreground">
+                      Nenhum extrato registrado. Use <strong>Registrar extrato</strong> para informar os valores com data de referência e fonte.
+                    </p>
+                  )}
+                </section>
+
+                <section className="card-premium rounded-2xl p-5 md:p-6">
+                  <h2 className="mb-4 text-h2 font-bold text-foreground">Operação</h2>
+                  <div className="grid grid-cols-2 gap-4">
+                    <InfoField label="Tipo de operação" value={labelOf(OPERATION_TYPE_LABEL, letter.operationType)} />
+                    <InfoField
+                      label="Origem"
+                      value={`${labelOf(ORIGIN_CHANNEL_LABEL, letter.originChannel, "Não informada")}${letter.originDetails ? ` · ${letter.originDetails}` : ""}`}
+                    />
+                    <InfoField label="Responsável" value={letter.responsibleName ?? "Sem responsável"} />
+                    <InfoField
+                      label="Papel do PRIMO"
+                      value={`${labelOf(PRIMO_ROLE_LABEL, letter.primoRole)}${letter.primoRoleDetails ? ` · ${letter.primoRoleDetails}` : ""}`}
+                    />
+                    <InfoField label="Índice de reajuste" value={letter.adjustmentIndex} />
+                    <InfoField label="Identificação da cota" value={letter.quotaIdentifier} />
+                  </div>
+                  <p className="mt-4 text-[11px] text-card-beige-muted-foreground">
+                    O PRIMO não é apresentado como administradora: quem administra o grupo é {letter.administratorName ?? "a administradora informada no contrato"}.
+                  </p>
+                </section>
+
+                {contemplation ? <ContemplationValidationCard contemplation={contemplation} alerts={purchaseAlerts} /> : null}
+
+                <section className="card-premium rounded-2xl p-5 md:p-6 lg:col-span-2">
+                  <h2 className="mb-4 text-h2 font-bold text-foreground">Dados essenciais</h2>
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                    <InfoField label="Crédito contratado" value={formatCurrencyBRL(letter.creditAmount)} />
+                    <InfoField label="Parcelas pagas" value={String(letter.paidInstallments)} />
+                    <InfoField label="Parcelas restantes" value={String(remaining)} />
+                    <InfoField label="Adesão" value={formatDate(letter.startDate)} />
+                    <InfoField label="Contemplação" value={letter.contemplatedAt ? formatDate(letter.contemplatedAt) : letter.isContemplated ? "Contemplada" : "Não contemplada"} />
+                    <InfoField label="Última atualização" value={formatDate(letter.lastUpdate)} />
+                    <InfoField label="Categoria" value={letter.category} />
+                    <InfoField label="Bem de referência" value={letter.assetDescription} />
+                    <InfoField label="Dia de vencimento" value={letter.installmentDueDay ? `Dia ${letter.installmentDueDay}` : null} />
+                    <InfoField label="Regulamento" value={letter.regulationReference} />
+                    <InfoField label="Origem da informação" value={letter.informationSource} />
+                    <InfoField label="Data de conferência" value={letter.informationCheckedAt ? formatDate(letter.informationCheckedAt) : null} />
+                  </div>
+                  <p className="mt-4 text-[11px] text-card-beige-muted-foreground">
+                    Parcelas, lances, documentos e histórico do contrato ficam em <Link href={`/consorcios/contratos/${letter.id}`} className="font-semibold text-accent hover:underline">Consórcios → Contratos</Link>.
+                  </p>
+                </section>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-card-beige-muted-foreground">
-                <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${STATEMENT_CONFIDENCE_CLASS[latest.confidence] ?? ""}`}>
-                  {STATEMENT_CONFIDENCE_LABEL[latest.confidence] ?? latest.confidence}
-                </span>
-                <span>{STATEMENT_SOURCE_LABEL[latest.source] ?? latest.source}</span>
-                {letter.financialDataStale ? <span className="font-semibold text-destructive">· extrato com mais de 60 dias</span> : null}
-              </div>
-            </>
-          ) : (
-            <p className="text-body-sm text-card-beige-muted-foreground">
-              Nenhum extrato registrado. Use <strong>Registrar extrato</strong> para informar os valores com data de referência e fonte.
-            </p>
-          )}
-        </section>
-
-        <section className="card-premium rounded-2xl p-5 md:p-6">
-          <h2 className="mb-4 text-h2 font-bold text-foreground">Operação</h2>
-          <div className="grid grid-cols-2 gap-4">
-            <InfoField label="Tipo de operação" value={labelOf(OPERATION_TYPE_LABEL, letter.operationType)} />
-            <InfoField
-              label="Origem"
-              value={`${labelOf(ORIGIN_CHANNEL_LABEL, letter.originChannel, "Não informada")}${letter.originDetails ? ` · ${letter.originDetails}` : ""}`}
-            />
-            <InfoField label="Responsável" value={letter.responsibleName ?? "Sem responsável"} />
-            <InfoField
-              label="Papel do PRIMO"
-              value={`${labelOf(PRIMO_ROLE_LABEL, letter.primoRole)}${letter.primoRoleDetails ? ` · ${letter.primoRoleDetails}` : ""}`}
-            />
-            <InfoField label="Índice de reajuste" value={letter.adjustmentIndex} />
-            <InfoField label="Identificação da cota" value={letter.quotaIdentifier} />
-          </div>
-          <p className="mt-4 text-[11px] text-card-beige-muted-foreground">
-            O PRIMO não é apresentado como administradora: quem administra o grupo é {letter.administratorName ?? "a administradora informada no contrato"}.
-          </p>
-        </section>
-
-        {contemplation ? <ContemplationValidationCard contemplation={contemplation} alerts={purchaseAlerts} /> : null}
-
-        <section className="card-premium rounded-2xl p-5 md:p-6 lg:col-span-2">
-          <h2 className="mb-4 text-h2 font-bold text-foreground">Dados essenciais</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            <InfoField label="Crédito contratado" value={formatCurrencyBRL(letter.creditAmount)} />
-            <InfoField label="Parcelas pagas" value={String(letter.paidInstallments)} />
-            <InfoField label="Parcelas restantes" value={String(remaining)} />
-            <InfoField label="Adesão" value={formatDate(letter.startDate)} />
-            <InfoField label="Contemplação" value={letter.contemplatedAt ? formatDate(letter.contemplatedAt) : letter.isContemplated ? "Contemplada" : "Não contemplada"} />
-            <InfoField label="Última atualização" value={formatDate(letter.lastUpdate)} />
-            <InfoField label="Categoria" value={letter.category} />
-            <InfoField label="Bem de referência" value={letter.assetDescription} />
-            <InfoField label="Dia de vencimento" value={letter.installmentDueDay ? `Dia ${letter.installmentDueDay}` : null} />
-            <InfoField label="Regulamento" value={letter.regulationReference} />
-            <InfoField label="Origem da informação" value={letter.informationSource} />
-            <InfoField label="Data de conferência" value={letter.informationCheckedAt ? formatDate(letter.informationCheckedAt) : null} />
-          </div>
-          <p className="mt-4 text-[11px] text-card-beige-muted-foreground">
-            Parcelas, lances, documentos e histórico do contrato ficam em <Link href={`/consorcios/contratos/${letter.id}`} className="font-semibold text-accent hover:underline">Consórcios → Contratos</Link>.
-          </p>
-        </section>
-      </div>
+            ),
+          },
+          {
+            key: "financeiro",
+            label: "Financeiro",
+            content: <FinancialPanel contractId={letter.id} installments={letterInstallments} statements={statements} />,
+          },
+          {
+            key: "documentos",
+            label: "Documentos",
+            content: (
+              <DocumentsSummaryPanel
+                contractId={letter.id}
+                documents={documents}
+                checklist={documentChecklist(letter.operationType, activeDocTypes)}
+              />
+            ),
+          },
+          { key: "historico", label: "Histórico", content: <HistoryPanel events={events} transfers={transfers} /> },
+        ]}
+      />
     </div>
   );
 }
