@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { updateCreditLetterOperation } from "@/lib/actions/credit-letters";
 import type { ConsortiumContract } from "@/lib/data/consortiums";
-import type { TeamMember } from "@/lib/data/credit-letters";
+import type { CreditLetterDocument, TeamMember } from "@/lib/data/credit-letters";
 import { reportActionError } from "@/lib/utils/action-error";
 import { OPERATION_TYPE_LABEL, ORIGIN_CHANNEL_LABEL, PRIMO_ROLE_LABEL } from "@/lib/utils/credit-letter-labels";
 
@@ -21,10 +21,13 @@ import { OPERATION_TYPE_LABEL, ORIGIN_CHANNEL_LABEL, PRIMO_ROLE_LABEL } from "@/
 export function OperationEditDialog({
   letter,
   team,
+  documents,
   variant = "icon",
 }: {
   letter: ConsortiumContract;
   team: TeamMember[];
+  /** Documentos da carta, para escolher a evidência da correção (só na ficha). */
+  documents?: CreditLetterDocument[];
   variant?: "icon" | "button";
 }) {
   const router = useRouter();
@@ -35,23 +38,48 @@ export function OperationEditDialog({
   const [originChannel, setOriginChannel] = useState(letter.originChannel ?? "none");
   const [primoRole, setPrimoRole] = useState(letter.primoRole || "TO_CONFIRM");
   const [responsibleId, setResponsibleId] = useState(letter.responsibleId ?? "none");
+  const [originDetails, setOriginDetails] = useState(letter.originDetails ?? "");
+  const [primoRoleDetails, setPrimoRoleDetails] = useState(letter.primoRoleDetails ?? "");
+  const [quotaIdentifier, setQuotaIdentifier] = useState(letter.quotaIdentifier ?? "");
+  const [adjustmentIndex, setAdjustmentIndex] = useState(letter.adjustmentIndex ?? "");
+  const [reason, setReason] = useState("");
+  const [evidenceId, setEvidenceId] = useState("none");
+
+  // Correção = um dado que JÁ estava preenchido muda. Preencher campo vazio não exige motivo.
+  const norm = (v: string | null | undefined) => (v ?? "").trim();
+  const pairs: [string | null | undefined, string][] = [
+    [letter.operationType, operationType === "none" ? "" : operationType],
+    [letter.originChannel, originChannel === "none" ? "" : originChannel],
+    [letter.originDetails, originDetails],
+    [letter.primoRole && letter.primoRole !== "TO_CONFIRM" ? letter.primoRole : "", primoRole === "TO_CONFIRM" ? "" : primoRole],
+    [letter.primoRoleDetails, primoRoleDetails],
+    [letter.responsibleId, responsibleId === "none" ? "" : responsibleId],
+    [letter.quotaIdentifier, quotaIdentifier],
+    [letter.adjustmentIndex, adjustmentIndex],
+  ];
+  const isCorrection = pairs.some(([before, after]) => norm(before) !== "" && norm(before) !== norm(after));
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     setError(null);
     try {
-      const form = new FormData(event.currentTarget);
+      if (isCorrection && reason.trim().length < 10) {
+        setError("Informe o motivo da correção (pelo menos 10 caracteres).");
+        return;
+      }
       const result = await updateCreditLetterOperation({
         contractId: letter.id,
         operationType: operationType === "none" ? null : operationType,
         originChannel: originChannel === "none" ? null : originChannel,
-        originDetails: String(form.get("originDetails") ?? ""),
+        originDetails,
         primoRole,
-        primoRoleDetails: String(form.get("primoRoleDetails") ?? ""),
+        primoRoleDetails,
         responsibleId: responsibleId === "none" ? null : responsibleId,
-        quotaIdentifier: String(form.get("quotaIdentifier") ?? ""),
-        adjustmentIndex: String(form.get("adjustmentIndex") ?? ""),
+        quotaIdentifier,
+        adjustmentIndex,
+        reason,
+        evidenceDocumentId: evidenceId === "none" ? null : evidenceId,
       });
       if (!result.ok) {
         setError(result.error);
@@ -115,7 +143,7 @@ export function OperationEditDialog({
               </Select>
             </Field>
           </div>
-          <Input name="originDetails" placeholder="Detalhe da origem (ex: nome do parceiro ou de quem indicou)" defaultValue={letter.originDetails ?? ""} />
+          <Input name="originDetails" placeholder="Detalhe da origem (ex: nome do parceiro ou de quem indicou)" value={originDetails} onChange={(e) => setOriginDetails(e.target.value)} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Papel do PRIMO nesta operação">
               <Select value={primoRole} onValueChange={(v) => setPrimoRole(v ?? "TO_CONFIRM")}>
@@ -139,11 +167,45 @@ export function OperationEditDialog({
               </Select>
             </Field>
           </div>
-          <Input name="primoRoleDetails" placeholder="Observação sobre o papel do PRIMO (opcional)" defaultValue={letter.primoRoleDetails ?? ""} />
+          <Input name="primoRoleDetails" placeholder="Observação sobre o papel do PRIMO (opcional)" value={primoRoleDetails} onChange={(e) => setPrimoRoleDetails(e.target.value)} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Input name="quotaIdentifier" placeholder="Identificação da cota (se diferente)" defaultValue={letter.quotaIdentifier ?? ""} />
-            <Input name="adjustmentIndex" placeholder="Índice de reajuste (ex: INCC, IPCA)" defaultValue={letter.adjustmentIndex ?? ""} />
+            <Input name="quotaIdentifier" placeholder="Identificação da cota (se diferente)" value={quotaIdentifier} onChange={(e) => setQuotaIdentifier(e.target.value)} />
+            <Input name="adjustmentIndex" placeholder="Índice de reajuste (ex: INCC, IPCA)" value={adjustmentIndex} onChange={(e) => setAdjustmentIndex(e.target.value)} />
           </div>
+          {isCorrection ? (
+            <div className="space-y-3 rounded-xl border border-warning/40 bg-warning/10 p-3">
+              <p className="text-xs font-semibold text-foreground">
+                Você está alterando um dado que já estava preenchido. Isso é uma correção: o valor anterior, o novo, o motivo e quem corrigiu
+                ficam registrados no Histórico da carta.
+              </p>
+              <Field label="Motivo da correção *">
+                <textarea
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  rows={2}
+                  required
+                  minLength={10}
+                  placeholder="Ex.: extrato da administradora de 10/11 mostra índice IPCA"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground"
+                />
+              </Field>
+              {documents && documents.length ? (
+                <Field label="Documento de evidência (opcional)">
+                  <Select value={evidenceId} onValueChange={(v) => setEvidenceId(v ?? "none")}>
+                    <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Sem documento</SelectItem>
+                      {documents.map((d) => (
+                        <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              ) : (
+                <p className="text-[11px] text-card-beige-muted-foreground">Para anexar um documento de evidência, faça a correção pela ficha da carta.</p>
+              )}
+            </div>
+          ) : null}
           {error ? <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-foreground" role="alert">{error}</p> : null}
           <DialogFooter>
             <Button type="submit" disabled={loading}>{loading ? "Salvando..." : "Salvar"}</Button>

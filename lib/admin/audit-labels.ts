@@ -36,6 +36,7 @@ export const TABLE_MODULE_LABEL: Record<string, string> = {
   credit_letter_contemplations: "Cartas de Crédito",
   credit_letter_transfers: "Cartas de Crédito",
   client_portal_access: "Cartas de Crédito",
+  credit_letter_corrections: "Cartas de Crédito",
   documents: "Documentos",
   document_versions: "Documentos",
   document_requests: "Documentos",

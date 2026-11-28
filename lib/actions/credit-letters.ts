@@ -134,6 +134,9 @@ export type OperationInput = {
   responsibleId: string | null;
   quotaIdentifier: string;
   adjustmentIndex: string;
+  /** Obrigatório (mín. 10 caracteres) quando um dado já preenchido é alterado. */
+  reason?: string;
+  evidenceDocumentId?: string | null;
 };
 
 const OPERATION_TYPES = new Set(["NEW_ADHESION", "CONTEMPLATED_PURCHASE", "TRANSFER_IN"]);
@@ -141,18 +144,21 @@ const ORIGINS = new Set(["DIRECT", "REFERRAL", "PARTNER", "BROKER", "TRANSFER", 
 const PRIMO_ROLES = new Set(["TO_CONFIRM", "COMMERCIAL_REPRESENTATION", "ADVISORY", "INTERMEDIATION", "OTHER"]);
 
 /** Dados da operação da carta (módulo Cartas de Crédito). Não mexe nos dados do contrato de Consórcios. */
-export async function updateCreditLetterOperation(input: OperationInput): Promise<ActionResult> {
+export async function updateCreditLetterOperation(input: OperationInput): Promise<ActionResult & { status?: string }> {
   const { organizationId, role } = await requireActiveMembership();
   if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
   if (input.operationType && !OPERATION_TYPES.has(input.operationType)) return { ok: false, error: "Tipo de operação inválido." };
   if (input.originChannel && !ORIGINS.has(input.originChannel)) return { ok: false, error: "Origem inválida." };
   if (!PRIMO_ROLES.has(input.primoRole)) return { ok: false, error: "Papel do PRIMO inválido." };
 
+  // Grava pela função do banco: compara antes × depois, exige motivo em correção,
+  // confere a evidência e registra a correção e o evento — tudo ou nada.
   const supabase = await createClient();
-  const { error } = await expectRows(
-    supabase
-      .from("consortium_contracts")
-      .update({
+  const { data, error } = await supabase.rpc("update_credit_letter_operation", {
+    p: {
+      contract_id: input.contractId,
+      organization_id: organizationId,
+      fields: {
         operation_type: input.operationType,
         origin_channel: input.originChannel,
         origin_details: input.originDetails.trim() || null,
@@ -161,16 +167,18 @@ export async function updateCreditLetterOperation(input: OperationInput): Promis
         responsible_id: input.responsibleId,
         quota_identifier: input.quotaIdentifier.trim() || null,
         adjustment_index: input.adjustmentIndex.trim() || null,
-      })
-      .eq("id", input.contractId)
-      .eq("organization_id", organizationId),
-  );
+      },
+      reason: input.reason?.trim() || null,
+      evidence_document_id: input.evidenceDocumentId || null,
+    },
+  });
   if (error) {
     console.error("[cartas de crédito] falha ao salvar operação:", error);
-    return { ok: false, error: error.message.startsWith("Nenhum registro") ? error.message : "Não foi possível salvar os dados da operação. Tente de novo." };
+    return { ok: false, error: friendly(error, "Não foi possível salvar os dados da operação. Tente de novo.") };
   }
   revalidateCreditLetter(input.contractId);
-  return { ok: true };
+  revalidatePath("/cartas-de-credito/historico");
+  return { ok: true, status: data as string };
 }
 
 

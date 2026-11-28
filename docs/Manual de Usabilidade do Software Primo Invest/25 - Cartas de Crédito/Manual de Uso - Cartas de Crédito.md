@@ -132,6 +132,9 @@ Pelo **lápis** na Carteira ou por **Editar operação** na ficha:
 
 Clique em **Salvar**. Perfil **Visualizador** só consulta: os botões de registrar e editar não aparecem.
 
+
+**Correções com motivo.** Preencher um campo que estava vazio é só cadastro. **Alterar um dado que já estava preenchido é uma correção**: o formulário mostra o aviso e pede o **Motivo da correção** (pelo menos 10 caracteres) e, na ficha da carta, permite escolher um **Documento de evidência** da própria carta. O valor anterior, o novo, o motivo, a evidência, quem corrigiu e quando ficam registrados — aparecem no **Histórico** da carta e em **Histórico e Auditoria** — e não podem ser alterados nem apagados.
+
 ---
 
 ## 6. Nova Operação
@@ -266,6 +269,9 @@ Na cota contemplada adquirida, o crédito só é do cliente depois da troca de t
 
 **O cliente entrou, mas não aparece nenhum documento.**
 Só aparecem documentos marcados como **Liberar ao cliente** em **Documentos**. Por padrão, nenhum documento é liberado.
+
+**Por que o sistema pediu um motivo ao salvar os dados da operação?**
+Porque você alterou um dado que já estava preenchido. Toda correção precisa de motivo, para que a equipe saiba depois o que mudou e por quê.
 
 **Não vejo a coluna "Auditoria de alterações".**
 Ela aparece só para Administrador, Gestor e Compliance. O Histórico continua disponível para todos.

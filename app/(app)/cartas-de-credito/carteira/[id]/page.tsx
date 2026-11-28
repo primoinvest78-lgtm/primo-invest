@@ -136,7 +136,7 @@ export default async function CartaDetailPage({
                 <FilePlus2 className="h-3.5 w-3.5" /> Registrar extrato
               </Link>
             ) : null}
-            {canEdit ? <OperationEditDialog letter={letter} team={team} variant="button" /> : null}
+            {canEdit ? <OperationEditDialog letter={letter} team={team} documents={documents.filter((d) => d.status !== "archived")} variant="button" /> : null}
             <Link href={`/cartas-de-credito/documentos?carta=${letter.id}`} className={ACTION_SECONDARY}>
               <Files className="h-3.5 w-3.5" /> Documentos
             </Link>

@@ -9,6 +9,7 @@ export const EVENT_LABEL: Record<string, string> = {
   document_uploaded: "Documento enviado",
   transfer_confirmed: "Transferência confirmada",
   credit_tracking_opened: "Acompanhamento do crédito aberto",
+  correction: "Correção com motivo",
   status_change: "Situação alterada",
   update: "Dados atualizados",
   installment_added: "Parcela registrada",
@@ -33,6 +34,7 @@ export const CREDIT_LETTER_AUDIT_TABLES: Record<string, string> = {
   consortium_financial_movements: "Movimento financeiro",
   client_portal_access: "Área do Cliente",
   consortium_administrators: "Administradora",
+  credit_letter_corrections: "Correção com motivo",
 };
 
 const FIELD_LABEL: Record<string, string> = {
@@ -87,6 +89,10 @@ const FIELD_LABEL: Record<string, string> = {
   title: "Título",
   required: "Obrigatória",
   movement_type: "Movimento",
+  reason: "Motivo",
+  changes: "Campos corrigidos",
+  is_correction: "Correção",
+  evidence_document_id: "Evidência",
 };
 
 /** Valores de situação mais comuns, em português. */
