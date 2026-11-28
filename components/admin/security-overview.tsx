@@ -12,13 +12,15 @@ const ACTIVE_PROTECTIONS = [
   "A PRIMO INVEST nunca fica sem nenhum Administrador ativo — o sistema recusa a última remoção/rebaixamento.",
   "Toda alteração em usuários, permissões e dados operacionais gera um evento na auditoria, com o que mudou antes e depois.",
   "Nenhuma chave de serviço com acesso total é usada pela aplicação — todo acesso respeita a mesma sessão e as mesmas regras do usuário logado.",
+  "Histórico de acessos (entradas, saídas e falhas de senha) que não pode ser editado nem apagado — aba Acessos.",
+  "Sessões ativas por aparelho, com encerramento pelo Administrador — aba Acessos.",
+  "Verificação em duas etapas por aplicativo autenticador, exigida pelo próprio banco de dados — quadro abaixo.",
 ];
 
 const NOT_IMPLEMENTED = [
-  "Autenticação em duas etapas (2FA)",
   "Lista de IPs permitidos",
-  "Expiração ou revogação manual de sessões ativas",
   "Aprovação em duas pessoas para ações críticas",
+  "Matriz de permissões como fonte única das regras (em construção — Etapa 2d)",
 ];
 
 export function SecurityOverview() {

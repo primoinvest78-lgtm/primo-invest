@@ -128,7 +128,15 @@ O **Histórico de acessos** mostra quem entrou, saiu ou errou a senha no sistema
 
 - **Empresa** — **Nome**, **Razão social**, **Documento (CNPJ)** e **Cadastrada desde**. Só o Administrador altera. Clique em salvar; aparece *"Salvo."*
 - **Notificações** — explica quando cada pessoa recebe aviso (tarefas atribuídas, documentos, pagamentos, consórcios e o resumo do dia) e tem o botão **Abrir minhas notificações**.
-- **Segurança** — o que **já está ativo** (segurança por linha em todas as tabelas, funções com checagem de perfil, sempre ao menos um Administrador, auditoria de todas as alterações, nenhuma chave com acesso total na aplicação) e o que **ainda não foi implementado** (autenticação em duas etapas, lista de IPs permitidos, revogação manual de sessões e aprovação em duas pessoas para ações críticas).
+- **Segurança** — o que **já está ativo** (segurança por linha em todas as tabelas, funções com checagem de perfil, sempre ao menos um Administrador, auditoria de todas as alterações, nenhuma chave com acesso total na aplicação) e o que **ainda não foi implementado** (lista de IPs permitidos, aprovação em duas pessoas para ações críticas e a matriz de permissões como fonte única das regras).
+- **Verificação em duas etapas** — além da senha, um código de 6 dígitos do aplicativo autenticador do celular (por exemplo Google Authenticator ou Microsoft Authenticator):
+  - a faixa no topo diz se ela é **obrigatória para Administrador e Gestor** ou **opcional para todos**, e quantas pessoas ativas já ativaram;
+  - **Exigir de Administrador e Gestor** — só o Administrador liga, e só depois de ativar a própria verificação e entrar com o código (o botão fica desligado até lá). Assim ninguém fica trancado do lado de fora. Depois de ligada, quem ainda não ativou é levado a ativar na próxima página que abrir;
+  - **Desligar exigência** — quem já ativou continua usando o código;
+  - a lista mostra cada pessoa da equipe com **Ativa desde…** ou **Não ativada**;
+  - **Zerar** — para quem perdeu ou trocou de celular. Só o Administrador vê o botão, e ninguém zera a própria verificação: peça a outro Administrador;
+  - a exigência vale **no próprio banco de dados**: sem o código, a pessoa não vê nenhum dado, mesmo tentando acessar por fora das telas;
+  - ligar, desligar e zerar ficam registrados na **Auditoria**.
 
 ---
 

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { isAuthBypassEnabled } from "@/lib/dev/auth-bypass";
@@ -48,6 +49,19 @@ export const requireActiveMembership = cache(async function requireActiveMembers
 
   if (!user) {
     throw new Error("Nenhuma sessão ativa.");
+  }
+
+  // Verificação em duas etapas (Etapa 2c): quem cadastrou o aplicativo, ou
+  // tem perfil obrigatório, precisa digitar o código nesta sessão. O banco
+  // já nega os dados sem o código (mfa_satisfied); aqui a pessoa é levada
+  // à tela certa em vez de ver telas vazias.
+  const { data: mfa, error: mfaError } = await supabase.rpc("my_mfa_status");
+  if (mfaError) {
+    console.error("[sessão] falha ao consultar a verificação em duas etapas:", mfaError.code, mfaError.message);
+  }
+  const mfaRow = (Array.isArray(mfa) ? mfa[0] : mfa) as { needs_verification?: boolean } | null;
+  if (mfaRow?.needs_verification) {
+    redirect("/verificacao");
   }
 
   const { data: membership, error } = await supabase

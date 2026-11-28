@@ -45,6 +45,22 @@ Se aparecer **"Link inválido ou vencido"**, o link já foi usado ou passou da v
 
 ---
 
+### 1.5 Verificação em duas etapas
+
+Protege a conta com um código de 6 dígitos do celular, além da senha.
+
+**Para ativar:** clique no seu nome no canto superior direito → **Verificação em duas etapas**.
+1. Instale um aplicativo autenticador no celular, por exemplo **Google Authenticator** ou **Microsoft Authenticator**.
+2. No aplicativo, toque em adicionar e leia o **QR Code** da tela. Se não conseguir, digite a chave que aparece abaixo dele (o botão **Copiar chave** ajuda).
+3. Digite o código de 6 dígitos e clique em **Ativar e entrar**.
+
+**Depois de ativada:** a cada entrada, depois da senha ou do Google, aparece a tela **Verificação em duas etapas**. Abra o aplicativo, digite o código da Primo Invest e clique em **Confirmar e entrar**. O código muda a cada 30 segundos.
+
+- Se o código for recusado, aparece *"Código inválido ou vencido. Confira a hora do celular e digite o código que está aparecendo agora."*;
+- **Sair e entrar com outra conta** — sai sem passar pelo código;
+- para **Administrador e Gestor**, a verificação pode ser obrigatória (o Administrador decide em Administração → Configurações). Nesse caso, quem ainda não ativou cai direto na tela de ativação;
+- **perdeu ou trocou de celular?** Peça a um Administrador para **zerar** a sua verificação (Administração → Configurações). Depois, ative de novo no celular novo.
+
 ## 2. Esqueci minha senha
 
 1. Na tela de login, clique em **Esqueci minha senha**.

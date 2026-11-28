@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronDown, LogOut, Menu, Moon, Search, Sun } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, LogOut, Menu, Moon, Search, ShieldCheck, Sun } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -144,7 +145,15 @@ export function DashboardHeader({
                   onClick={() => setMenuOpen(false)}
                 />
 
-                <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-44 overflow-hidden rounded-xl border border-border bg-card shadow-card-lg">
+                <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-60 overflow-hidden rounded-xl border border-border bg-card shadow-card-lg">
+                  <Link
+                    href="/verificacao?ativar=1"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    Verificação em duas etapas
+                  </Link>
                   <button
                     type="button"
                     onClick={handleLogout}

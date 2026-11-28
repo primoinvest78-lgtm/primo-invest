@@ -12,6 +12,7 @@ import { AdminCharts } from "@/components/admin/admin-charts";
 import { AdminKpis } from "@/components/admin/admin-kpis";
 import { AuditCenter } from "@/components/admin/audit-center";
 import { CompanySettingsForm, type OrganizationInfo } from "@/components/admin/company-settings-form";
+import { MfaSettings } from "@/components/admin/mfa-settings";
 import { NotificationsOverview } from "@/components/admin/notifications-overview";
 import { PermissionGrid } from "@/components/admin/permission-grid";
 import { RecentActivity } from "@/components/admin/recent-activity";
@@ -113,6 +114,7 @@ export function AdminShell({
 
       <TabsContent value="configuracoes" className="mt-5 space-y-6">
         <CompanySettingsForm organization={organization} canManage={canManage} />
+        <MfaSettings members={dashboardData.members} canManage={canManage} />
         <NotificationsOverview totalNotifications={notificationsCount} />
         <SecurityOverview />
       </TabsContent>
