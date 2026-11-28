@@ -14,6 +14,7 @@
 | **Contemplações** | As 8 etapas de cada carta, da publicação do resultado ao crédito utilizado | /cartas-de-credito/contemplacoes |
 | **Pós-Contemplação** | Do crédito contemplado ao crédito utilizado: requisitos, garantias, aprovação, liberação e uso | /cartas-de-credito/pos-contemplacao |
 | **Transferências de Cotas** | Troca de titularidade, do pedido à confirmação pela administradora | /cartas-de-credito/transferencias |
+| **Área do Cliente** | Liberar, suspender e reativar o acesso do cliente às cartas dele | /cartas-de-credito/area-do-cliente |
 | **Documentos** | Documentos de cada carta, checklist do que é exigido e o que fica liberado ao cliente | /cartas-de-credito/documentos |
 
 **Cartas de Crédito** e **Consórcios** são módulos separados. Os contratos cadastrados em **Consórcios → Contratos** aparecem automaticamente como cartas aqui. Crédito, parcelas, lances, documentos e datas do contrato continuam sendo editados em Consórcios; este módulo cuida da **gestão da carta**: dados da operação, valores conferidos e acompanhamento.
@@ -212,7 +213,25 @@ Regras garantidas pelo banco:
 
 ---
 
-## 12. Perguntas frequentes
+## 12. Área do Cliente
+
+O cliente entra com o próprio login e vê **só as cartas dele**, numa área separada (**/cliente**), sem nenhum menu ou tela da equipe.
+
+**Liberar o acesso** (só **Administrador** ou **Gestor**): em **Cartas de Crédito → Área do Cliente**, confira o e-mail do cliente e clique **Liberar Área do Cliente**. Ele recebe o link de acesso, cria a senha e, dali em diante, entra pela tela de login normal — o sistema o leva direto para a Área do Cliente.
+
+- **Reenviar link de acesso** — se o cliente perdeu o e-mail.
+- **Suspender acesso** — exige motivo; corta o acesso na hora, mesmo que ele esteja logado.
+- **Reativar acesso** — devolve o acesso.
+- A página mostra quando o acesso foi liberado e o último acesso do cliente.
+- O e-mail do cliente não pode ser de alguém da equipe, e um e-mail só dá acesso a um cliente.
+
+**O que o cliente vê:** administradora, grupo, cota e crédito; valores do último extrato **com a fonte e a data**; parcelas (pagas, em aberto, em atraso em vermelho e a próxima); as 8 etapas da contemplação com a origem; a etapa da transferência, quando houver; o crédito líquido, utilizado e saldo, quando houver; e **somente os documentos marcados "Liberar ao cliente"** (em Documentos), que abrem por link temporário.
+
+**O que ele nunca vê:** outros clientes, observações internas, responsável, canal de origem, papel do PRIMO, auditoria ou qualquer tela da equipe. O rodapé lembra que a administradora é a responsável pelo grupo e que nenhuma data de contemplação é garantida.
+
+---
+
+## 13. Perguntas frequentes
 
 **Por que o valor atualizado da Visão geral é menor que o crédito contratado?**
 Ele só soma cartas que têm extrato registrado. Veja a cobertura embaixo do número.
@@ -231,3 +250,6 @@ A contemplação foi marcada só no cadastro do contrato. Registre o resultado n
 
 **Tentei aprovar o crédito e apareceu "A transferência da cota ainda não foi confirmada pela administradora".**
 Na cota contemplada adquirida, o crédito só é do cliente depois da troca de titularidade. Confirme a transferência em **Transferências de Cotas** (com o documento de aprovação) e tente de novo.
+
+**O cliente entrou, mas não aparece nenhum documento.**
+Só aparecem documentos marcados como **Liberar ao cliente** em **Documentos**. Por padrão, nenhum documento é liberado.

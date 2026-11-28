@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/dashboard/app-shell";
 import { ActionErrorToaster } from "@/components/ui/action-error-toaster";
+import { getPortalIdentity } from "@/lib/data/client-portal";
 import { getNotificationSummary, syncPersonalDigest, type AppNotification } from "@/lib/data/notifications";
 import { NO_ACTIVE_ORGANIZATION, requireActiveMembership, type ActiveMembership } from "@/lib/supabase/session";
 
@@ -22,7 +23,11 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
   try {
     membership = await requireActiveMembership();
   } catch (e) {
-    if (e instanceof Error && e.message === NO_ACTIVE_ORGANIZATION) redirect("/sem-acesso");
+    if (e instanceof Error && e.message === NO_ACTIVE_ORGANIZATION) {
+      // Cliente com Área do Cliente liberada não é da equipe: vai para a área dele.
+      const portal = await getPortalIdentity().catch(() => null);
+      redirect(portal ? "/cliente" : "/sem-acesso");
+    }
     throw e;
   }
   const { fullName, email, role, userId, organizationId } = membership;
