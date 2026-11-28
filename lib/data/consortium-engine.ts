@@ -705,10 +705,11 @@ export async function profileNames(ids: (string | null)[]): Promise<Record<strin
   const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   if (unique.length === 0) return {};
   const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("id, full_name, email").in("id", unique);
+  // Só o nome: e-mail de colegas é protegido (migration 20261128070000).
+  const { data } = await supabase.from("profiles").select("id, full_name").in("id", unique);
   const out: Record<string, string> = {};
-  for (const p of (data ?? []) as { id: string; full_name: string | null; email: string | null }[]) {
-    out[p.id] = p.full_name ?? p.email ?? p.id;
+  for (const p of (data ?? []) as { id: string; full_name: string | null }[]) {
+    out[p.id] = p.full_name?.trim() || "Sem nome";
   }
   return out;
 }

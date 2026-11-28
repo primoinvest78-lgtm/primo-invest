@@ -34,6 +34,13 @@ Quem precisa editar no dia a dia deve ter outro perfil — por exemplo **Gestor*
 
 Além disso, o acesso de cada pessoa é **Permanente** ou **Provisório** (com data para acabar). Veja a seção 4.
 
+### Nome e e-mail da equipe nas telas
+
+- Todo membro ativo vê o **nome** dos colegas da organização nas telas do sistema: **Assessor responsável**, **Responsável**, **Enviado por**, **Confirmado por**, autor de relatórios, histórico do Motor e assim por diante. Isso vale também para pessoas que já saíram (vínculo inativo), para os registros antigos continuarem mostrando quem fez cada coisa.
+- O **e-mail** dos colegas fica protegido: ele só aparece aqui, na aba **Usuários**, para quem tem perfil **Administrador** ou **Gestor**.
+- Clientes da **Área do Cliente** e pessoas de outras organizações não veem nenhum dado da equipe.
+- Pessoa sem nome cadastrado aparece como **"Sem nome"**.
+
 ---
 
 ## 2. Abas

@@ -72,9 +72,11 @@ export const requireActiveMembership = cache(async function requireActiveMembers
     throw new Error(NO_ACTIVE_ORGANIZATION);
   }
 
+  // E-mail vem da autenticação: a coluna profiles.email não é legível
+  // pelo app (migration 20261128070000 — e-mail de colegas protegido).
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, email")
+    .select("full_name")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -83,6 +85,6 @@ export const requireActiveMembership = cache(async function requireActiveMembers
     organizationId: membership.organization_id,
     role: membership.role,
     fullName: profile?.full_name ?? null,
-    email: profile?.email ?? user.email ?? null,
+    email: user.email ?? null,
   };
 });
