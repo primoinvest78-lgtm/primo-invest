@@ -76,7 +76,7 @@ export default async function ContractDetailPage({
                 clientId={contract.clientId ?? undefined}
               />
               <div className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1">
-                <ContractEditDialog contract={contract} clients={clientOptions} />
+                <ContractEditDialog contract={contract} clients={clientOptions} documents={documents.filter((d) => d.status !== "archived").map((d) => ({ id: d.id, name: d.name }))} />
                 <ContractDeleteDialog contract={contract} />
               </div>
             </div>

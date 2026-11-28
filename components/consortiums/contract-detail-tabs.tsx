@@ -61,7 +61,7 @@ export function ContractDetailTabs({
         <ContractInstallmentsTab contract={contract} installments={installments} />
       </TabsContent>
       <TabsContent value="bids" className="mt-5">
-        <ContractBidsTab contract={contract} bids={bids} />
+        <ContractBidsTab contract={contract} bids={bids} documents={documents.filter((d) => d.status !== "archived").map((d) => ({ id: d.id, name: d.name }))} />
       </TabsContent>
       <TabsContent value="contemplation" className="mt-5">
         <ContractContemplationTab contract={contract} bids={bids} />

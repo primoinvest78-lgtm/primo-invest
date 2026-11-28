@@ -76,6 +76,10 @@ export const EVENT_TYPE_LABEL: Record<string, string> = {
   bid_expired: "Lance expirado",
   contemplation: "Contemplação",
   document_uploaded: "Documento enviado",
+  correction: "Correção com motivo",
+  transfer_confirmed: "Transferência confirmada",
+  credit_tracking_opened: "Acompanhamento do crédito aberto",
+  operation_created: "Operação cadastrada",
 };
 
 export const AUDIT_ACTION_LABEL: Record<string, string> = {

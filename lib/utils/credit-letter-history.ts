@@ -25,6 +25,7 @@ export const CREDIT_LETTER_AUDIT_TABLES: Record<string, string> = {
   consortium_contracts: "Carta / contrato",
   consortium_statements: "Extrato",
   consortium_installments: "Parcela",
+  consortium_bids: "Lance",
   credit_letter_contemplations: "Contemplação documentada",
   credit_letter_transfers: "Transferência",
   documents: "Documento",

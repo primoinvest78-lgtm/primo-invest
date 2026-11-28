@@ -34,16 +34,20 @@ import {
 } from "@/lib/utils/bid-helpers";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 import { reportActionError } from "@/lib/utils/action-error";
+import { CorrectionBox } from "@/components/shared/correction-box";
+import { isCorrection, MIN_CORRECTION_REASON } from "@/lib/utils/correction";
 
 function BidFormDialog({
   contract,
   bid,
+  documents,
   triggerRender,
   triggerChildren,
   triggerClassName,
 }: {
   contract: ConsortiumContract;
   bid?: ConsortiumBid;
+  documents?: { id: string; name: string }[];
   triggerRender: React.ReactElement;
   triggerChildren: React.ReactNode;
   triggerClassName?: string;
@@ -52,12 +56,31 @@ function BidFormDialog({
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(bid?.result ?? "pending");
   const [bidType, setBidType] = useState(bid?.bidType ?? allowedModalitiesFor(contract)[0]);
+  const [correcting, setCorrecting] = useState(false);
+  const [reason, setReason] = useState("");
+  const [evidenceId, setEvidenceId] = useState("none");
+
+  // Só na edição: alterar valor, percentual, data ou modalidade já preenchidos é correção.
+  function recheck(form: HTMLFormElement | null, nextType = bidType) {
+    if (!form || !bid) return;
+    const data = new FormData(form);
+    setCorrecting(
+      isCorrection(
+        { bidType: bid.bidType, bidAmount: bid.bidAmount, bidPercentage: bid.bidPercentage, bidDate: bid.bidDate },
+        { bidType: nextType, bidAmount: String(data.get("bidAmount") ?? ""), bidPercentage: String(data.get("bidPercentage") ?? ""), bidDate: String(data.get("bidDate") ?? "") },
+      ),
+    );
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     try {
       const form = new FormData(event.currentTarget);
+      if (correcting && reason.trim().length < MIN_CORRECTION_REASON) {
+        reportActionError(new Error("motivo"), "Informe o motivo da correção (pelo menos 10 caracteres).");
+        return;
+      }
       const bidAmount = form.get("bidAmount");
       const bidPercentage = form.get("bidPercentage");
 
@@ -71,7 +94,15 @@ function BidFormDialog({
       };
 
       if (bid) {
-        await updateBid(bid.id, contract.id, contract.clientId, input);
+        const r = await updateBid(bid.id, contract.id, contract.clientId, {
+          ...input,
+          reason: correcting ? reason : "",
+          evidenceDocumentId: correcting && evidenceId !== "none" ? evidenceId : null,
+        });
+        if (!r.ok) {
+          reportActionError(new Error(r.error), r.error);
+          return;
+        }
       } else {
         await addBid(contract.id, contract.clientId, input);
       }
@@ -94,8 +125,14 @@ function BidFormDialog({
         <DialogHeader>
           <DialogTitle>{bid ? "Editar lance" : "Registrar lance"}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <Select value={bidType} onValueChange={(v) => setBidType(v ?? bidType)}>
+        <form id={`bid-form-${bid?.id ?? "novo"}`} onSubmit={handleSubmit} onChange={(e) => recheck(e.currentTarget)} className="space-y-3">
+          <Select
+            value={bidType}
+            onValueChange={(v) => {
+              setBidType(v ?? bidType);
+              recheck(document.getElementById(`bid-form-${bid?.id ?? "novo"}`) as HTMLFormElement | null, v ?? bidType);
+            }}
+          >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Modalidade" />
             </SelectTrigger>
@@ -125,6 +162,15 @@ function BidFormDialog({
             </SelectContent>
           </Select>
           <Textarea name="notes" placeholder="Observações" rows={2} defaultValue={bid?.notes ?? ""} />
+          {correcting ? (
+            <CorrectionBox
+              reason={reason}
+              onReason={setReason}
+              evidenceId={evidenceId}
+              onEvidence={setEvidenceId}
+              documents={documents}
+            />
+          ) : null}
           <DialogFooter>
             <Button type="submit" disabled={loading}>
               {loading ? "Salvando..." : "Salvar"}
@@ -139,9 +185,12 @@ function BidFormDialog({
 export function ContractBidsTab({
   contract,
   bids,
+  documents,
 }: {
   contract: ConsortiumContract;
   bids: ConsortiumBid[];
+  /** Documentos do contrato, para a evidência de uma correção de lance. */
+  documents?: { id: string; name: string }[];
 }) {
   return (
     <div className="space-y-4">
@@ -187,6 +236,7 @@ export function ContractBidsTab({
                 <BidFormDialog
                   contract={contract}
                   bid={bid}
+                  documents={documents}
                   triggerRender={<button type="button" aria-label="Editar lance" />}
                   triggerClassName="text-card-beige-muted-foreground transition-colors hover:text-accent"
                   triggerChildren={<Pencil className="h-3.5 w-3.5" />}

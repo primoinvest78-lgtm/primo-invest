@@ -170,6 +170,21 @@ Clique em **Salvar**.
 
 ---
 
+### 5.1 Correções com motivo
+
+Preencher um campo que estava vazio é cadastro normal. **Alterar um dado que já estava preenchido é uma correção** — por exemplo, o valor do crédito, o grupo, a cota, uma data ou o titular. Nesse caso aparece um aviso amarelo pedindo:
+
+- **Motivo da correção** — obrigatório, com pelo menos 10 caracteres;
+- **Documento de evidência** — opcional, escolhido entre os documentos do contrato (disponível quando a edição é feita pela ficha do contrato).
+
+O valor anterior, o novo, o motivo, a evidência, quem corrigiu e quando ficam registrados e aparecem na aba **Histórico** (e em **Cartas de Crédito → Histórico e Auditoria**). A correção não pode ser alterada nem apagada. Sem motivo, o sistema não salva.
+
+Não exigem motivo, por serem andamento normal: a **situação** do contrato, as **parcelas pagas** e as **observações**.
+
+A mesma regra vale para **Editar lance** (aba Lances): alterar valor, percentual, data ou modalidade de um lance já registrado pede motivo; mudar o **resultado** (ofertado, em análise, vencedor…) e as observações, não.
+
+---
+
 ## 6. Excluir um contrato
 
 Clique na **lixeira**. A janela **"Excluir contrato"** avisa que serão apagados também as parcelas, os lances, o histórico e os documentos — **a ação não pode ser desfeita**.
@@ -190,3 +205,6 @@ São os campos **Total de parcelas** e **Parcelas pagas** do contrato. Enquanto 
 
 **Onde vejo o sorteio da cota?**
 No **Motor de apuração** (Consórcios → Motor de apuração). Veja o manual específico.
+
+**Por que o sistema pediu um motivo ao editar o contrato ou o lance?**
+Porque um dado que já estava preenchido foi alterado. Toda correção precisa de motivo, para que a equipe saiba depois o que mudou, por quê e quem mudou.

@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,24 +25,54 @@ import { updateContract } from "@/lib/actions/consortiums";
 import type { ConsortiumContract } from "@/lib/data/consortiums";
 import { CONTRACT_STATUS_OPTIONS, contractStatusLabel } from "@/lib/utils/consortium-helpers";
 import { reportActionError } from "@/lib/utils/action-error";
+import { CorrectionBox } from "@/components/shared/correction-box";
+import { isCorrection, MIN_CORRECTION_REASON } from "@/lib/utils/correction";
 
 export function ContractEditDialog({
   contract,
   clients,
+  documents,
 }: {
   contract: ConsortiumContract;
   clients: { id: string; fullName: string }[];
+  /** Documentos do contrato, para escolher a evidência de uma correção. */
+  documents?: { id: string; name: string }[];
 }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(contract.status);
   const [clientId, setClientId] = useState(contract.clientId ?? "none");
+  const formRef = useRef<HTMLFormElement>(null);
+  const [correcting, setCorrecting] = useState(false);
+  const [reason, setReason] = useState("");
+  const [evidenceId, setEvidenceId] = useState("none");
+
+  // Valores originais, pelo nome dos campos do formulário.
+  const original: Record<string, string | number | null> = {
+    administratorName: contract.administratorName, contractNumber: contract.contractNumber, consortiumType: contract.consortiumType,
+    groupNumber: contract.groupNumber, quotaNumber: contract.quotaNumber, assetDescription: contract.assetDescription,
+    creditAmount: contract.creditAmount, installmentAmount: contract.installmentAmount, totalInstallments: contract.totalInstallments,
+    adminFeePercentage: contract.adminFeePercentage, reserveFundPercentage: contract.reserveFundPercentage,
+    insuranceAmount: contract.insuranceAmount, startDate: contract.startDate, endDate: contract.endDate,
+    contemplatedAt: contract.contemplatedAt, clientId: contract.clientId,
+  };
+  function recheck(form: HTMLFormElement | null, nextClientId = clientId) {
+    if (!form) return;
+    const data = new FormData(form);
+    const current: Record<string, string | null> = { clientId: nextClientId === "none" ? null : nextClientId };
+    for (const k of Object.keys(original)) if (k !== "clientId") current[k] = String(data.get(k) ?? "");
+    setCorrecting(isCorrection(original, current));
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     try {
       const form = new FormData(event.currentTarget);
+      if (correcting && reason.trim().length < MIN_CORRECTION_REASON) {
+        reportActionError(new Error("motivo"), "Informe o motivo da correção (pelo menos 10 caracteres).");
+        return;
+      }
 
       function num(name: string): number | null {
         const raw = form.get(name);
@@ -71,6 +101,8 @@ export function ContractEditDialog({
         status,
         clientId: clientId === "none" ? null : clientId,
         notes: String(form.get("notes") ?? ""),
+        reason: correcting ? reason : "",
+        evidenceDocumentId: correcting && evidenceId !== "none" ? evidenceId : null,
       });
       if (!result.ok) {
         reportActionError(new Error(result.error), result.error);
@@ -98,7 +130,7 @@ export function ContractEditDialog({
         <DialogHeader>
           <DialogTitle>Editar contrato</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form ref={formRef} onSubmit={handleSubmit} onChange={(e) => recheck(e.currentTarget)} className="space-y-5">
           <div className="space-y-3">
             <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Consórcio</p>
             <div className="grid grid-cols-2 gap-3">
@@ -193,7 +225,7 @@ export function ContractEditDialog({
 
           <div className="space-y-3 border-t border-black/10 pt-4">
             <p className="text-label font-bold uppercase text-card-beige-muted-foreground">Cliente e status</p>
-            <Select value={clientId} onValueChange={(v) => setClientId(v ?? "none")}>
+            <Select value={clientId} onValueChange={(v) => { setClientId(v ?? "none"); recheck(formRef.current, v ?? "none"); }}>
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Titular" />
               </SelectTrigger>
@@ -225,6 +257,16 @@ export function ContractEditDialog({
             <Textarea name="notes" placeholder="Observações internas sobre o contrato" rows={3} defaultValue={contract.notes ?? ""} />
           </div>
 
+          {correcting ? (
+            <CorrectionBox
+              reason={reason}
+              onReason={setReason}
+              evidenceId={evidenceId}
+              onEvidence={setEvidenceId}
+              documents={documents}
+              noDocumentsHint="Para anexar um documento de evidência, faça a correção pela página do contrato (aba Documentos)."
+            />
+          ) : null}
           <DialogFooter>
             <Button type="submit" disabled={loading}>
               {loading ? "Salvando..." : "Salvar"}

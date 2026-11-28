@@ -54,67 +54,58 @@ export async function updateContract(
     status: string;
     clientId: string | null;
     notes: string;
+    /** Obrigatório (mín. 10 caracteres) quando um dado já preenchido é alterado. */
+    reason?: string;
+    evidenceDocumentId?: string | null;
   },
 ) {
-  const { organizationId } = await requireActiveMembership();
+  await requireActiveMembership();
   const supabase = await createClient();
 
-  const { data: before, error: beforeError } = await supabase
-    .from("consortium_contracts")
-    .select("status")
-    .eq("id", contractId)
-    .eq("organization_id", organizationId)
-    .single();
-  if (beforeError) throw beforeError;
-
-  const { error } = await expectRows(supabase
-    .from("consortium_contracts")
-    .update({
-      administrator_name: input.administratorName || null,
-      contract_number: input.contractNumber || null,
-      consortium_type: input.consortiumType || null,
-      group_number: input.groupNumber || null,
-      quota_number: input.quotaNumber || null,
-      asset_description: input.assetDescription || null,
-      credit_amount: input.creditAmount,
-      installment_amount: input.installmentAmount,
-      total_installments: input.totalInstallments,
-      paid_installments: input.paidInstallments,
-      admin_fee_percentage: input.adminFeePercentage,
-      reserve_fund_percentage: input.reserveFundPercentage,
-      insurance_amount: input.insuranceAmount,
-      start_date: input.startDate,
-      end_date: input.endDate,
-      contemplated_at: input.contemplatedAt,
-      status: input.status,
-      client_id: input.clientId,
-      notes: input.notes || null,
-    })
-    .eq("id", contractId)
-    .eq("organization_id", organizationId));
+  // A função do banco compara antes × depois, exige motivo em correção, confere a
+  // evidência e registra correção + histórico — tudo ou nada.
+  const { error } = await supabase.rpc("update_consortium_contract", {
+    p: {
+      contract_id: contractId,
+      fields: {
+        administrator_name: input.administratorName || null,
+        contract_number: input.contractNumber || null,
+        consortium_type: input.consortiumType || null,
+        group_number: input.groupNumber || null,
+        quota_number: input.quotaNumber || null,
+        asset_description: input.assetDescription || null,
+        credit_amount: input.creditAmount,
+        installment_amount: input.installmentAmount,
+        total_installments: input.totalInstallments,
+        paid_installments: input.paidInstallments,
+        admin_fee_percentage: input.adminFeePercentage,
+        reserve_fund_percentage: input.reserveFundPercentage,
+        insurance_amount: input.insuranceAmount,
+        start_date: input.startDate,
+        end_date: input.endDate,
+        contemplated_at: input.contemplatedAt,
+        status: input.status,
+        client_id: input.clientId,
+        notes: input.notes || null,
+      },
+      reason: input.reason?.trim() || null,
+      evidence_document_id: input.evidenceDocumentId || null,
+    },
+  });
 
   // Mesma cota com dois titulares vigentes: o banco recusa. Volta como resposta
   // (não como erro lançado) para a mensagem chegar ao usuário em produção.
-  if (error && "code" in error && error.code === "23505" && error.message.includes("consortium_contracts_current_holder_key")) {
+  if (error && error.code === "23505" && error.message.includes("consortium_contracts_current_holder_key")) {
     return {
       ok: false as const,
       error: "Esta cota (administradora, grupo e número) já pertence a outra carta vigente. Confira o grupo e a cota, ou registre a transferência do titular anterior.",
     };
   }
+  if (error && error.code === "P0001") return { ok: false as const, error: error.message };
   if (error) throw error;
 
-  if (before.status !== input.status) {
-    await logEvent(
-      supabase,
-      contractId,
-      "status_change",
-      `Status alterado de "${before.status}" para "${input.status}".`,
-    );
-  } else {
-    await logEvent(supabase, contractId, "update", "Dados do contrato atualizados.");
-  }
-
   revalidateContract(contractId, input.clientId);
+  revalidatePath("/cartas-de-credito", "layout");
   return { ok: true as const };
 }
 
@@ -445,8 +436,10 @@ export async function updateBid(
     bidDate: string | null;
     result: string;
     notes: string;
+    reason?: string;
+    evidenceDocumentId?: string | null;
   },
-) {
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
 
@@ -457,18 +450,24 @@ export async function updateBid(
     .single();
   if (beforeError) throw beforeError;
 
-  const { error } = await expectRows(supabase
-    .from("consortium_bids")
-    .update({
-      bid_type: input.bidType || null,
-      bid_amount: input.bidAmount,
-      bid_percentage: input.bidPercentage,
-      bid_date: input.bidDate,
-      result: input.result,
-      notes: input.notes || null,
-    })
-    .eq("id", bidId));
-
+  // Correção (valor, percentual, data ou tipo já preenchidos) exige motivo; mudar o
+  // resultado é andamento normal. O banco registra a correção junto com a gravação.
+  const { error } = await supabase.rpc("update_consortium_bid", {
+    p: {
+      bid_id: bidId,
+      fields: {
+        bid_type: input.bidType || null,
+        bid_amount: input.bidAmount,
+        bid_percentage: input.bidPercentage,
+        bid_date: input.bidDate,
+        result: input.result,
+        notes: input.notes || null,
+      },
+      reason: input.reason?.trim() || null,
+      evidence_document_id: input.evidenceDocumentId || null,
+    },
+  });
+  if (error && error.code === "P0001") return { ok: false, error: error.message };
   if (error) throw error;
 
   if (before.result !== input.result) {
@@ -482,6 +481,7 @@ export async function updateBid(
   }
 
   revalidateContract(contractId, clientId);
+  return { ok: true };
 }
 
 export async function updateContractBidRules(
