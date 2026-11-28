@@ -39,7 +39,7 @@ function AssemblyCard({ a, highlight }: { a: AssemblyTrackingRow; highlight?: st
           ["Inadimplentes", a.delinquentQuotas],
           ["Contempladas por sorteio", a.drawContemplations],
           ["Contempladas por lance", a.bidContemplations],
-          ["Homologadas", a.homologatedContemplations],
+          ["Conferidas", a.homologatedContemplations],
         ].map(([label, value]) => (
           <div key={label as string}>
             <dt className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">{label}</dt>
@@ -50,7 +50,7 @@ function AssemblyCard({ a, highlight }: { a: AssemblyTrackingRow; highlight?: st
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-black/10 pt-3 text-xs text-foreground">
         <ResultLine a={a} />
         <Link href={`/consorcios/motor/assembleias/${a.id}`} className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
-          <ExternalLink className="h-3.5 w-3.5" /> Abrir no motor de apuração
+          <ExternalLink className="h-3.5 w-3.5" /> Abrir no conferência de apuração
         </Link>
       </div>
     </li>
@@ -69,7 +69,7 @@ export default async function AssembleiasPage() {
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">Assembleias</h1>
           <p className="mt-2 max-w-2xl text-body text-secondary-foreground/75">
             Assembleias dos grupos acompanhados, com o resultado e a origem de cada informação. As assembleias são preparadas e apuradas no
-            motor de apuração — esta página só acompanha. Resultado sem verificação nunca aparece como oficial.
+            conferência de apuração — esta página só acompanha. Resultado sem verificação nunca aparece como oficial.
           </p>
         </div>
         <BackLink href="/cartas-de-credito" label="Voltar à Visão geral" />
@@ -80,7 +80,7 @@ export default async function AssembleiasPage() {
           <CalendarClock className="mx-auto mb-2 h-6 w-6 text-card-beige-muted-foreground" />
           <p className="text-body-sm text-card-beige-muted-foreground">
             Nenhuma assembleia cadastrada. Cadastre o grupo e a assembleia no{" "}
-            <Link href="/consorcios/motor" className="font-semibold text-accent hover:underline">motor de apuração</Link>.
+            <Link href="/consorcios/motor" className="font-semibold text-accent hover:underline">conferência de apuração</Link>.
           </p>
         </div>
       ) : (

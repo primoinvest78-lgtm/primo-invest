@@ -16,7 +16,7 @@ export const FORBIDDEN_FOR_AI = [
   "Alterar histórico",
   "Modificar auditoria",
   "Liberar crédito",
-  "Homologar assembleia",
+  "Concluir conferência de assembleia",
 ] as const;
 
 export const TOOL_NAMES = [

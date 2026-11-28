@@ -243,7 +243,7 @@ export function DemoRoulette() {
 
       {result && !play ? (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-          <Section title="Cotas contempladas" subtitle="Calculado pelo mesmo motor de apuração usado nas assembleias reais.">
+          <Section title="Cotas contempladas" subtitle="Calculado pelo mesmo conferência de apuração usado nas assembleias reais.">
             <div className="grid gap-3 sm:grid-cols-2">
               {result.contemplations.map((c) => (
                 <motion.div

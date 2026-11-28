@@ -8,7 +8,6 @@ import { scrollToId } from "@/components/ui/panel-action";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AssemblyCreateDialog } from "@/components/consortium-engine/assembly-create-dialog";
 import { AuditTimeline } from "@/components/consortium-engine/audit-timeline";
-import { CreditOpenDialog } from "@/components/consortium-engine/credit-open-dialog";
 import { GroupCreateDialog } from "@/components/consortium-engine/group-create-dialog";
 import { LotteryImportDialog } from "@/components/consortium-engine/lottery-import-dialog";
 import { LotteryVerify } from "@/components/consortium-engine/lottery-verify";
@@ -106,7 +105,7 @@ export function EngineHub(props: {
         <TabsContent value="assembleias">
           <Section
             title="Assembleias"
-            subtitle="Ciclo: agendada → elegibilidade → resultado oficial → apuração → lances → homologação → travada."
+            subtitle="Ciclo: agendada → elegibilidade → resultado oficial → apuração → lances → conclusão da conferência → travada."
             actions={groups.length ? <AssemblyCreateDialog groups={groups} /> : null}
           >
             {assemblies.length === 0 ? (
@@ -307,7 +306,7 @@ export function EngineHub(props: {
         <TabsContent value="credito">
           <div className="space-y-6">
             {pendingCredit.length > 0 ? (
-              <Section title="Contemplações homologadas sem crédito aberto" subtitle="Contemplação dá direito ao crédito — a liberação é um fluxo próprio.">
+              <Section title="Contemplações conferidas" subtitle="A conferência não abre crédito. O crédito só é aberto pela contemplação documentada pela administradora, em Cartas de Crédito → Contemplações.">
                 <div className="space-y-2">
                   {pendingCredit.map((p) => (
                     <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-black/5 px-3.5 py-3">
@@ -318,7 +317,9 @@ export function EngineHub(props: {
                           ver assembleia
                         </Link>
                       </div>
-                      <CreditOpenDialog contemplationId={p.id} creditAmount={p.creditAmount} />
+                      <Link href="/cartas-de-credito/contemplacoes" className="rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-primary/10">
+                        Registrar contemplação documentada
+                      </Link>
                     </div>
                   ))}
                 </div>

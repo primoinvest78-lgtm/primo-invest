@@ -64,7 +64,7 @@ export function AutomationPanel({ assemblies, runs }: { assemblies: { value: str
                 <div className="flex flex-wrap gap-2">
                   <ActionButton
                     label="Preparar e apurar automaticamente"
-                    confirm="Avança a assembleia enquanto os insumos forem inequívocos e executa a apuração. Para na primeira ambiguidade. Não homologa."
+                    confirm="Avança a assembleia enquanto os insumos forem inequívocos e executa a apuração. Para na primeira ambiguidade. Não conclui a conferência."
                     action={() => autoPrepareAssembly(assemblyId)}
                   />
                   <Button size="sm" variant="outline" disabled={report.pending} onClick={() => report.execute(() => generateInternalReport(assemblyId), (r) => setReportLines(r.data?.lines ?? []))}>

@@ -96,7 +96,7 @@ export const MODULE_ROUTES = {
   passivo: (id: string) => `/patrimonio/passivos/${id}`,
   metas: "/patrimonio/metas",
   meta: (id: string) => `/patrimonio/metas/${id}`,
-  contratos: "/consorcios/contratos",
+  contratos: "/cartas-de-credito/carteira",
   contrato: (id: string) => `/consorcios/contratos/${id}`,
   parcelas: "/consorcios/parcelas",
   lances: "/consorcios/lances",

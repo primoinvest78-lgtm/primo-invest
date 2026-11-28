@@ -1,8 +1,10 @@
 # Manual de Uso — Consórcios: Visão Geral e Contratos
 
 **Software:** Primo Invest
-**Módulo:** Consórcios → Contratos
-**Onde fica:** menu lateral → grupo **Consórcios** → **Contratos**. A visão geral de consórcios fica em **https://www.primoinvest.com.br/consorcios**. As cartas de crédito dos clientes têm um módulo próprio: veja o manual **Cartas de Crédito**.
+**Módulo:** Consórcios → página do contrato
+**Onde fica:** a lista de contratos agora é a **Carteira de Cartas** (menu lateral → **Cartas de Crédito** → **Carteira de Cartas**). Na ficha da carta, o botão de parcelas e lances abre a página do contrato descrita aqui. A visão geral de consórcios fica em **https://www.primoinvest.com.br/consorcios**.
+
+> **Mudança de 28/11/2026 — carteira única.** Antes havia duas listas para o mesmo contrato: *Consórcios → Contratos* e *Cartas de Crédito → Carteira de Cartas*. Agora há uma só, a **Carteira de Cartas**. O item *Contratos* saiu do menu, e o endereço antigo (/consorcios/contratos) leva automaticamente para a Carteira. A página de cada contrato continua, com parcelas, lances, documentos e tarefas, e o botão **Voltar à ficha da carta**. Contrato novo nasce em **Cartas de Crédito → Nova Operação**.
 
 ---
 
@@ -42,7 +44,7 @@ Tela de entrada do módulo (**/consorcios**).
 ### 2.1 Cabeçalho
 
 - **Relatório de consórcios** — abre a **Central de Relatórios** com esse relatório selecionado.
-- Atalhos para **Contratos**, **Parcelas**, **Lances** e **Motor de apuração**.
+- Atalhos para **Carteira de Cartas**, **Parcelas**, **Lances** e **Conferência de apuração**.
 
 ### 2.2 Cartões
 
@@ -198,13 +200,13 @@ Prefira mudar o status para **Cancelado** ou **Encerrado** a excluir, para prese
 ## 7. Perguntas frequentes
 
 **Como cadastro um contrato novo?**
-*Situação atual:* nesta versão não há botão de novo contrato. Os contratos chegam por carga de dados ou integração; depois você completa e corrige tudo pelo lápis.
+Em **Cartas de Crédito → Nova Operação**. Depois você completa e corrige tudo pelo lápis, com motivo.
 
 **O que é o "contador oficial" das parcelas?**
 São os campos **Total de parcelas** e **Parcelas pagas** do contrato. Enquanto você não registra parcela por parcela, é por eles que o sistema calcula o progresso.
 
 **Onde vejo o sorteio da cota?**
-No **Motor de apuração** (Consórcios → Motor de apuração). Veja o manual específico.
+Na **Conferência de apuração** (Consórcios → Conferência de apuração). Veja o manual específico.
 
 **Por que o sistema pediu um motivo ao editar o contrato ou o lance?**
 Porque um dado que já estava preenchido foi alterado. Toda correção precisa de motivo, para que a equipe saiba depois o que mudou, por quê e quem mudou.

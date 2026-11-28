@@ -30,7 +30,7 @@ export default async function RegraMotorPage({ params }: { params: Promise<{ id:
     <div className="space-y-6">
       <section className="flex flex-col gap-3 rounded-2xl border border-white/10 p-5 shadow-panel-3d block-navy-3d md:p-6">
         <Link href="/consorcios/motor" className="text-label font-bold uppercase text-primary hover:underline">
-          Motor de apuração
+          Conferência de apuração
         </Link>
         <h1 className="text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">
           {rule.name} <span className="text-secondary-foreground/60">v{rule.version}</span>

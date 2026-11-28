@@ -42,7 +42,7 @@ const CATEGORY_MODULE_HREF: Partial<Record<string, string>> = {
   patrimonial: "/patrimonio",
   investimento: "/patrimonio/investimentos",
   consorcio: "/consorcios",
-  contrato: "/consorcios/contratos",
+  contrato: "/cartas-de-credito/carteira",
 };
 
 export function VaultCategoriesGrid({

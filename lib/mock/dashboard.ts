@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   BookOpen,
   BriefcaseBusiness,
-  Building2,
   Cable,
   Calculator,
   CreditCard,
@@ -128,10 +127,9 @@ export const navigationGroups: SidebarGroup[] = [
   {
     title: "Consórcios",
     items: [
-      { label: "Contratos", icon: Building2, href: "/consorcios/contratos" },
       { label: "Parcelas", icon: Wallet, href: "/consorcios/parcelas" },
       { label: "Lances", icon: ArrowUpRight, href: "/consorcios/lances" },
-      { label: "Motor de apuração", icon: Calculator, href: "/consorcios/motor" },
+      { label: "Conferência de apuração", icon: Calculator, href: "/consorcios/motor" },
     ],
   },
   {

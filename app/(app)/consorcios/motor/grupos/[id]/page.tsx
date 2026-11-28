@@ -28,7 +28,7 @@ export default async function GrupoMotorPage({ params }: { params: Promise<{ id:
       <section className="flex flex-col gap-3 rounded-2xl border border-white/10 p-5 shadow-panel-3d block-navy-3d md:flex-row md:items-end md:justify-between md:p-6">
         <div className="min-w-0">
           <Link href="/consorcios/motor" className="text-label font-bold uppercase text-primary hover:underline">
-            Motor de apuração
+            Conferência de apuração
           </Link>
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">
             Grupo {group.groupCode}

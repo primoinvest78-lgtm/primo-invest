@@ -1,33 +1,40 @@
-# Manual de Uso — Consórcios: Motor de Apuração
+# Manual de Uso — Consórcios: Conferência de Apuração
 
 **Software:** Primo Invest
-**Módulo:** Consórcios → Motor de apuração (inclui a Roleta, o Treinamento e a Inteligência)
-**Onde fica:** menu lateral → grupo **Consórcios** → **Motor de apuração**. O treinamento fica no segundo item do menu, **Treinamento · Roleta**.
+**Módulo:** Consórcios → Conferência de apuração (inclui o Treinamento e a Inteligência)
+**Onde fica:** menu lateral → grupo **Consórcios** → **Conferência de apuração**. O treinamento fica no segundo item do menu, **Treinamento · Roleta**.
 
 ---
 
 ## 1. Para que serve
 
-O Motor de apuração **calcula quais cotas são contempladas em cada assembleia**, seguindo exatamente a regra do regulamento do grupo, e **guarda a prova de cada passo** do cálculo.
+A Conferência de apuração **refaz o cálculo de quais cotas foram contempladas em cada assembleia**, seguindo exatamente a regra do regulamento do grupo, para **conferir o resultado oficial da administradora**, e **guarda a prova de cada passo** do cálculo.
+
+> **Mudança de 28/11/2026.** Este módulo se chamava *Motor de apuração*. A PRIMO INVEST **não é administradora** de consórcio: quem realiza a assembleia e contempla é a administradora. Por isso:
+> - o **sorteio próprio (roleta)** foi desativado na operação real (o **Treinamento** continua);
+> - concluir a conferência **não abre crédito**. O crédito só é aberto pela **contemplação documentada pela administradora**, em **Cartas de Crédito → Contemplações**;
+> - nada foi apagado.
+
+O nome técnico das páginas continua sendo "motor" (o endereço é /consorcios/motor).
 
 Ele cuida de:
 
 - **grupos** de consórcio e da numeração das cotas;
 - **regras de apuração**, com versões;
-- **resultado oficial** (Loteria Federal) ou **sorteio próprio** (roleta);
-- **assembleias**: elegibilidade, sorteio, lances, homologação e trava;
-- **crédito** depois da contemplação: documentação, garantias, uso e quitação;
+- **resultado oficial** (Loteria Federal ou outra fonte regulada informada pela administradora);
+- **assembleias**: elegibilidade, sorteio, lances, conclusão da conferência e trava;
+- **crédito**: consulta das operações de crédito (que nascem da contemplação documentada);
 - **inteligência**: achados, simulações, assistente e automações.
 
 ### Três ideias importantes
 
 1. **Número da cota ≠ número sorteado ≠ número equivalente.** O sorteio gera números; a regra transforma esses números em cotas.
 2. **Nada é apagado.** Regras publicadas não mudam (cria-se nova versão), resultados verificados ficam congelados e correções viram **retificação**, preservando o original.
-3. **O PRIMO normalmente não é a administradora.** Quando o sistema não tem os dados de todas as cotas do grupo, a apuração aparece como **conferência**, não como resultado oficial.
+3. **A PRIMO INVEST não é a administradora.** O resultado oficial é sempre o da administradora; aqui ele é conferido.
 
 ---
 
-## 2. Tela principal do Motor
+## 2. Tela principal da Conferência
 
 ### 2.1 Cabeçalho
 
@@ -53,7 +60,7 @@ Dica: o endereço **/consorcios/motor?aba=credito** (ou *grupos*, *regras*, *lot
 | **Grupos** | Grupos com administradora, cotas e situação. Botão **Novo grupo**. |
 | **Regras** | Regras com versão, vigência, integridade e status. Botão **Nova regra**. |
 | **Resultado oficial** | Resultados importados (concurso, prêmios, referência, situação). Botão **Importar resultado**. |
-| **Crédito** | Contemplações homologadas sem crédito aberto e operações de crédito em andamento. |
+| **Crédito** | Contemplações conferidas (com o atalho **Registrar contemplação documentada**) e operações de crédito em andamento. |
 | **Auditoria** | Eventos do motor encadeados — não podem ser alterados nem apagados. |
 
 Clique no nome de um item para abrir a página dele.
@@ -72,7 +79,7 @@ Clique no nome de um item para abrir a página dele.
 - Números: **Cotas do grupo**, **Cotas com dado**, **Ativas**, **Inadimplentes**, **Contempladas**.
 - **Numeração e cotas:**
   - **Integridade da numeração** — confirma que não há duplicidade nem número fora da faixa;
-  - **Vincular cotas de clientes** — liga as cotas aos contratos já cadastrados em Consórcios → Contratos;
+  - **Vincular cotas de clientes** — liga as cotas aos contratos já cadastrados (Cartas de Crédito → Carteira de Cartas);
   - **Gerar numeração completa** — cria todos os números da faixa como *não comercializada* (use só se a alocação das cotas é feita aqui);
   - **Importar situação das cotas** — cole a situação de cada cota (ativa, cancelada, excluída, disponível; em dia, inadimplente, desconhecido). Cotas ligadas a contrato não são sobrescritas;
   - tabela com **Cota**, **Titular**, **Situação**, **Pagamento**, **Contemplada** e **Origem do dado**, com o campo *"Filtrar por número ou titular"*.
@@ -88,7 +95,7 @@ A regra é a tradução do regulamento em passos que o motor executa.
 
 **Nova regra** (ou **Editar rascunho**) abre o formulário, em blocos:
 
-1. **Identificação e fonte normativa** — Chave da regra (fixa entre versões), Nome, Administradora, Produto, Grupo (vazio = vale para toda a administradora), **Fonte do sorteio** (*Loteria Federal*, *Outra fonte regulada* ou **Sorteio próprio (roleta)** — só quando o contrato do grupo prevê), Vigente desde / até e a referência do regulamento.
+1. **Identificação e fonte normativa** — Chave da regra (fixa entre versões), Nome, Administradora, Produto, Grupo (vazio = vale para toda a administradora), **Fonte do sorteio** (*Loteria Federal* ou *Outra fonte regulada*. A opção *Sorteio próprio* foi retirada: se alguém tentar gravá-la, aparece *"Sorteio próprio desativado: a PRIMO INVEST não é administradora…"*), Vigente desde / até e a referência do regulamento.
 2. **Resultado oficial → números apurados** — Dígitos por prêmio e Quantidade de prêmios. Use a **Montagem rápida**: marque os prêmios e os grupos de algarismos do regulamento e clique em **Montar plano**. A lista *"Números apurados, na ordem da apuração"* mostra cada passo com um exemplo fictício. Você pode **Adicionar passo**, **Subir**, **Descer** ou **Remover**.
 3. **Equivalência, aproximação e substituição** — o que fazer quando o número não é uma cota (por exemplo, *000* vale a última cota), quando a cota sorteada não pode ser contemplada (aproximação para a seguinte ou anterior, com limite de passos e opção de voltar ao início da faixa) e quando todos os candidatos se esgotam (substituição).
 4. **Elegibilidade e recursos** — exige adimplência, exclui cotas já contempladas, política para cotas sem dado, uso do fundo de reserva e sorteios de cotas canceladas.
@@ -131,11 +138,11 @@ A página da assembleia mostra a linha de etapas e **só oferece a próxima aç�
 
 1. **Iniciar preparação**.
 2. **Travar elegibilidade** — escolha a regra publicada. Congela a situação de cada cota nesta data; a apuração nunca usa o estado atual.
-3. **Travar resultado oficial** — escolha o resultado verificado. *(Se a regra for de sorteio próprio, esta etapa é feita pela **Roleta** — veja a seção 7.)*
+3. **Travar resultado oficial** — escolha o resultado verificado.
 4. **Congelar regra e recursos** — informe o saldo do fundo comum, o valor do crédito, o fundo de reserva (e se pode ser usado) e as contemplações previstas. A quantidade real sai de *recursos ÷ crédito*, limitada ao previsto.
 5. **Executar apuração do sorteio**.
 6. **Apurar lances** — se a regra prevê. Antes, use **Vincular à assembleia** para trazer os lances em aberto das cotas do grupo (do módulo Lances).
-7. **Enviar para homologação** → **Homologar resultado** (governança). Homologar abre o **direito** ao crédito; não libera dinheiro.
+7. **Enviar para conclusão da conferência** → **Concluir conferência** (governança). Concluir a conferência **não abre crédito**: o crédito nasce da contemplação documentada pela administradora.
 8. **Travar assembleia** — depois disso, só retificação.
 
 ### 6.3 O que a página mostra
@@ -157,13 +164,15 @@ Para corrigir um erro sem apagar nada:
 1. **Solicitar retificação** — Motivo (mínimo 10 caracteres) e Evidência.
 2. **Outra pessoa** de governança **aprova** ou **rejeita**, com observação.
 3. **Aplicar retificação** — o cálculo original fica marcado como substituído e um novo é gerado. Opcionalmente, gera um novo retrato de elegibilidade com os dados corrigidos.
-4. **Homologar retificação**.
+4. **Concluir conferência da retificação**.
 
 ---
 
-## 7. Roleta — sorteio próprio
+## 7. Roleta — sorteio próprio (desativado)
 
-Vale **só** para grupos cujo contrato prevê sorteio próprio e cuja regra tenha a fonte **Sorteio próprio (roleta)**. O painel **"Roleta · sorteio próprio"** aparece na página da assembleia, logo abaixo de *Etapa atual*.
+**Desativado em 28/11/2026.** A PRIMO INVEST não é administradora, então não realiza sorteio. Os botões **Registrar selo prévio** e **Girar a roleta** respondem *"Sorteio próprio desativado…"*, e o banco também recusa. O painel só aparece para mostrar um sorteio antigo, se existir (hoje não existe nenhum). Para aprender e apresentar, use o **Treinamento · Roleta** (seção 8).
+
+Como funcionava, para referência:
 
 1. **Selo prévio** — antes da assembleia, clique em **Registrar selo prévio**. O sistema sorteia um segredo e guarda só a marca dele. Um selo por assembleia; não pode ser trocado.
 2. **Sorteio** — com a elegibilidade travada, alguém de governança digita a **frase pública** dita pelos participantes (opcional) e clica em **Girar a roleta** → **Confirmar e girar**. A roleta gira e revela um prêmio por vez. O resultado é travado na assembleia automaticamente. Só existe **um sorteio por assembleia**.
@@ -188,7 +197,7 @@ A animação só mostra os números já gravados — ela nunca decide nada.
 
 ## 9. Crédito depois da contemplação
 
-Na aba **Crédito**, **Abrir direito ao crédito** cria a operação a partir de uma contemplação homologada. A página do crédito tem:
+O crédito **não é aberto aqui**. Ele nasce da contemplação documentada pela administradora, em **Cartas de Crédito → Contemplações**, e é acompanhado em **Cartas de Crédito → Pós-Contemplação**. Na aba **Crédito**, cada contemplação conferida tem o atalho **Registrar contemplação documentada**. Se alguém tentar abrir crédito pela conferência, aparece *"A conferência de apuração não abre crédito…"*. A página de uma operação de crédito tem:
 
 - **Fluxo do crédito** — contemplado → documentação → análise → garantia → aprovação → crédito disponível → utilização (*disponível não é pagamento*);
 - números: crédito contratado, atualizado, lance, lance embutido, **crédito líquido**, utilizado e saldo;
@@ -203,7 +212,7 @@ Na aba **Crédito**, **Abrir direito ao crédito** cria a operação a partir de
 
 ## 10. Inteligência do motor
 
-Pelo botão **Inteligência** no topo do Motor.
+Pelo botão **Inteligência** no topo da Conferência.
 
 - **Painel** — assembleias em andamento, retificadas, achados abertos, críticos, que exigem revisão humana e crédito em aberto. **Clique** em Achados, Críticos ou Revisão para abrir a aba **Achados**; em Assembleias ou Crédito para ir ao Motor.
 - **Achados** — anomalias, riscos, padrões, inconsistências, oportunidades e alertas, com evidência. Críticos só são encerrados por governança.
@@ -220,11 +229,11 @@ Pelo botão **Inteligência** no topo do Motor.
 **Por que não consigo mudar uma regra publicada?**
 Porque ela pode ter sido usada em assembleias. Clique em **Criar nova versão**.
 
-**Posso refazer um sorteio da roleta?**
-Não. Cada assembleia tem um único sorteio. Para praticar, use o **Treinamento · Roleta**.
+**Posso usar a roleta numa assembleia de verdade?**
+Não. O sorteio próprio está desativado, porque a PRIMO INVEST não é administradora. Para praticar, use o **Treinamento · Roleta**.
 
-**Homologar libera o dinheiro?**
-Não. Homologar abre o direito ao crédito. A liberação segue o fluxo do crédito (documentação, análise, garantia, aprovação).
+**Concluir a conferência abre crédito?**
+Não. O crédito só nasce da contemplação documentada pela administradora, em Cartas de Crédito → Contemplações.
 
 **O que é "apuração de conferência"?**
-Quando o sistema não tem os dados de todas as cotas do grupo, parte delas é presumida pela regra. O resultado serve para conferir o da administradora.
+Quando o sistema não tem os dados de todas as cotas do grupo, parte delas é presumida pela regra. O resultado sempre serve para conferir o da administradora — que é o oficial.

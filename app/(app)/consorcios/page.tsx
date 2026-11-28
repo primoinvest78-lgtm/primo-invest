@@ -33,10 +33,10 @@ export default async function ConsorciosPage() {
             variant="secondary"
           />
           <Link
-            href="/consorcios/contratos"
+            href="/cartas-de-credito/carteira"
             className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-secondary-foreground transition-colors hover:border-primary hover:bg-white/15"
           >
-            Contratos
+            Carteira de Cartas
           </Link>
           <Link
             href="/consorcios/parcelas"
@@ -48,7 +48,7 @@ export default async function ConsorciosPage() {
             href="/consorcios/motor"
             className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-secondary-foreground transition-colors hover:border-primary hover:bg-white/15"
           >
-            Motor de apuração
+            Conferência de apuração
           </Link>
           <Link
             href="/consorcios/lances"
@@ -61,7 +61,7 @@ export default async function ConsorciosPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link
-          href="/consorcios/contratos"
+          href="/cartas-de-credito/carteira"
           className="card-premium block rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/70"
         >
           <p className="text-label font-bold uppercase text-card-beige-muted-foreground">
@@ -72,7 +72,7 @@ export default async function ConsorciosPage() {
           </p>
         </Link>
         <Link
-          href="/consorcios/contratos"
+          href="/cartas-de-credito/carteira"
           className="card-premium block rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/70"
         >
           <p className="text-label font-bold uppercase text-card-beige-muted-foreground">
@@ -98,7 +98,7 @@ export default async function ConsorciosPage() {
       <div className="card-premium rounded-2xl p-5 md:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-h2 font-bold text-foreground">Contratos</h3>
-          <Link href="/consorcios/contratos" className="text-xs font-semibold text-accent hover:underline">
+          <Link href="/cartas-de-credito/carteira" className="text-xs font-semibold text-accent hover:underline">
             Ver detalhes
           </Link>
         </div>

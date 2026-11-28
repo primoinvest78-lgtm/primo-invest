@@ -43,7 +43,7 @@ export default async function ContemplacoesPage({ searchParams }: { searchParams
       {list.length === 0 ? (
         <div className="card-premium rounded-2xl p-8 text-center">
           <p className="text-body-sm text-card-beige-muted-foreground">
-            Nenhuma contemplação registrada. Elas aparecem aqui quando o motor de apuração identifica uma cota da carteira, ou quando uma
+            Nenhuma contemplação registrada. Elas aparecem aqui quando o conferência de apuração identifica uma cota da carteira, ou quando uma
             cota contemplada adquirida é cadastrada com os dados da administradora.
           </p>
         </div>

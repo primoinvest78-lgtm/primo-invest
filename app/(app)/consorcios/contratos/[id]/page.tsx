@@ -65,7 +65,7 @@ export default async function ContractDetailPage({
         </div>
 
         <div className="flex shrink-0 flex-col items-end gap-3">
-          <BackLink href="/consorcios/contratos" label="Voltar a Contratos" />
+          <BackLink href={`/cartas-de-credito/carteira/${contract.id}`} label="Voltar à ficha da carta" />
           <div className="flex items-center gap-3">
             <Badge variant={CONTRACT_STATUS_VARIANT[contract.status] ?? "outline"}>
               {contractStatusLabel(contract.status)}

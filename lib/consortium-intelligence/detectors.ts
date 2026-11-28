@@ -327,7 +327,7 @@ export function detectOrganizationFindings(f: OrgFacts): Finding[] {
   for (const b of f.legacyWonBids) {
     out.push(org("INCONSISTENCY_BID_WON_WITHOUT_CONTEMPLATION", "INCONSISTENCY", "MEDIUM", "MEDIUM", "lance-sem-apuracao", b.bidId,
       "Lance marcado como contemplado sem apuração no motor",
-      `O lance ${b.bidId.slice(0, 8)} (${b.bidDate ?? "sem data"}) foi marcado como vencedor manualmente, sem contemplação homologada correspondente no motor.`,
+      `O lance ${b.bidId.slice(0, 8)} (${b.bidDate ?? "sem data"}) foi marcado como vencedor manualmente, sem contemplação conferida correspondente no motor.`,
       { data: b }, { entityType: "bid", entityId: b.bidId }));
   }
 

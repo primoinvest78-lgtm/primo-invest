@@ -29,7 +29,7 @@ export default async function PosContemplacaoDetalhePage({ params }: { params: P
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">{letter?.clientName ?? "Acompanhamento do crédito"}</h1>
           <p className="mt-2 text-body text-secondary-foreground/75">
             {letter ? `${letter.administratorName ?? "—"}${letter.groupNumber ? ` · Grupo ${letter.groupNumber}` : ""}${letter.quotaNumber ? ` · Cota ${letter.quotaNumber}` : ""} · ` : ""}
-            Origem: {op.creditLetterContemplationId ? "contemplação confirmada pela administradora" : "contemplação homologada no motor de apuração"}
+            Origem: {op.creditLetterContemplationId ? "contemplação confirmada pela administradora" : "contemplação conferida no conferência de apuração"}
           </p>
           {letter ? (
             <Link href={`/cartas-de-credito/carteira/${letter.id}`} className="mt-2 inline-block text-xs font-semibold text-primary hover:underline">

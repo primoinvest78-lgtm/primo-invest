@@ -203,7 +203,6 @@ export function RuleFormDialog({ groups, rule }: { groups: EngineGroup[]; rule?:
                   options={[
                     { value: "FEDERAL_LOTTERY", label: "Loteria Federal" },
                     { value: "OTHER_REGULATED_SOURCE", label: "Outra fonte regulada" },
-                    { value: "OWN_DRAW", label: "Sorteio próprio (roleta)" },
                   ]}
                 />
               </Field>

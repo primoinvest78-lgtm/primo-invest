@@ -1052,50 +1052,28 @@ export async function lockAssemblyLottery(assemblyId: string, lotteryResultId: s
 }
 
 /**
- * SORTEIO PRÓPRIO (roleta) — 1. selo prévio. O banco gera o segredo e
- * só devolve a impressão digital dele; ninguém (nem quem clicou) conhece
- * o segredo até o sorteio.
+ * SORTEIO PRÓPRIO (roleta) — DESATIVADO em 28/11/2026.
+ *
+ * A PRIMO INVEST não é administradora de consórcio: quem sorteia é a
+ * administradora (ou a Loteria Federal). Aqui o resultado é só CONFERIDO.
+ * As funções continuam existindo para não quebrar a tela, mas recusam; o
+ * banco também recusa (migration 20261128100000). O aprendizado continua
+ * em Treinamento · Roleta, que não grava nada.
  */
-export async function commitOwnDraw(assemblyId: string): Promise<ActionResult> {
+const OWN_DRAW_DISABLED =
+  "Sorteio próprio desativado: a PRIMO INVEST não é administradora. O resultado vem da administradora ou da Loteria Federal; aqui ele é só conferido. Para aprender, use Treinamento · Roleta.";
+
+export async function commitOwnDraw(_assemblyId: string): Promise<ActionResult> {
   return run(async () => {
-    const { organizationId } = await guard("operate");
-    const ws = await loadWorkspace(organizationId, assemblyId);
-    if (ws.rule && ws.rule.source !== "OWN_DRAW") return fail("A regra desta assembleia usa outra fonte de sorteio.");
-    const supabase = await createClient();
-    const { error } = await supabase.rpc("consortium_own_draw_commit", { p_assembly_id: assemblyId });
-    if (error) throw error;
-    revalidateAssembly(ws);
-    return { ok: true, message: "Selo prévio registrado. A partir de agora o resultado não pode ser escolhido por ninguém." };
+    await guard("operate");
+    return fail(OWN_DRAW_DISABLED);
   });
 }
 
-/**
- * SORTEIO PRÓPRIO — 2. sorteio. O banco revela o segredo, combina com a
- * frase pública e grava o resultado como fonte VERIFICADA; em seguida o
- * resultado é travado na assembleia pelo mesmo caminho da Loteria Federal.
- */
-export async function revealOwnDraw(assemblyId: string, phrase: string): Promise<ActionResult<{ prizes: string[] }>> {
+export async function revealOwnDraw(_assemblyId: string, _phrase: string): Promise<ActionResult<{ prizes: string[] }>> {
   return run(async () => {
-    const { organizationId } = await guard("govern");
-    const ws = await loadWorkspace(organizationId, assemblyId);
-    if (ws.rule?.source !== "OWN_DRAW") return fail("A roleta só vale para assembleia com regra de sorteio próprio.");
-    const supabase = await createClient();
-    const { data: resultId, error } = await supabase.rpc("consortium_own_draw_reveal", {
-      p_assembly_id: assemblyId,
-      p_phrase: phrase.slice(0, 200),
-    });
-    if (error) throw error;
-    const locked = await lockAssemblyLottery(assemblyId, resultId as string);
-    const { data: own, error: ownError } = await supabase.from("consortium_own_draws").select("prizes").eq("assembly_id", assemblyId).single();
-    // O sorteio já foi revelado e gravado; se só a releitura falhar, avisa em vez de mostrar uma roleta vazia.
-    if (ownError) {
-      return { ok: true, data: { prizes: [] }, message: "Sorteio realizado e gravado, mas os números não puderam ser exibidos agora. Recarregue a página para vê-los." };
-    }
-    const prizes = ((own as { prizes: string[] | null } | null)?.prizes ?? []) as string[];
-    if (!locked.ok) {
-      return { ok: true, data: { prizes }, message: `Sorteio realizado, mas o resultado não pôde ser travado: ${locked.errors.join(" ")}` };
-    }
-    return { ok: true, data: { prizes } };
+    await guard("govern");
+    return fail(OWN_DRAW_DISABLED);
   });
 }
 
@@ -1334,7 +1312,7 @@ export async function sendAssemblyToHomologation(assemblyId: string): Promise<Ac
   return run(async () => {
     const { organizationId } = await guard("operate");
     const ws = await loadWorkspace(organizationId, assemblyId);
-    if (!["DRAW_COMPLETED", "BID_PROCESSING"].includes(ws.assembly.status)) return fail("Nada a enviar para homologação.");
+    if (!["DRAW_COMPLETED", "BID_PROCESSING"].includes(ws.assembly.status)) return fail("Nada a enviar para conclusão da conferência.");
     if (ws.assembly.status === "DRAW_COMPLETED" && ws.rule?.config.bids.enabled && ws.bids.length > 0) {
       return fail("Há lances vinculados e a regra habilita lances — apure os lances antes.");
     }
@@ -1363,7 +1341,7 @@ export async function lockAssembly(assemblyId: string): Promise<ActionResult> {
   return run(async () => {
     const { organizationId } = await guard("govern");
     const ws = await loadWorkspace(organizationId, assemblyId);
-    if (ws.assembly.status !== "COMPLETED") return fail("Só assembleias homologadas podem ser travadas.");
+    if (ws.assembly.status !== "COMPLETED") return fail("Só assembleias conferidas podem ser travadas.");
     const supabase = await createClient();
     await setAssemblyStatus(supabase, organizationId, ws, "LOCKED", { locked_at: new Date().toISOString() });
     revalidateAssembly(ws);
@@ -1406,7 +1384,7 @@ export async function requestRetification(
   return run(async () => {
     const { organizationId, userId } = await guard("operate");
     const ws = await loadWorkspace(organizationId, assemblyId);
-    if (!["COMPLETED", "LOCKED"].includes(ws.assembly.status)) return fail("Retificação só se aplica a assembleia homologada.");
+    if (!["COMPLETED", "LOCKED"].includes(ws.assembly.status)) return fail("Retificação só se aplica a assembleia conferida.");
     const drawRun = currentRun(ws, "DRAW");
     if (!drawRun) return fail("Nenhum cálculo vigente.");
     if (ws.retifications.some((r) => r.status === "REQUESTED" || r.status === "APPROVED")) {
@@ -1475,7 +1453,7 @@ export async function decideRetification(retificationId: string, approve: boolea
 /**
  * Aplica retificação aprovada: ORIGINAL fica SUPERSEDED (nunca apagado),
  * novo snapshot de elegibilidade (se pedido) e NOVO cálculo. O novo
- * resultado ainda passa por homologação humana.
+ * resultado ainda passa por conclusão da conferência humana.
  */
 export async function applyRetification(retificationId: string, refreshEligibility: boolean): Promise<ActionResult> {
   return run(async () => {

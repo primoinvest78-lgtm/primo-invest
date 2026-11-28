@@ -50,7 +50,7 @@ export function GroupHistorySection({ bids }: { bids: ConsortiumBid[] }) {
     <div className="card-premium rounded-2xl p-5 md:p-6">
       <div className="mb-1 flex items-start justify-between gap-2">
         <h3 className="text-h2 font-bold text-foreground">Histórico do grupo</h3>
-        <PanelAction href="/consorcios/motor">Ver no Motor de apuração</PanelAction>
+        <PanelAction href="/consorcios/motor">Ver na Conferência de apuração</PanelAction>
       </div>
       <p className="mb-4 text-sm text-card-beige-muted-foreground">
         Derivado dos lances vencedores reais registrados — resultados passados não garantem resultado

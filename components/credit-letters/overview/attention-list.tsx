@@ -34,7 +34,7 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
       </div>
       {items.length === 0 ? (
         <p className="text-body-sm text-card-beige-muted-foreground">
-          Nenhuma parcela em atraso, assembleia próxima, contemplação aguardando homologação, análise parada, transferência sem confirmação, documento pendente ou valor desatualizado.
+          Nenhuma parcela em atraso, assembleia próxima, contemplação aguardando conclusão da conferência, análise parada, transferência sem confirmação, documento pendente ou valor desatualizado.
         </p>
       ) : (
         <ul className="space-y-2">

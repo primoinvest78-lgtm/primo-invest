@@ -64,7 +64,7 @@ export const HELP_GROUPS: HelpGroup[] = [
       a("contratos", "Contratos", "12 - Consórcios - Contratos"),
       a("parcelas", "Parcelas", "13 - Consórcios - Parcelas"),
       a("lances", "Lances", "14 - Consórcios - Lances"),
-      a("motor-de-apuracao", "Motor de apuração e roleta", "15 - Consórcios - Motor de Apuração"),
+      a("motor-de-apuracao", "Conferência de apuração e treinamento", "15 - Consórcios - Motor de Apuração"),
     ],
   },
   {

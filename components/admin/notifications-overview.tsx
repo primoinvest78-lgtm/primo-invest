@@ -26,7 +26,7 @@ export function NotificationsOverview({ totalNotifications }: { totalNotificatio
         <li>Tarefa, lead ou oportunidade atribuído a você.</li>
         <li>Documento solicitado recebido, aprovado ou reprovado; documento sob sua responsabilidade.</li>
         <li>Pagamento aguardando revisão ou com exceção (financeiro e operações).</li>
-        <li>Consórcios: regra aguardando aprovação, resultado oficial a verificar, assembleia a homologar, retificação, crédito em análise e anomalias críticas (governança).</li>
+        <li>Consórcios: regra aguardando aprovação, resultado oficial a verificar, assembleia a conferir, retificação, crédito em análise e anomalias críticas (governança).</li>
         <li>Resumo do dia: suas tarefas atrasadas e as que vencem hoje.</li>
       </ul>
       <p className="mt-2 text-caption text-card-beige-muted-foreground">

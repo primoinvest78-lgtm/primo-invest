@@ -311,7 +311,7 @@ export async function getCreditWorkspace(organizationId: string, operationId: st
   };
 }
 
-/** Contemplações homologadas que ainda não abriram operação de crédito. */
+/** Contemplações conferidas que ainda não abriram operação de crédito. */
 export async function listContemplationsWithoutCredit(organizationId: string) {
   const supabase = await createClient();
   const [contRes, opRes] = await Promise.all([

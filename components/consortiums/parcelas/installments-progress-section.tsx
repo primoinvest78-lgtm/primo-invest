@@ -19,7 +19,7 @@ export function InstallmentsProgressSection({ installments }: { installments: Co
     <div className="card-premium rounded-2xl p-5 md:p-6">
       <div className="mb-1 flex items-start justify-between gap-2">
         <h3 className="text-h2 font-bold text-foreground">Progresso financeiro</h3>
-        <PanelAction href="/consorcios/contratos">Ver contratos</PanelAction>
+        <PanelAction href="/cartas-de-credito/carteira">Ver carteira</PanelAction>
       </div>
       <p className="mb-4 text-sm text-card-beige-muted-foreground">Total pago × saldo restante</p>
 

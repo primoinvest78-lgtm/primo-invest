@@ -9,7 +9,7 @@
 | **Nova Operação** | Cadastrar uma carta nova ou uma cota contemplada adquirida, em etapas | /cartas-de-credito/nova-operacao |
 | **Extratos e Valores** | Registrar e consultar os valores das cartas (crédito atualizado, saldo devedor…) | /cartas-de-credito/extratos |
 | **Administradoras** | Cadastro das administradoras dos grupos | /cartas-de-credito/administradoras |
-| **Grupos e Cotas** | Grupos acompanhados e a situação das cotas (cadastro no motor de apuração) | /cartas-de-credito/grupos |
+| **Grupos e Cotas** | Grupos acompanhados e a situação das cotas (cadastro no conferência de apuração) | /cartas-de-credito/grupos |
 | **Assembleias** | Próxima e última assembleia, resultado e origem da informação | /cartas-de-credito/assembleias |
 | **Contemplações** | As 8 etapas de cada carta, da publicação do resultado ao crédito utilizado | /cartas-de-credito/contemplacoes |
 | **Pós-Contemplação** | Do crédito contemplado ao crédito utilizado: requisitos, garantias, aprovação, liberação e uso | /cartas-de-credito/pos-contemplacao |
@@ -18,7 +18,7 @@
 | **Histórico e Auditoria** | O que aconteceu em cada carta e cada alteração registrada (antes → depois, quem, quando) | /cartas-de-credito/historico |
 | **Documentos** | Documentos de cada carta, checklist do que é exigido e o que fica liberado ao cliente | /cartas-de-credito/documentos |
 
-**Cartas de Crédito** e **Consórcios** são módulos separados. Os contratos cadastrados em **Consórcios → Contratos** aparecem automaticamente como cartas aqui. Crédito, parcelas, lances, documentos e datas do contrato continuam sendo editados em Consórcios; este módulo cuida da **gestão da carta**: dados da operação, valores conferidos e acompanhamento.
+A **Carteira de Cartas** é a **única lista de contratos** da PRIMO INVEST (desde 28/11/2026; o antigo *Consórcios → Contratos* leva para cá). Parcelas, lances, documentos e datas do contrato são registrados na **página do contrato**, aberta pelo botão **Contrato em Consórcios** na ficha da carta; este módulo cuida da **gestão da carta**: dados da operação, valores conferidos e acompanhamento.
 
 O PRIMO **nunca é apresentado como administradora**. O papel do PRIMO em cada operação começa como *"A confirmar"* e só muda quando alguém define.
 
@@ -36,7 +36,7 @@ Cada cartão é clicável:
 - **Crédito contratado** — soma do crédito das cartas vigentes.
 - **Valor atualizado** — soma do crédito atualizado **dos extratos registrados**. Embaixo aparece quantas cartas têm extrato (ex.: *"1 de 2 com extrato"*); cartas sem extrato não entram na soma.
 - **Contempladas** — e quantas ainda não foram contempladas.
-- **Créditos em análise** — operações de crédito pós-contemplação em análise, liberadas e utilizadas (abre o Motor de apuração).
+- **Créditos em análise** — operações de crédito pós-contemplação em análise, liberadas e utilizadas (abre o Conferência de apuração).
 
 ### 1.2 Atenção necessária
 
@@ -44,7 +44,7 @@ O que precisa de ação, do mais urgente para o menos urgente (faixa vermelha, l
 
 - **Parcelas em atraso** — por carta;
 - **Assembleia em breve** — nos próximos 30 dias;
-- **Contemplações aguardando homologação**;
+- **Contemplações aguardando conclusão da conferência**;
 - **Análise de crédito parada** — sem movimento há mais de 15 dias;
 - **Sem extrato registrado / Valores desatualizados** — sem extrato ou com o último há mais de 60 dias (abre **Extratos e Valores** já na carta);
 - **Papel do PRIMO a confirmar**.
@@ -113,7 +113,7 @@ Histórico dos valores das cartas informados pela administradora ou por outra fo
 
 - **Carta** — escolha a carta no seletor. Em *"Todas as cartas (resumo)"* aparece a lista com o último extrato de cada carta e o botão **Registrar extrato**.
 - **Registrar extrato** — informe a **Data de referência** (não pode ser futura), a **Fonte** (*Extrato da administradora*, *Portal da administradora*, *Declaração da administradora*, *Informado pelo cliente*, *Cálculo interno* ou *Outra fonte*, com detalhe) e o **Grau de confirmação** (*Confirmado*, *Estimado* ou *Pendente de confirmação*). Preencha só os valores que constam na fonte. Valores podem ser digitados como **1.234,56**.
-- **Documento comprobatório** — escolha um documento já enviado ao contrato (em **Consórcios → Contratos → aba Documentos**). Sem documento, o extrato fica marcado *"Sem documento comprobatório"*.
+- **Documento comprobatório** — escolha um documento já enviado ao contrato (na página do contrato → aba **Documentos**, aberta pelo botão **Contrato em Consórcios** da ficha da carta). Sem documento, o extrato fica marcado *"Sem documento comprobatório"*.
 - **Líquido estimado** é o valor informado pela fonte — o sistema não calcula o líquido por conta própria.
 - **Corrigir** — cria um novo extrato que substitui o anterior; é obrigatório explicar o **motivo** (pelo menos 10 caracteres). O anterior continua visível como *"Substituído por correção"*.
 - Uma carta com extratos não pode ser excluída em Consórcios, para preservar o histórico financeiro.
@@ -187,11 +187,11 @@ A situação da validação é calculada sozinha: ata + declaração → *Em val
 
 ## 10. Grupos, Assembleias e Contemplações
 
-Estas três páginas **só acompanham**. Grupos, cotas e assembleias são cadastrados e apurados no **motor de apuração** (Consórcios → Motor de apuração); cada linha tem o botão **Abrir no motor**. Não existe um segundo motor nem sorteio gerado aqui.
+Estas três páginas **só acompanham**. Grupos, cotas e assembleias são cadastrados e apurados no **conferência de apuração** (Consórcios → Conferência de apuração); cada linha tem o botão **Abrir no motor**. Não existe um segundo motor nem sorteio gerado aqui.
 
 - **Grupos e Cotas** — por grupo: cotas, cadastradas, ligadas a cartas, inadimplentes, contempladas e prazo.
-- **Assembleias** — destaque para a **próxima** e a **última** assembleia; para cada uma: total de cotas, aptas pelo cadastro, inadimplentes, contempladas por sorteio e por lance, homologadas, e o **resultado** com fonte, concurso e situação (*Aguardando verificação*, *Verificado*, *Inválido*), se foi coletado da fonte oficial ou informado manualmente, e se tem documento. Resultado não verificado nunca aparece como oficial.
-- **Contemplações** — filtro *Contempladas* / *Todas as cartas*. Cada carta mostra as **8 etapas**: 1 Resultado publicado · 2 Resultado conferido · 3 Contemplação identificada · 4 Contemplação homologada · 5 Crédito disponibilizado · 6 Crédito em análise para utilização · 7 Crédito aprovado para utilização · 8 Crédito utilizado. Verde = concluída; destacada = etapa atual.
+- **Assembleias** — destaque para a **próxima** e a **última** assembleia; para cada uma: total de cotas, aptas pelo cadastro, inadimplentes, contempladas por sorteio e por lance, conferidas, e o **resultado** com fonte, concurso e situação (*Aguardando verificação*, *Verificado*, *Inválido*), se foi coletado da fonte oficial ou informado manualmente, e se tem documento. Resultado não verificado nunca aparece como oficial.
+- **Contemplações** — filtro *Contempladas* / *Todas as cartas*. Cada carta mostra as **8 etapas**: 1 Resultado publicado · 2 Resultado conferido · 3 Contemplação identificada · 4 Contemplação conferida · 5 Crédito disponibilizado · 6 Crédito em análise para utilização · 7 Crédito aprovado para utilização · 8 Crédito utilizado. Verde = concluída; destacada = etapa atual.
 - **Origem** — sempre indicada: *Apuração do motor do PRIMO (conferência)*, que não substitui o resultado da administradora; *Documentada* ou *Confirmada pela administradora*; *Informada pelo vendedor — sem comprovação*; ou *Marcada como contemplada no cadastro do contrato*, quando só o contrato diz isso e ainda falta resultado e documento.
 - Nenhuma data de contemplação é prometida.
 
@@ -199,12 +199,12 @@ Estas três páginas **só acompanham**. Grupos, cotas e assembleias são cadast
 
 ## 11. Pós-Contemplação
 
-Contemplação não é crédito liberado. Esta página acompanha cada carta contemplada até o crédito utilizado, com as **mesmas regras do pós-contemplação do motor de apuração** (não existe um segundo controle).
+Contemplação não é crédito liberado. Esta página acompanha cada carta contemplada até o crédito utilizado, com as **mesmas regras do pós-contemplação do conferência de apuração** (não existe um segundo controle).
 
 - **Em acompanhamento** — situação do crédito (*Documentação pendente*, *Em análise*, *Aprovado*, *Crédito disponível*, *Parcialmente utilizado*, *Utilizado*, *Encerrado*, *Cancelado*), crédito atualizado, lance embutido, **crédito líquido** (atualizado − lance embutido, sempre calculado), utilizado, saldo e pendências. Botão **Abrir acompanhamento**.
 - **Prontas para abrir o acompanhamento** — cotas contempladas adquiridas **confirmadas pela administradora** (declaração vinculada em Documentos). Informe, se quiser, o crédito atualizado (senão vale o da contemplação) e clique **Abrir acompanhamento do crédito**. Os valores vêm da contemplação; a abertura fica no Histórico da carta.
 - **Aguardando confirmação da administradora** — contemplações só informadas ou documentadas, com o atalho **Vincular evidências**.
-- **Homologadas no motor, sem acompanhamento** — o crédito dessas é aberto na assembleia do motor.
+- **Conferidas no motor, sem acompanhamento** — o crédito dessas é aberto na assembleia do motor.
 
 Na página de acompanhamento ficam os **requisitos por etapa** (obrigatório, condicional, recomendado, informativo), as **garantias**, as mudanças de situação, a **utilização do crédito**, amortização e quitação, e a trilha de auditoria.
 
@@ -243,7 +243,7 @@ Escolha uma carta no seletor (ou veja o resumo de todas).
 - **Auditoria de alterações** — cada criação, alteração ou exclusão registrada automaticamente pelo banco nas informações das cartas (carta, extratos, parcelas, contemplação, transferências, documentos, crédito, garantias, Área do Cliente e administradoras), com **quem fez**, **quando** e o **valor anterior → valor novo**. Visível só para **Administrador**, **Gestor** e **Compliance**.
 - Nada nesta página pode ser editado ou apagado. O histórico das cartas é só de inclusão: o banco recusa alterar ou apagar um evento.
 
-O que o sistema **nunca apaga em silêncio**: resultado oficial verificado, contemplação homologada, extratos (correção vira um novo extrato com motivo), transferência concluída, documento de contrato/ata/declaração/aprovação, operação de crédito, movimentos financeiros e o histórico da carta. Exclusões permitidas (ex.: um documento comum) ficam registradas na auditoria com tudo o que existia.
+O que o sistema **nunca apaga em silêncio**: resultado oficial verificado, contemplação conferida, extratos (correção vira um novo extrato com motivo), transferência concluída, documento de contrato/ata/declaração/aprovação, operação de crédito, movimentos financeiros e o histórico da carta. Exclusões permitidas (ex.: um documento comum) ficam registradas na auditoria com tudo o que existia.
 
 ---
 
@@ -256,13 +256,13 @@ Ele só soma cartas que têm extrato registrado. Veja a cobertura embaixo do nú
 Extratos não são apagados. Use **Corrigir** e informe o motivo — o histórico mostra o valor antigo e o corrigido.
 
 **Onde registro parcelas e lances?**
-Em **Consórcios → Contratos** (ou pelo botão **Contrato em Consórcios** na ficha da carta).
+Na página do contrato, pelo botão **Contrato em Consórcios** na ficha da carta. A lista geral fica em **Consórcios → Parcelas** e **Consórcios → Lances**.
 
 **O checklist diz que falta o contrato, mas ele foi enviado em Consórcios.**
 Documentos enviados antes não têm tipo. Em **Documentos**, use **Classificar como… → Contrato**.
 
 **A carta aparece contemplada, mas as etapas 1 e 2 estão em aberto.**
-A contemplação foi marcada só no cadastro do contrato. Registre o resultado no motor de apuração, ou vincule a ata e a declaração da administradora em **Documentos**.
+A contemplação foi marcada só no cadastro do contrato. Registre o resultado no conferência de apuração, ou vincule a ata e a declaração da administradora em **Documentos**.
 
 **Tentei aprovar o crédito e apareceu "A transferência da cota ainda não foi confirmada pela administradora".**
 Na cota contemplada adquirida, o crédito só é do cliente depois da troca de titularidade. Confirme a transferência em **Transferências de Cotas** (com o documento de aprovação) e tente de novo.

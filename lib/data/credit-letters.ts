@@ -386,7 +386,7 @@ export async function getCreditLettersOverview(
     attention.push({
       kind: "homologation",
       severity: "warning",
-      title: `${waitingHomologation.length} ${waitingHomologation.length === 1 ? "contemplação aguardando" : "contemplações aguardando"} homologação`,
+      title: `${waitingHomologation.length} ${waitingHomologation.length === 1 ? "contemplação aguardando" : "contemplações aguardando"} conclusão da conferência`,
       detail: `Cotas ${waitingHomologation.slice(0, 5).map((c) => c.quota_number).join(", ")}${waitingHomologation.length > 5 ? "…" : ""}`,
       href: `/consorcios/motor/assembleias/${waitingHomologation[0].assembly_id}`,
     });

@@ -3,7 +3,7 @@
  * lib/supabase/__tests__/contemplation-journey.test.ts.
  *
  * Junta as duas origens possíveis, sem misturá-las:
- *  - o motor de apuração do PRIMO (conferência: o PRIMO não é a administradora);
+ *  - o conferência de apuração do PRIMO (conferência: o PRIMO não é a administradora);
  *  - a contemplação documentada pela administradora (cota contemplada adquirida).
  * Nunca apresenta resultado manual, estimado ou apenas informado como oficial e
  * nunca promete data de contemplação.
@@ -23,7 +23,7 @@ export const JOURNEY_STAGE_LABEL: Record<JourneyStageKey, string> = {
   published: "Resultado publicado",
   checked: "Resultado conferido",
   identified: "Contemplação identificada",
-  homologated: "Contemplação homologada",
+  homologated: "Contemplação conferida",
   credit_available: "Crédito disponibilizado",
   credit_analysis: "Crédito em análise para utilização",
   credit_approved: "Crédito aprovado para utilização",

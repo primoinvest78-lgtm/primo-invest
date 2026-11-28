@@ -54,8 +54,8 @@ export const ASSEMBLY_STATUS_LABEL: Record<AssemblyStatus, string> = {
   DRAWING: "Apurando",
   DRAW_COMPLETED: "Sorteio apurado",
   BID_PROCESSING: "Lances apurados",
-  HOMOLOGATION: "Em homologação",
-  COMPLETED: "Homologada",
+  HOMOLOGATION: "Em conclusão da conferência",
+  COMPLETED: "Conferida",
   LOCKED: "Travada",
   RETIFIED: "Retificada",
 };

@@ -137,7 +137,9 @@ export function AssemblyWorkspace({
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [replayLottery, setReplayLottery] = useState(false);
   const ruleIsOwnDraw = ws.rule ? ws.rule.source === "OWN_DRAW" : null;
-  const showOwnDraw = Boolean(ws.ownDraw) || ruleIsOwnDraw === true || (ruleIsOwnDraw === null && publishedRules.some((r) => r.source === "OWN_DRAW"));
+  // Sorteio próprio desativado (28/11/2026): a PRIMO INVEST não é administradora.
+  // O painel só aparece para exibir um sorteio antigo, se houver.
+  const showOwnDraw = Boolean(ws.ownDraw);
   const ownDrawDigits = ws.rule?.config.prizeDigits ?? publishedRules.find((r) => r.source === "OWN_DRAW")?.config.prizeDigits ?? 5;
 
   const eligSnap = ws.snapshots.filter((s) => s.kind === "ELIGIBILITY").sort((a, b) => b.sequence - a.sequence)[0];

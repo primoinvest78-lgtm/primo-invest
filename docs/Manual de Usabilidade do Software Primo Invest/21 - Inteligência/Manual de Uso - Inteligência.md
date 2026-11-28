@@ -95,5 +95,5 @@ Não. Ele sai da lista de abertos e pode ser reaberto. Se a situação continuar
 **Por que não há leitura por IA?**
 Porque nenhuma IA foi conectada ainda. O espaço fica reservado ("Em preparação") até os sócios aprovarem a instalação.
 
-**Qual a diferença para a Inteligência do Motor de apuração?**
+**Qual a diferença para a Inteligência do Conferência de apuração?**
 A Inteligência do Motor (em Consórcios) cuida só das assembleias e do crédito de consórcio. Esta Central cobre o relacionamento com todos os clientes.

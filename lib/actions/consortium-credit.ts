@@ -58,78 +58,25 @@ async function loadOp(organizationId: string, id: string) {
   return ws;
 }
 
-/** Abre o direito ao crédito a partir de uma contemplação HOMOLOGADA. */
+/**
+ * Abrir crédito a partir de uma contemplação do motor — DESATIVADO em
+ * 28/11/2026. A apuração da PRIMO INVEST é CONFERÊNCIA, não contemplação
+ * oficial: o crédito só nasce da contemplação documentada pela
+ * administradora (Cartas de Crédito → Contemplações → open_credit_letter_credit).
+ * O banco também recusa (migration 20261128100000).
+ */
 export async function openCreditOperation(
-  contemplationId: string,
-  input: { updatedCredit: number | null; notes: string },
+  _contemplationId: string,
+  _input: { updatedCredit: number | null; notes: string },
 ): Promise<CreditActionResult<{ id: string }>> {
   return run(async () => {
-    const { organizationId, userId } = await guard("operate");
-    const supabase = await createClient();
-    const { data: cont, error } = await supabase
-      .from("consortium_contemplations")
-      .select("id, quota_id, status, credit_amount, bid_id, method")
-      .eq("id", contemplationId)
-      .eq("organization_id", organizationId)
-      .single();
-    if (error) throw error;
-    if (cont.status !== "HOMOLOGATED") return { ok: false, errors: ["Só contemplação homologada gera direito ao crédito."] };
-    if (cont.credit_amount === null) return { ok: false, errors: ["Contemplação sem valor de crédito registrado."] };
-
-    let bidAmount = 0;
-    let embedded = 0;
-    if (cont.bid_id) {
-      const { data: bid, error: bidError } = await supabase
-        .from("consortium_bids")
-        .select("bid_amount, bid_percentage, embedded_amount")
-        .eq("id", cont.bid_id)
-        .single();
-      if (bidError) throw bidError;
-      bidAmount = Number(bid.bid_amount ?? (Number(bid.bid_percentage ?? 0) / 100) * Number(cont.credit_amount));
-      embedded = Number(bid.embedded_amount ?? 0);
-    }
-    const entitlement = computeCreditEntitlement({
-      contractedCredit: Number(cont.credit_amount),
-      updatedCredit: input.updatedCredit,
-      bidAmount,
-      embeddedBidAmount: embedded,
-    });
-
-    let contractId: string | null = null;
-    if (cont.quota_id) {
-      const { data: q } = await supabase.from("consortium_quotas").select("contract_id").eq("id", cont.quota_id).maybeSingle();
-      contractId = (q?.contract_id as string | null) ?? null;
-    }
-
-    const { data, error: insError } = await supabase
-      .from("consortium_credit_operations")
-      .insert({
-        organization_id: organizationId,
-        contemplation_id: contemplationId,
-        quota_id: cont.quota_id,
-        contract_id: contractId,
-        contracted_credit: entitlement.contractedCredit,
-        updated_credit: entitlement.updatedCredit,
-        bid_amount: entitlement.bidAmount,
-        embedded_bid_amount: entitlement.embeddedBidAmount,
-        notes: input.notes.trim() || null,
-        created_by: userId,
-      })
-      .select("id")
-      .single();
-    if (insError) {
-      if (insError.code === "23505") return { ok: false, errors: ["Esta contemplação já tem operação de crédito."] };
-      throw insError;
-    }
-    await bestEffort(supabase.from("consortium_engine_events").insert({
-      organization_id: organizationId,
-      entity_type: "credit_operation",
-      entity_id: data.id,
-      event_type: "CREDIT_OPENED",
-      payload: { contemplationId, ...entitlement },
-    }), "trilha de auditoria do motor");
-    revalidateCredit();
-    return { ok: true, data: { id: data.id as string }, message: entitlement.explanation.join(" ") };
+    await guard("operate");
+    return {
+      ok: false,
+      errors: [
+        "A conferência de apuração não abre crédito. Registre a contemplação documentada pela administradora em Cartas de Crédito → Contemplações.",
+      ],
+    };
   });
 }
 

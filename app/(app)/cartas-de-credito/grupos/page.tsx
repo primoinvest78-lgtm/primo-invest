@@ -18,7 +18,7 @@ export default async function GruposECotasPage() {
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">Grupos e Cotas</h1>
           <p className="mt-2 max-w-2xl text-body text-secondary-foreground/75">
             Grupos acompanhados, quantas cotas têm, quantas estão ligadas a cartas da carteira e a situação delas. Grupos, numeração e cotas
-            são cadastrados no motor de apuração.
+            são cadastrados no conferência de apuração.
           </p>
         </div>
         <BackLink href="/cartas-de-credito" label="Voltar à Visão geral" />
@@ -28,7 +28,7 @@ export default async function GruposECotasPage() {
         <div className="card-premium rounded-2xl p-8 text-center">
           <Layers className="mx-auto mb-2 h-6 w-6 text-card-beige-muted-foreground" />
           <p className="text-body-sm text-card-beige-muted-foreground">
-            Nenhum grupo cadastrado. Cadastre no <Link href="/consorcios/motor" className="font-semibold text-accent hover:underline">motor de apuração</Link>.
+            Nenhum grupo cadastrado. Cadastre no <Link href="/consorcios/motor" className="font-semibold text-accent hover:underline">conferência de apuração</Link>.
           </p>
         </div>
       ) : (

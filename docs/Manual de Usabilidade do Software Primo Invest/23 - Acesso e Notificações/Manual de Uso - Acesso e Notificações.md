@@ -96,7 +96,7 @@ As notificações avisam **o que depende de você**. Clique num aviso para ir di
 - tarefa, lead ou oportunidade **atribuído a você**;
 - documento solicitado **recebido, aprovado ou reprovado**, ou sob sua responsabilidade;
 - pagamento **aguardando revisão** ou com **exceção** (financeiro e operações);
-- consórcios: regra aguardando aprovação, resultado oficial a verificar, assembleia a homologar, retificação, crédito em análise e anomalias críticas (governança);
+- consórcios: regra aguardando aprovação, resultado oficial a verificar, assembleia a conferir, retificação, crédito em análise e anomalias críticas (governança);
 - **Resumo do dia** — suas tarefas atrasadas e as que vencem hoje.
 
 ### 5.2 O sino

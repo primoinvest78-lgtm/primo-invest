@@ -135,7 +135,7 @@ Sem resultados: *"Nenhum lance encontrado."*
 Estatísticas dos lances vencedores registrados: **Contemplações por lance**, **Média vencedora**, **Menor** e **Maior lance vencedor**, com os gráficos **Evolução dos percentuais vencedores** e **Maiores lances vencedores**.
 
 - **Clique numa barra** de "Maiores lances vencedores" para abrir o contrato.
-- **Ver no Motor de apuração →** leva ao Motor.
+- **Ver no Conferência de apuração →** leva ao Motor.
 
 Resultados passados não garantem resultado futuro. Com menos de dois vencedores: *"Histórico insuficiente para análise."*
 

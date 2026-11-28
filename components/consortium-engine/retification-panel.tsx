@@ -20,7 +20,7 @@ const RET_STATUS: Record<string, string> = {
 /**
  * Retificação: ORIGINAL → RETIFICAÇÃO → NOVO RESULTADO. Quem pede não
  * decide (duas pessoas); o original nunca é apagado; o novo resultado
- * ainda passa por homologação.
+ * ainda passa por conclusão da conferência.
  */
 export function RetificationPanel({
   assemblyId,

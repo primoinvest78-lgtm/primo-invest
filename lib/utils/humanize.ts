@@ -210,7 +210,7 @@ const VALUE_LABEL: Record<string, string> = {
   DRAWING: "Apurando",
   DRAW_COMPLETED: "Sorteio apurado",
   BID_PROCESSING: "Lances apurados",
-  HOMOLOGATION: "Em homologação",
+  HOMOLOGATION: "Em conclusão da conferência",
   COMPLETED: "Concluído",
   LOCKED: "Travada",
   RETIFIED: "Retificada",

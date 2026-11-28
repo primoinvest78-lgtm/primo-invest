@@ -200,28 +200,28 @@ export function AssemblySteps({
             <p className="text-xs text-card-beige-muted-foreground">A regra não prevê contemplação por lance.</p>
           )}
           {!bidsEnabled || bidsCount === 0 ? (
-            <ActionButton label="Enviar para homologação" variant="outline" action={() => sendAssemblyToHomologation(assembly.id)} />
+            <ActionButton label="Enviar para conclusão da conferência" variant="outline" action={() => sendAssemblyToHomologation(assembly.id)} />
           ) : null}
         </div>
       );
     case "BID_PROCESSING":
-      return <ActionButton label="Enviar para homologação" action={() => sendAssemblyToHomologation(assembly.id)} />;
+      return <ActionButton label="Enviar para conclusão da conferência" action={() => sendAssemblyToHomologation(assembly.id)} />;
     case "HOMOLOGATION":
     case "RETIFIED":
       return canGovern ? (
         <ActionButton
-          label={s === "RETIFIED" ? "Homologar retificação" : "Homologar resultado"}
-          confirm="Homologar as contemplações apuradas? Isso NÃO libera crédito — abre o direito ao crédito."
+          label={s === "RETIFIED" ? "Concluir conferência da retificação" : "Concluir conferência"}
+          confirm="Concluir a conferência das contemplações apuradas? A conferência não substitui a contemplação oficial: o crédito só é aberto pela contemplação documentada pela administradora."
           action={() => homologateAssembly(assembly.id)}
         />
       ) : (
-        <p className="text-sm">Aguardando homologação por governança (admin, gestor ou compliance).</p>
+        <p className="text-sm">Aguardando a conclusão da conferência por governança (admin, gestor ou compliance).</p>
       );
     case "COMPLETED":
       return canGovern ? (
         <ActionButton label="Travar assembleia" variant="outline" confirm="Travar a assembleia? Depois disso, só retificação." action={() => lockAssembly(assembly.id)} />
       ) : (
-        <p className="text-sm">Homologada.</p>
+        <p className="text-sm">Conferência concluída.</p>
       );
     case "LOCKED":
       return <p className="text-sm">Assembleia travada. Qualquer correção segue pelo fluxo de retificação.</p>;

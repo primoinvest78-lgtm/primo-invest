@@ -38,10 +38,10 @@ Antes de falar do conteúdo do Dashboard, vale conhecer a moldura do sistema. El
 É a lista de todos os módulos do sistema, organizada em grupos:
 
 - **Dashboard**
-- **Treinamento · Roleta** (com a etiqueta *Teste*) — atalho para praticar o sorteio da roleta com um grupo fictício. Veja o manual do **Motor de apuração**.
+- **Treinamento · Roleta** (com a etiqueta *Teste*) — atalho para praticar o sorteio da roleta com um grupo fictício. Veja o manual do **Conferência de apuração**.
 - **Relacionamento:** Painel de Relacionamento, Clientes, Leads, Oportunidades e Tarefas.
 - **Patrimônio:** Visão geral, Investimentos, Contas, Passivos e Metas.
-- **Consórcios:** Contratos, Parcelas, Lances e Motor de apuração.
+- **Consórcios:** Parcelas, Lances e Conferência de apuração. A lista de contratos é a **Carteira de Cartas**, no grupo **Cartas de Crédito**.
 - **Pagamentos**
 - **Documentos:** Cofre digital e Documentos.
 - **Relatórios:** Central de Relatórios e Relatórios gerados.

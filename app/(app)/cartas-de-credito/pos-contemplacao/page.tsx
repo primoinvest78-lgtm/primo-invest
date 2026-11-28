@@ -37,8 +37,8 @@ export default async function PosContemplacaoPage() {
         <div className="card-premium rounded-2xl p-8 text-center">
           <p className="text-body-sm text-card-beige-muted-foreground">
             Nenhuma carta em pós-contemplação. O acompanhamento começa quando a contemplação é confirmada pela administradora (declaração
-            vinculada em <Link href="/cartas-de-credito/documentos" className="font-semibold text-accent hover:underline">Documentos</Link>) ou
-            homologada no motor de apuração.
+            vinculada em <Link href="/cartas-de-credito/documentos" className="font-semibold text-accent hover:underline">Documentos</Link>).
+            A conferência de apuração não abre crédito.
           </p>
         </div>
       ) : null}
@@ -54,7 +54,7 @@ export default async function PosContemplacaoPage() {
                     <p className="text-sm font-bold text-foreground">{letter?.clientName ?? "Sem cliente"}</p>
                     <p className="text-xs text-card-beige-muted-foreground">{letter ? letterLine(letter) : "—"}</p>
                     <p className="mt-1 text-[11px] text-card-beige-muted-foreground">
-                      Origem: {origin === "DOCUMENTED" ? "contemplação confirmada pela administradora" : "contemplação homologada no motor de apuração"}
+                      Origem: {origin === "DOCUMENTED" ? "contemplação confirmada pela administradora" : "contemplação conferida no conferência de apuração"}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -141,7 +141,7 @@ export default async function PosContemplacaoPage() {
 
       {engineWithoutCredit.length ? (
         <section className="space-y-3">
-          <h2 className="text-h2 font-bold text-foreground">Homologadas no motor, sem acompanhamento ({engineWithoutCredit.length})</h2>
+          <h2 className="text-h2 font-bold text-foreground">Conferidas no motor, sem acompanhamento ({engineWithoutCredit.length})</h2>
           <ul className="space-y-2">
             {engineWithoutCredit.map((e) => (
               <li key={e.contemplationId} className="card-premium flex flex-wrap items-center justify-between gap-2 rounded-2xl px-5 py-3">

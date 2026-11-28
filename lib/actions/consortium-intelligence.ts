@@ -360,7 +360,7 @@ export async function autoPrepareAssembly(assemblyId: string): Promise<IntelResu
         if (!r.ok) return stop(r.errors.join(" "), "FAILED");
         steps.push("Apuração do sorteio executada");
       } else {
-        steps.push(`Estado ${s}: próximos passos (lances, homologação) são decisão humana`);
+        steps.push(`Estado ${s}: próximos passos (lances, conclusão da conferência) são decisão humana`);
         await logAutomation(organizationId, "ASSEMBLY_PREPARATION", "MANUAL", "SUCCESS", steps.join(" → "), { assemblyId, steps }, startedAt);
         revalidateIntel();
         revalidatePath(`/consorcios/motor/assembleias/${assemblyId}`);
@@ -382,11 +382,11 @@ export async function generateInternalReport(assemblyId: string): Promise<IntelR
     const d = w.group.numbering.displayDigits;
     const lines = [
       `RELATÓRIO INTERNO — Assembleia nº ${w.assembly.assemblyNumber} · grupo ${w.group.groupCode} (${w.group.administratorName}) · ${w.assembly.assemblyDate}`,
-      `Etapa: ${({ SCHEDULED: "agendada", PREPARING: "em preparação", ELIGIBILITY_LOCKED: "elegibilidade travada", LOTTERY_LOCKED: "resultado travado", DRAW_READY: "pronta para apuração", DRAWING: "apurando", DRAW_COMPLETED: "sorteio apurado", BID_PROCESSING: "lances apurados", HOMOLOGATION: "em homologação", COMPLETED: "homologada", LOCKED: "travada", RETIFIED: "retificada" } as Record<string, string>)[w.assembly.status] ?? w.assembly.status}.`,
+      `Etapa: ${({ SCHEDULED: "agendada", PREPARING: "em preparação", ELIGIBILITY_LOCKED: "elegibilidade travada", LOTTERY_LOCKED: "resultado travado", DRAW_READY: "pronta para apuração", DRAWING: "apurando", DRAW_COMPLETED: "sorteio apurado", BID_PROCESSING: "lances apurados", HOMOLOGATION: "em conclusão da conferência", COMPLETED: "conferida", LOCKED: "travada", RETIFIED: "retificada" } as Record<string, string>)[w.assembly.status] ?? w.assembly.status}.`,
       w.rule ? `Regra: ${w.rule.name} (${w.rule.ruleKey}) v${w.rule.version}. Selo de integridade ${w.rule.ruleHash ? "registrado" : "ausente"}.` : "Regra: não definida.",
       w.lottery ? `Resultado oficial: concurso ${w.lottery.contestNumber} de ${w.lottery.drawDate} — ${w.lottery.prizes.join(" · ")}.` : "Resultado oficial: não travado.",
       a.data.resources ? `Recursos: ${a.data.resources.justification.join(" ")}` : "Recursos: não apurados.",
-      `Contemplações vigentes: ${a.data.activeContemplations.map((c) => `cota ${String(c.quotaNumber).padStart(d, "0")} (${({ DRAW: "sorteio", DRAW_CANCELLED: "sorteio de cancelada", FREE_BID: "lance livre", FIXED_BID: "lance fixo", EMBEDDED_BID: "lance embutido" } as Record<string, string>)[c.method] ?? c.method}, ${({ SELECTED: "apurada", HOMOLOGATED: "homologada", PENDING: "pendente", RETAINED: "retida", RETIRED: "baixada" } as Record<string, string>)[c.status] ?? c.status})`).join("; ") || "nenhuma"}.`,
+      `Contemplações vigentes: ${a.data.activeContemplations.map((c) => `cota ${String(c.quotaNumber).padStart(d, "0")} (${({ DRAW: "sorteio", DRAW_CANCELLED: "sorteio de cancelada", FREE_BID: "lance livre", FIXED_BID: "lance fixo", EMBEDDED_BID: "lance embutido" } as Record<string, string>)[c.method] ?? c.method}, ${({ SELECTED: "apurada", HOMOLOGATED: "conferida", PENDING: "pendente", RETAINED: "retida", RETIRED: "baixada" } as Record<string, string>)[c.status] ?? c.status})`).join("; ") || "nenhuma"}.`,
       a.data.drawRun ? `Cálculo do sorteio nº ${a.data.drawRun.runNumber} gravado com os 5 selos de integridade.` : "",
       `Retificações: ${w.retifications.length}.`,
       `Achados abertos: ${(f.data as unknown[]).length}.`,
