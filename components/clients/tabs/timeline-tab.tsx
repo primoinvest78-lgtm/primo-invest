@@ -29,6 +29,7 @@ import {
   TRANSFER_STATUS_LABEL,
 } from "@/lib/utils/credit-letter-labels";
 import { REQUEST_STATUS_LABEL } from "@/lib/utils/document-center-helpers";
+import { categoryLabel } from "@/lib/utils/document-helpers";
 import { formatCurrencyBRL, formatDateTime } from "@/lib/utils/format";
 
 const INTERACTION_LABEL: Record<string, string> = { call: "Ligação", email: "E-mail", meeting: "Reunião" };
@@ -118,7 +119,7 @@ function describe(e: ClientTimelineEvent): { title: string; detail: string | nul
     case "documento":
       return e.subtype === "solicitado"
         ? { title: `Documento solicitado: ${t}`, detail: e.detail ? REQUEST_STATUS_LABEL[e.detail] ?? e.detail : null }
-        : { title: `Documento enviado: ${t}`, detail: e.detail };
+        : { title: `Documento enviado: ${t}`, detail: e.detail ? categoryLabel(e.detail) : null };
     case "pagamento":
       return { title: `Pagamento conciliado${e.amount ? ` · ${formatCurrencyBRL(e.amount)}` : ""}`, detail: e.detail ? `Conciliação ${e.detail}` : null };
     case "compartilhamento":
