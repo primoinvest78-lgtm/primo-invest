@@ -1,12 +1,13 @@
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
 import { BackLink } from "@/components/ui/back-link";
 import { AccountsView } from "@/components/wealth/accounts-view";
+import { NewAccountDialog } from "@/components/wealth/new-wealth-dialogs";
 import { listClients } from "@/lib/data/clients";
 import { getAccountsDetail } from "@/lib/data/wealth";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function ContasPage() {
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, role } = await requireActiveMembership();
   const [accounts, clients] = await Promise.all([
     getAccountsDetail(organizationId),
     listClients(organizationId),
@@ -27,6 +28,7 @@ export default async function ContasPage() {
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {role !== "viewer" ? <NewAccountDialog clients={clients.map((c) => ({ id: c.id, fullName: c.fullName }))} /> : null}
           <ReportShortcutButton type="patrimonial" label="Relatório patrimonial" />
           <BackLink href="/patrimonio" label="Voltar a Patrimônio" />
         </div>
@@ -35,7 +37,7 @@ export default async function ContasPage() {
       {accounts.length === 0 ? (
         <div className="card-premium rounded-2xl p-8 text-center">
           <p className="text-body-sm text-card-beige-muted-foreground">
-            Nenhuma conta cadastrada.
+            Nenhuma conta cadastrada. Use o botão verde “Nova conta” no topo.
           </p>
         </div>
       ) : (

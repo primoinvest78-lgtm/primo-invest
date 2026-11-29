@@ -44,7 +44,7 @@ Sem prazo definido, a classificação usa só o percentual: 90% ou mais fica *Em
 - **Relatório patrimonial** — abre a **Central de Relatórios** com o relatório patrimonial selecionado.
 - **Voltar a Patrimônio** — retorna à Visão Geral.
 
-Sem nenhuma meta: *"Nenhuma meta cadastrada."*
+Sem nenhuma meta: *"Nenhuma meta cadastrada. Use o botão verde “Nova meta” no topo."*
 
 ### 2.2 Indicadores
 
@@ -147,7 +147,7 @@ Se o cliente desistiu do objetivo, prefira **Cancelar** a meta pelo lápis, para
 ## 6. Perguntas frequentes
 
 **Como cadastro uma meta nova?**
-*Situação atual:* nesta versão não há botão de nova meta nesta tela. As metas chegam por carga de dados; depois você ajusta tudo pelo lápis.
+Botão verde **Nova meta**, no topo da tela Metas: **Nome**, **Tipo** (*Aposentadoria, Reserva de emergência, Compra de bem, Educação, Viagem* ou *Outro*), **Prioridade**, **Valor objetivo**, **Valor já acumulado**, **Prazo** e **Cliente**. Entra como **Ativa** e a página da meta abre. Depois você ajusta tudo pelo lápis.
 
 **Por que uma meta com bom percentual aparece em "Atenção"?**
 Porque o prazo está a 90 dias ou menos e ela ainda não foi concluída — é um lembrete para acompanhar de perto.

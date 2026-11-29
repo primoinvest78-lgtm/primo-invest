@@ -1,12 +1,13 @@
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
 import { BackLink } from "@/components/ui/back-link";
 import { LiabilitiesView } from "@/components/wealth/liabilities-view";
+import { NewLiabilityDialog } from "@/components/wealth/new-wealth-dialogs";
 import { listClients } from "@/lib/data/clients";
 import { getLiabilitiesDetail, getWealthOverview } from "@/lib/data/wealth";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function PassivosPage() {
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, role } = await requireActiveMembership();
   const [liabilities, overview, clients] = await Promise.all([
     getLiabilitiesDetail(organizationId),
     getWealthOverview(organizationId),
@@ -28,6 +29,7 @@ export default async function PassivosPage() {
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {role !== "viewer" ? <NewLiabilityDialog clients={clients.map((c) => ({ id: c.id, fullName: c.fullName }))} /> : null}
           <ReportShortcutButton type="patrimonial" label="Relatório patrimonial" />
           <BackLink href="/patrimonio" label="Voltar a Patrimônio" />
         </div>
@@ -36,7 +38,7 @@ export default async function PassivosPage() {
       {liabilities.length === 0 ? (
         <div className="card-premium rounded-2xl p-8 text-center">
           <p className="text-body-sm text-card-beige-muted-foreground">
-            Nenhum passivo registrado.
+            Nenhum passivo registrado. Use o botão verde “Novo passivo” no topo.
           </p>
         </div>
       ) : (

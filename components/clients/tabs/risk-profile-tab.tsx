@@ -1,13 +1,23 @@
 import { AlertTriangle } from "lucide-react";
 
+import { RiskEvaluationDialog } from "@/components/clients/risk-evaluation-dialog";
 import { Badge } from "@/components/ui/badge";
 import type { ClientProfile } from "@/lib/data/clients";
 import { formatDate } from "@/lib/utils/format";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 
-export function RiskProfileTab({ client }: { client: ClientProfile }) {
-  const sorted = [...client.client_risk_profiles].sort((a, b) =>
-    a.valid_from < b.valid_from ? 1 : -1,
+/** Respostas gravadas pelo questionário (avaliações antigas não têm). */
+function answersOf(data: unknown): { question: string; answer: string }[] {
+  if (!data || typeof data !== "object" || !Array.isArray((data as { answers?: unknown }).answers)) return [];
+  return ((data as { answers: { question?: unknown; answer?: unknown }[] }).answers)
+    .filter((a) => typeof a.question === "string" && typeof a.answer === "string")
+    .map((a) => ({ question: a.question as string, answer: a.answer as string }));
+}
+
+export function RiskProfileTab({ client, canEdit = true }: { client: ClientProfile; canEdit?: boolean }) {
+  // Mais recente primeiro; no mesmo dia, desempata pela hora do registro.
+  const sorted = [...client.client_risk_profiles].sort(
+    (a, b) => b.valid_from.localeCompare(a.valid_from) || b.created_at.localeCompare(a.created_at),
   );
   const current = sorted[0];
   const history = sorted.slice(1);
@@ -16,16 +26,23 @@ export function RiskProfileTab({ client }: { client: ClientProfile }) {
 
   if (!current) {
     return (
-      <div className="card-premium rounded-2xl p-8 text-center">
+      <div className="card-premium flex flex-col items-center gap-3 rounded-2xl p-8 text-center">
         <p className="text-body-sm text-card-beige-muted-foreground">
           Nenhuma avaliação de suitability registrada para este cliente ainda.
         </p>
+        {canEdit ? <RiskEvaluationDialog clientId={client.id} label="Fazer a primeira avaliação" /> : null}
       </div>
     );
   }
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-body-sm text-card-beige-muted-foreground">
+          {isExpired ? "A avaliação vigente venceu — registre uma nova." : "Para atualizar o perfil, registre uma nova avaliação; a atual vai para o histórico."}
+        </p>
+        {canEdit ? <RiskEvaluationDialog clientId={client.id} label={isExpired ? "Reavaliar perfil" : "Nova avaliação de perfil"} /> : null}
+      </div>
       <div
         className={[
           "rounded-2xl border p-5 md:p-6",
@@ -72,6 +89,20 @@ export function RiskProfileTab({ client }: { client: ClientProfile }) {
             <p className="mt-1 text-sm font-medium text-foreground">{current.score ?? "—"}</p>
           </div>
         </div>
+
+        {answersOf(current.questionnaire_data).length > 0 ? (
+          <details className="mt-4 rounded-xl border border-border px-3.5 py-2">
+            <summary className="cursor-pointer text-sm font-semibold text-foreground">Respostas do questionário</summary>
+            <ol className="mt-2 space-y-1.5 text-xs">
+              {answersOf(current.questionnaire_data).map((a, i) => (
+                <li key={i}>
+                  <span className="text-card-beige-muted-foreground">{i + 1}. {a.question}</span>
+                  <span className="block font-semibold text-foreground">{a.answer}</span>
+                </li>
+              ))}
+            </ol>
+          </details>
+        ) : null}
 
         <p className="mt-4 text-xs font-medium text-card-beige-muted-foreground">
           Válido de {formatDate(current.valid_from)}

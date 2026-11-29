@@ -183,7 +183,9 @@ Nas tarefas da linha do tempo, a **lixeira (Excluir tarefa)** remove a tarefa.
 ## 5. Perguntas frequentes
 
 **Onde cadastro um lead novo?**
-*Situação atual:* nesta versão ainda não há um botão para cadastrar lead manualmente pela tela. Se a pessoa já está pronta para virar cliente, cadastre-a direto em **Clientes → Novo cliente**.
+Botão verde **Novo lead**, no topo da tela Leads. Preencha **Nome** (obrigatório), **E-mail** e/ou **Telefone / WhatsApp** (pelo menos um dos dois), **Origem** (*Indicação, Site, WhatsApp, Campanha, Evento, Redes sociais* ou *Outro*), **Responsável**, **Interesse**, **Produto de interesse**, **Patrimônio estimado**, **Objetivo** e **Observações**, e clique em **Cadastrar lead**. O lead entra na esteira como **Novo** e a ficha dele abre em seguida. Se já existir um lead **em aberto** com o mesmo e-mail, o sistema avisa e não duplica. Perfil Visualizador não vê o botão.
+
+Se a pessoa já está pronta para virar cliente, pode cadastrá-la direto em **Clientes → Novo cliente**.
 
 **Arrastei o lead para a coluna errada. E agora?**
 Basta arrastá-lo de volta para a coluna certa. Cada mudança fica registrada no histórico do lead.

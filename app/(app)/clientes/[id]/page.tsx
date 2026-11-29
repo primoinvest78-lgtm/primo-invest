@@ -84,7 +84,7 @@ export default async function ClientProfilePage({
         </div>
       </section>
 
-      <ClientProfileTabs client={client} organizationId={organizationId} wealthHistory={wealthHistory} timeline={timeline} />
+      <ClientProfileTabs client={client} organizationId={organizationId} wealthHistory={wealthHistory} timeline={timeline} canEdit={role !== "viewer"} />
     </div>
   );
 }

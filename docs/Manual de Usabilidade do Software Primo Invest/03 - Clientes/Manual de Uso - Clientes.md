@@ -299,7 +299,17 @@ Mostra a avaliação de perfil de investidor (suitability) mais recente:
 
 Se o cliente ainda não foi avaliado, aparece *"Nenhuma avaliação de suitability registrada para este cliente ainda."*
 
-*Situação atual:* nesta versão, a aba é somente para consulta — o registro de uma nova avaliação ainda não está disponível na tela.
+**Registrar uma avaliação:** botão verde **Nova avaliação de perfil** (ou **Fazer a primeira avaliação** / **Reavaliar perfil**). Abre o questionário de suitability da Primo Invest com **8 perguntas** (objetivo, horizonte, reação a uma queda de 10%, experiência, parcela do patrimônio, necessidade de liquidez, renda e reserva, conhecimento). Cada resposta vale de 0 a 3 pontos; a **nota** vai de 0 a 100 e define o perfil:
+
+| Nota | Perfil |
+|---|---|
+| até 34 | **Conservador** |
+| 35 a 64 | **Moderado** |
+| 65 a 100 | **Arrojado** |
+
+O resultado aparece assim que todas as perguntas são respondidas. Escolha a **validade** (6, 12 ou 24 meses) e, se quiser, uma observação, e clique em **Registrar avaliação**. A nota é recalculada no servidor a partir das respostas. A avaliação anterior **não é apagada**: vai para o **Histórico de avaliações**. As respostas ficam guardadas e aparecem em **Respostas do questionário**, na avaliação vigente.
+
+*Importante:* é o questionário interno da casa. As exigências regulatórias e a validade adotada devem ser conferidas pelo compliance/jurídico.
 
 #### Aba "Metas Financeiras"
 
@@ -384,6 +394,7 @@ O botão verde **Compartilhar** fica no cabeçalho da ficha. Ele monta uma mensa
 
 **Encontrar os clientes com perfil de investidor vencido**
 1. Na lista, observe a coluna **Perfil de Investidor**: os vencidos aparecem com a etiqueta vermelha **"Vencido"**.
+2. Abra o cliente → aba **Perfil de Investidor** → **Reavaliar perfil**.
 
 ---
 
@@ -409,5 +420,5 @@ O botão só abre o WhatsApp com a mensagem pronta. O envio acontece quando voc�
 ## 7. Situação atual desta versão (resumo)
 
 - Os dados cadastrais principais podem ser **editados**, com motivo quando for correção (seção 4.1.1). Ainda **não é possível excluir** um cliente, nem editar endereços e contatos adicionais por esta janela.
-- A aba **Perfil de Investidor** é somente para consulta.
-- Algumas confirmações de exclusão (documentos e membros da família) usam a janela de confirmação do próprio navegador.
+- A aba **Perfil de Investidor** registra novas avaliações pelo questionário (desde 29/11/2026).
+- As confirmações de exclusão (documentos e membros da família) aparecem na própria tela, com os botões **Excluir/Remover** e **Cancelar**.

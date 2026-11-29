@@ -16,12 +16,15 @@ export function ClientProfileTabs({
   organizationId,
   wealthHistory,
   timeline,
+  canEdit = true,
 }: {
   client: ClientProfile;
   organizationId: string;
   wealthHistory: WealthHistoryPoint[];
   /** Linha do tempo única (Etapa 3b). */
   timeline: ClientTimelineEvent[];
+  /** Visualizador é só leitura: não vê botões de registro. */
+  canEdit?: boolean;
 }) {
   return (
     <Tabs defaultValue="overview">
@@ -43,7 +46,7 @@ export function ClientProfileTabs({
         <HouseholdTab client={client} />
       </TabsContent>
       <TabsContent value="risk" className="mt-5">
-        <RiskProfileTab client={client} />
+        <RiskProfileTab client={client} canEdit={canEdit} />
       </TabsContent>
       <TabsContent value="goals" className="mt-5">
         <GoalsTab client={client} />

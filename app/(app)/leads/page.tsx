@@ -1,12 +1,14 @@
 import { BackButton } from "@/components/ui/back-button";
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
 import { LeadsView } from "@/components/leads/leads-view";
+import { NewLeadDialog } from "@/components/leads/new-lead-dialog";
+import { getTeamDirectory } from "@/lib/data/credit-letters";
 import { listLeads } from "@/lib/data/leads";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function LeadsPage() {
-  const { organizationId } = await requireActiveMembership();
-  const leads = await listLeads(organizationId);
+  const { organizationId, role } = await requireActiveMembership();
+  const [leads, team] = await Promise.all([listLeads(organizationId), getTeamDirectory(organizationId)]);
 
   return (
     <div className="space-y-6">
@@ -23,6 +25,7 @@ export default async function LeadsPage() {
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {role !== "viewer" ? <NewLeadDialog team={team} /> : null}
           <ReportShortcutButton type="operacional" label="Relatório operacional" />
         </div>
       </section>

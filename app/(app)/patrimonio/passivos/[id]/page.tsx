@@ -76,7 +76,7 @@ export default async function LiabilityDetailPage({
           <BackLink href="/patrimonio/passivos" label="Voltar a Passivos" />
           <div className="flex items-center gap-3">
             <Badge variant={liability.status === "active" ? "default" : "outline"}>
-              {liability.status === "active" ? "Ativo" : "Inativo"}
+              {liability.status === "active" ? "Ativo" : liability.status === "paid" ? "Quitado" : liability.status === "cancelled" ? "Cancelado" : liability.status}
             </Badge>
             <div className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1">
               <LiabilityEditDialog liability={liability} clients={clients.map((c) => ({ id: c.id, fullName: c.fullName }))} />

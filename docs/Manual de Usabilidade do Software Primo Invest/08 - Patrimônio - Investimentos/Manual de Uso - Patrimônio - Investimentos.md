@@ -109,7 +109,7 @@ Para fechar a janela, clique no **X** ou fora dela.
 ## 4. Perguntas frequentes
 
 **Como cadastro um investimento novo?**
-*Situação atual:* nesta versão não há tela de cadastro de posições. As posições chegam pelas integrações com instituições (módulo **Integrações**) ou por carga de dados.
+Botão verde **Nova posição**, no topo desta tela (ou na página de uma conta, já com a conta escolhida). Escolha a **Conta** e o **Produto** — ou deixe *Produto novo* e informe **nome**, **tipo** (*Renda Fixa, Renda Variável, Fundos, Previdência, Saldo em conta* ou *Outro*) e **emissor/gestor**. Depois **Quantidade**, **Preço médio**, **Preço atual** (todos opcionais), **Valor atual** e **Data de referência**. Sem valor atual, o sistema usa quantidade × preço atual; sem data, vale hoje; sem quantidade, fica 0 (não informada). As posições também podem chegar pelas integrações, quando existirem conectores.
 
 **Por que o "Resultado" está negativo?**
 Porque o valor atual da posição está abaixo do valor investido.

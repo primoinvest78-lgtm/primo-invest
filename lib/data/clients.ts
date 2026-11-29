@@ -20,14 +20,14 @@ type RawClientListRow = {
   financial_accounts: { holdings: { valuation: number | null }[] }[];
   consortium_contracts: { credit_amount: number | null; status: string }[];
   liabilities: { outstanding_amount: number | null; status: string }[];
-  client_risk_profiles: { valid_from: string; valid_until: string | null }[];
+  client_risk_profiles: { valid_from: string; valid_until: string | null; created_at?: string }[];
 };
 
 function resolveRiskStatus(
-  profiles: { valid_from: string; valid_until: string | null }[],
+  profiles: { valid_from: string; valid_until: string | null; created_at?: string }[],
 ): "vigente" | "vencido" | "inexistente" {
   if (profiles.length === 0) return "inexistente";
-  const latest = [...profiles].sort((a, b) => (a.valid_from < b.valid_from ? 1 : -1))[0];
+  const latest = [...profiles].sort((a, b) => b.valid_from.localeCompare(a.valid_from) || (b.created_at ?? "").localeCompare(a.created_at ?? ""))[0];
   if (latest.valid_until && latest.valid_until < todayInBrasilia()) {
     return "vencido";
   }
@@ -47,7 +47,7 @@ export async function listClients(organizationId: string): Promise<ClientListIte
       financial_accounts(holdings(valuation)),
       consortium_contracts(credit_amount, status),
       liabilities(outstanding_amount, status),
-      client_risk_profiles(valid_from, valid_until)
+      client_risk_profiles(valid_from, valid_until, created_at)
     `,
     )
     .eq("organization_id", organizationId)

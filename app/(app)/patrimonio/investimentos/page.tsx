@@ -1,14 +1,17 @@
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
 import { BackLink } from "@/components/ui/back-link";
 import { InvestmentsView } from "@/components/wealth/investments-view";
+import { NewHoldingDialog } from "@/components/wealth/new-wealth-dialogs";
+import { getHoldingOptions } from "@/lib/data/wealth-options";
 import { getInvestmentsDetail, getWealthHistory } from "@/lib/data/wealth";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function InvestimentosPage() {
-  const { organizationId } = await requireActiveMembership();
-  const [holdings, history] = await Promise.all([
+  const { organizationId, role } = await requireActiveMembership();
+  const [holdings, history, options] = await Promise.all([
     getInvestmentsDetail(organizationId),
     getWealthHistory(organizationId),
+    getHoldingOptions(organizationId),
   ]);
 
   return (
@@ -25,6 +28,7 @@ export default async function InvestimentosPage() {
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {role !== "viewer" ? <NewHoldingDialog accounts={options.accounts} products={options.products} /> : null}
           <ReportShortcutButton type="investimentos" label="Relatório da carteira" />
           <BackLink href="/patrimonio" label="Voltar a Patrimônio" />
         </div>

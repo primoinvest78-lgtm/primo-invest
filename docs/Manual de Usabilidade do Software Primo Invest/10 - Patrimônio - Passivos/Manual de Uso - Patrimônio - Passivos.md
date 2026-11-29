@@ -73,7 +73,7 @@ Avisos coloridos que aparecem só quando se aplicam. **Cada aviso tem o botão "
 - **Buscar** — parte do nome, da categoria ou do cliente.
 - **Categoria** — só uma categoria.
 - **Cliente** — só os passivos de um cliente (ou *Sem cliente vinculado*).
-- **Status** — *Ativos*, *Inativos* ou *Todos*.
+- **Status** — *Todos*, *Ativos*, *Quitados* ou *Cancelados*.
 - **Limpar filtros** — aparece quando algum filtro está ativo.
 
 ### 2.6 Tabela de passivos
@@ -126,7 +126,7 @@ Clique no **lápis**. Abre a janela **"Editar passivo"** com:
 - **Parcela mensal**;
 - **Taxa de juros (% a.m.)**;
 - **Titular** — o cliente, ou *Sem cliente vinculado*;
-- **Status** — *Ativo* ou *Inativo*.
+- **Status** — *Ativo*, *Quitado* ou *Cancelado*. (Até 29/11/2026 a tela oferecia "Inativo", que o banco recusava — corrigido.)
 
 Clique em **Salvar** (mostra *"Salvando..."* enquanto grava).
 
@@ -139,14 +139,14 @@ Clique na **lixeira**. A janela **"Excluir passivo"** avisa que o registro será
 - **Excluir permanentemente** — confirma.
 - **Cancelar** — desiste.
 
-Um passivo quitado deve ficar **Inativo**, não ser excluído, para manter o histórico do cliente.
+Um passivo pago deve ficar **Quitado**, não ser excluído, para manter o histórico do cliente.
 
 ---
 
 ## 6. Perguntas frequentes
 
 **Como cadastro um passivo novo?**
-*Situação atual:* nesta versão não há botão de novo passivo nesta tela. Os passivos chegam pelas integrações ou por carga de dados; depois você pode corrigir qualquer campo pelo lápis.
+Botão verde **Novo passivo**, no topo da tela Passivos: **Descrição**, **Tipo** (*Financiamento, Empréstimo, Cartão de crédito, Consórcio* ou *Outro*), **Saldo devedor**, **Parcela mensal**, **Taxa de juros (% ao mês)**, **Vencimento final** e **Titular**. Entra como **Ativo** e a página do passivo abre. Depois você corrige qualquer campo pelo lápis.
 
 **Qual a diferença entre "Em atenção" e "Próximos do vencimento"?**
 "Próximos do vencimento" olha só a data: vence em até 180 dias. "Em atenção" é mais restrito e mais amplo ao mesmo tempo: vence em até 90 dias, ou não está ativo, ou está a 3 meses ou menos da quitação.

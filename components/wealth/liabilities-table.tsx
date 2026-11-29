@@ -140,7 +140,7 @@ export function LiabilitiesTable({
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <Badge variant={liability.status === "active" ? "default" : "outline"}>
-                          {liability.status === "active" ? "Ativo" : "Inativo"}
+                          {liability.status === "active" ? "Ativo" : liability.status === "paid" ? "Quitado" : liability.status === "cancelled" ? "Cancelado" : liability.status}
                         </Badge>
                         {needsAttention ? <Badge variant="destructive">Atenção</Badge> : null}
                       </div>

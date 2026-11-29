@@ -1,12 +1,13 @@
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
 import { BackLink } from "@/components/ui/back-link";
 import { GoalsView } from "@/components/wealth/goals-view";
+import { NewGoalDialog } from "@/components/wealth/new-wealth-dialogs";
 import { listClients } from "@/lib/data/clients";
 import { getGoalsDetail } from "@/lib/data/wealth";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function MetasPage() {
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, role } = await requireActiveMembership();
   const [goals, clients] = await Promise.all([
     getGoalsDetail(organizationId),
     listClients(organizationId),
@@ -27,6 +28,7 @@ export default async function MetasPage() {
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {role !== "viewer" ? <NewGoalDialog clients={clients.map((c) => ({ id: c.id, fullName: c.fullName }))} /> : null}
           <ReportShortcutButton type="patrimonial" label="Relatório patrimonial" />
           <BackLink href="/patrimonio" label="Voltar a Patrimônio" />
         </div>
@@ -34,7 +36,7 @@ export default async function MetasPage() {
 
       {goals.length === 0 ? (
         <div className="card-premium rounded-2xl p-8 text-center">
-          <p className="text-body-sm text-card-beige-muted-foreground">Nenhuma meta cadastrada.</p>
+          <p className="text-body-sm text-card-beige-muted-foreground">Nenhuma meta cadastrada. Use o botão verde “Nova meta” no topo.</p>
         </div>
       ) : (
         <GoalsView goals={goals} clients={clients.map((c) => ({ id: c.id, fullName: c.fullName }))} />

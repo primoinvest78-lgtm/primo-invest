@@ -7,6 +7,8 @@ import { AccountDeleteDialog } from "@/components/wealth/account-delete-dialog";
 import { AccountEditDialog } from "@/components/wealth/account-edit-dialog";
 import { AccountHoldingsTable } from "@/components/wealth/account-holdings-table";
 import { AccountMovementsTable } from "@/components/wealth/account-movements-table";
+import { NewHoldingDialog } from "@/components/wealth/new-wealth-dialogs";
+import { getHoldingOptions } from "@/lib/data/wealth-options";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { WealthEvolutionSection } from "@/components/wealth/wealth-evolution-section";
 import { listClients } from "@/lib/data/clients";
@@ -45,17 +47,18 @@ export default async function AccountDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, role } = await requireActiveMembership();
   const account = await getAccountDetail(organizationId, id);
 
   if (!account) {
     notFound();
   }
 
-  const [movements, history, clients] = await Promise.all([
+  const [movements, history, clients, options] = await Promise.all([
     getAccountMovements(organizationId, id),
     getAccountHistory(organizationId, id),
     listClients(organizationId),
+    getHoldingOptions(organizationId),
   ]);
 
   const { balance, investedBalance, liquidBalance } = computeAccountBalances(account);
@@ -118,7 +121,10 @@ export default async function AccountDetailPage({
       ) : null}
 
       <div>
-        <h3 className="mb-3 text-h2 font-bold text-foreground">Investimentos vinculados</h3>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-h2 font-bold text-foreground">Investimentos vinculados</h3>
+          {role !== "viewer" ? <NewHoldingDialog accounts={options.accounts} products={options.products} fixedAccountId={account.id} /> : null}
+        </div>
         <AccountHoldingsTable holdings={account.holdings} accountId={account.id} clientId={account.clientId} />
       </div>
 

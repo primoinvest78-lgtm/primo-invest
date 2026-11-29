@@ -35,7 +35,7 @@ Aqui você acompanha:
 - **Relatório patrimonial** — abre a **Central de Relatórios** com o relatório patrimonial já selecionado.
 - **Voltar a Patrimônio** — retorna à Visão Geral de Patrimônio.
 
-Se ainda não houver nenhuma conta, a tela mostra apenas *"Nenhuma conta cadastrada."*
+Se ainda não houver nenhuma conta, a tela mostra *"Nenhuma conta cadastrada. Use o botão verde “Nova conta” no topo."*
 
 ### 2.2 Indicadores
 
@@ -185,7 +185,7 @@ Use a exclusão só para registros criados por engano. Uma conta encerrada deve 
 ## 6. Perguntas frequentes
 
 **Como cadastro uma conta nova?**
-*Situação atual:* nesta versão não há botão de nova conta nesta tela. As contas chegam pelas integrações com instituições (módulo **Integrações**) ou por carga de dados.
+Botão verde **Nova conta**, no topo da tela Contas: **Nome da conta**, **Instituição**, **Tipo** (*Conta corrente, Poupança, Conta de investimento, Previdência* ou *Outro*) e **Titular** (cliente). Ao cadastrar, a página da conta abre. **O saldo da conta é a soma das posições dela**: para registrar o saldo de uma conta corrente, use **Nova posição** na página da conta com o tipo de produto *Saldo em conta*; para investimentos, uma posição por produto.
 
 **Por que uma conta aparece com "Atenção"?**
 Porque está inativa, sem atualização há mais de 90 dias ou com cadastro incompleto. Abra a conta, corrija o que falta pelo lápis e ela sai da lista.

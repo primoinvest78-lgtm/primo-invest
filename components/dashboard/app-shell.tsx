@@ -138,7 +138,7 @@ export function AppShell({
     <div className="min-h-screen w-full bg-background text-foreground">
       <div className="flex min-h-screen w-full">
         {/* SIDEBAR */}
-        <aside className="hidden w-[272px] shrink-0 flex-col border-r border-secondary-foreground/10 bg-secondary lg:flex">
+        <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col self-start border-r border-secondary-foreground/10 bg-secondary lg:flex">
           <div className="flex h-[76px] shrink-0 items-center border-b border-secondary-foreground/10 px-6">
             <BrandMark />
           </div>

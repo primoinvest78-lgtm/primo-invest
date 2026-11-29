@@ -141,7 +141,9 @@ export function LiabilityEditDialog({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="active">Ativo</SelectItem>
-              <SelectItem value="inactive">Inativo</SelectItem>
+              {/* O banco aceita só ativo, quitado e cancelado ("Inativo" era recusado). */}
+              <SelectItem value="paid">Quitado</SelectItem>
+              <SelectItem value="cancelled">Cancelado</SelectItem>
             </SelectContent>
           </Select>
 
