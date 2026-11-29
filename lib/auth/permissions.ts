@@ -1,5 +1,5 @@
 /**
- * Permissões da PRIMO INVEST (Etapa 2d) — a matriz da Administração
+ * Permissões da Primo Invest (Etapa 2d) — a matriz da Administração
  * (role_permissions) é a FONTE ÚNICA. O banco aplica as mesmas permissões
  * com has_permission(); o app só as consulta para mostrar ou esconder
  * botões e dar mensagens claras. Lista carregada uma vez por requisição em

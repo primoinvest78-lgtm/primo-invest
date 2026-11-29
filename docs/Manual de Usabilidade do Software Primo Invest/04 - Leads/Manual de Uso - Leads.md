@@ -8,7 +8,7 @@
 
 ## 1. Para que serve o módulo Leads
 
-Um **lead** é uma pessoa que demonstrou interesse nos produtos e serviços da PRIMO INVEST, mas **ainda não é cliente**. Pode ser alguém que pediu informações, foi indicado por outro cliente ou chegou por uma campanha.
+Um **lead** é uma pessoa que demonstrou interesse nos produtos e serviços da Primo Invest, mas **ainda não é cliente**. Pode ser alguém que pediu informações, foi indicado por outro cliente ou chegou por uma campanha.
 
 O módulo Leads é a **esteira de captação**: ele acompanha cada lead desde o primeiro contato até o momento em que ele vira cliente (ou desiste).
 

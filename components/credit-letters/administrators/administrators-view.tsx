@@ -79,7 +79,7 @@ function AdministratorDialog({
             <Textarea name="notes" rows={2} defaultValue={editing?.notes ?? ""} />
           </Field>
           <p className="text-[11px] text-card-beige-muted-foreground">
-            A administradora é quem administra os grupos. O PRIMO não é apresentado como administradora.
+            A administradora é quem administra os grupos. A Primo Invest não é apresentado como administradora.
           </p>
           {error ? <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-foreground" role="alert">{error}</p> : null}
           <DialogFooter>

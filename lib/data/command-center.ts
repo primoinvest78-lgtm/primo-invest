@@ -10,7 +10,7 @@ import { daysFromToday, isEffectivelyOverdue } from "@/lib/utils/installment-hel
 
 /**
  * Centro de comando (Etapa 3a) — o Painel passa a enxergar a operação da
- * PRIMO INVEST. Nada é recalculado aqui: cada número vem do MESMO leitor
+ * Primo Invest. Nada é recalculado aqui: cada número vem do MESMO leitor
  * que o módulo de origem usa (Cartas de Crédito, Parcelas, Pagamentos,
  * Documentos), para o Painel nunca divergir da tela do módulo.
  */

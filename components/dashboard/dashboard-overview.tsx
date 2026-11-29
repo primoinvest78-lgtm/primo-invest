@@ -146,7 +146,7 @@ export function DashboardOverview({ data, command }: { data: DashboardData; comm
         </Link>
       </motion.section>
 
-      {/* CENTRO DE COMANDO — a operação da PRIMO INVEST (Etapa 3a) */}
+      {/* CENTRO DE COMANDO — a operação da Primo Invest (Etapa 3a) */}
       <CommandCenter data={command} />
 
       {/* KPI GRID — relacionamento e patrimônio */}

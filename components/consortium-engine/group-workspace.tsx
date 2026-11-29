@@ -144,7 +144,7 @@ export function GroupWorkspace({
             )}
             {quotas.length < group.quotaCount ? (
               <p className="mt-1 text-xs text-card-beige-muted-foreground">
-                {group.quotaCount - quotas.length} número(s) sem dado. Normal quando o PRIMO acompanha só as cotas dos clientes — a
+                {group.quotaCount - quotas.length} número(s) sem dado. Normal quando a Primo Invest acompanha só as cotas dos clientes — a
                 apuração fica como conferência (base parcial) conforme a política da regra.
               </p>
             ) : null}

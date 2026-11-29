@@ -1055,14 +1055,14 @@ export async function lockAssemblyLottery(assemblyId: string, lotteryResultId: s
 /**
  * SORTEIO PRÓPRIO (roleta) — DESATIVADO em 28/11/2026.
  *
- * A PRIMO INVEST não é administradora de consórcio: quem sorteia é a
+ * A Primo Invest não é administradora de consórcio: quem sorteia é a
  * administradora (ou a Loteria Federal). Aqui o resultado é só CONFERIDO.
  * As funções continuam existindo para não quebrar a tela, mas recusam; o
  * banco também recusa (migration 20261128100000). O aprendizado continua
  * em Treinamento · Roleta, que não grava nada.
  */
 const OWN_DRAW_DISABLED =
-  "Sorteio próprio desativado: a PRIMO INVEST não é administradora. O resultado vem da administradora ou da Loteria Federal; aqui ele é só conferido. Para aprender, use Treinamento · Roleta.";
+  "Sorteio próprio desativado: a Primo Invest não é administradora. O resultado vem da administradora ou da Loteria Federal; aqui ele é só conferido. Para aprender, use Treinamento · Roleta.";
 
 export async function commitOwnDraw(_assemblyId: string): Promise<ActionResult> {
   return run(async () => {

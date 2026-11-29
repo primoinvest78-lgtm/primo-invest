@@ -97,7 +97,7 @@ const TOOLTIP_STYLE = { borderRadius: 14, border: "1px solid var(--border)", bac
 const TICK = { fill: "var(--card-beige-muted-foreground)", fontSize: 11 };
 
 /**
- * Centro de comando (Etapa 3a): a operação da PRIMO INVEST no Painel —
+ * Centro de comando (Etapa 3a): a operação da Primo Invest no Painel —
  * cartas, parcelas, pagamentos e documentos — e uma lista única do que
  * precisa de atenção agora, de todos os módulos, por gravidade.
  */
@@ -164,7 +164,7 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
         <div>
           <p className="text-label font-bold uppercase text-primary">Centro de comando</p>
           <h2 id="command-center-title" className="mt-1 text-h2 font-bold text-foreground">
-            O que está acontecendo na PRIMO INVEST
+            O que está acontecendo na Primo Invest
           </h2>
         </div>
         <span className="text-caption text-card-beige-muted-foreground">Números iguais aos de cada módulo · clique para abrir</span>

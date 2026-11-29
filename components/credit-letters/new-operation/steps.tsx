@@ -138,7 +138,7 @@ export function StepType({ form, set, team }: StepProps & { team: TeamMember[] }
       <div className="grid gap-3 sm:grid-cols-2">
         <ChoiceField form={form} set={set} name="originChannel" label="Origem *" emptyLabel="Escolha" options={choiceOptions(ORIGIN_CHANNEL_LABEL, SELECTABLE_ORIGIN_CHANNELS)} />
         <TextField form={form} set={set} name="originDetails" label="Detalhe da origem" placeholder="Ex.: nome de quem indicou ou da campanha" />
-        <ChoiceField form={form} set={set} name="primoRole" label="Papel do PRIMO nesta operação" options={choiceOptions(PRIMO_ROLE_LABEL, SELECTABLE_PRIMO_ROLES)} />
+        <ChoiceField form={form} set={set} name="primoRole" label="Papel da Primo Invest nesta operação" options={choiceOptions(PRIMO_ROLE_LABEL, SELECTABLE_PRIMO_ROLES)} />
         <ChoiceField
           form={form}
           set={set}
@@ -148,7 +148,7 @@ export function StepType({ form, set, team }: StepProps & { team: TeamMember[] }
           options={team.map((m) => [m.id, m.fullName])}
         />
       </div>
-      <TextField form={form} set={set} name="primoRoleDetails" label="Observação sobre o papel do PRIMO" placeholder="Opcional" />
+      <TextField form={form} set={set} name="primoRoleDetails" label="Observação sobre o papel da Primo Invest" placeholder="Opcional" />
     </div>
   );
 }
@@ -332,7 +332,7 @@ export function StepReview({
         <Row label="Cliente" value={clients.find((c) => c.id === p.clientId)?.fullName} />
         <Row label="Tipo" value={OPERATION_TYPE_LABEL[p.operationType]} />
         <Row label="Origem" value={p.originChannel ? ORIGIN_CHANNEL_LABEL[p.originChannel] : null} />
-        <Row label="Papel do PRIMO" value={PRIMO_ROLE_LABEL[p.primoRole]} />
+        <Row label="Papel da Primo Invest" value={PRIMO_ROLE_LABEL[p.primoRole]} />
         <Row label="Responsável" value={team.find((m) => m.id === p.responsibleId)?.fullName ?? "Sem responsável"} />
       </div>
       <div className="rounded-xl border border-black/10 p-4">

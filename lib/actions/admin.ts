@@ -16,8 +16,8 @@ function revalidateAdmin() {
 
 const FRIENDLY_ERROR: Record<string, string> = {
   not_found: "Registro não encontrado.",
-  already_member: "Essa pessoa já faz parte da equipe da PRIMO INVEST.",
-  last_admin: "Não é possível remover o último Administrador ativo da PRIMO INVEST.",
+  already_member: "Essa pessoa já faz parte da equipe da Primo Invest.",
+  last_admin: "Não é possível remover o último Administrador ativo da Primo Invest.",
   admin_not_temporary: "Administrador não pode ter acesso provisório. Escolha outro perfil ou acesso permanente.",
 };
 

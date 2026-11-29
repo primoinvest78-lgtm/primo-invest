@@ -3,7 +3,7 @@
  * lib/supabase/__tests__/contemplation-journey.test.ts.
  *
  * Junta as duas origens possíveis, sem misturá-las:
- *  - o conferência de apuração do PRIMO (conferência: o PRIMO não é a administradora);
+ *  - o conferência de apuração da Primo Invest (conferência: a Primo Invest não é a administradora);
  *  - a contemplação documentada pela administradora (cota contemplada adquirida).
  * Nunca apresenta resultado manual, estimado ou apenas informado como oficial e
  * nunca promete data de contemplação.
@@ -119,7 +119,7 @@ export function contemplationJourney(input: JourneyInput): JourneyResult {
         ? "Informada pelo vendedor — sem comprovação"
         : "Documentada pela administradora"
     : engineValid
-      ? `Apuração do motor do PRIMO (conferência${engine.lotterySource ? ` · ${engine.lotterySource}` : ""}) — não substitui o resultado da administradora`
+      ? `Apuração do motor da Primo Invest (conferência${engine.lotterySource ? ` · ${engine.lotterySource}` : ""}) — não substitui o resultado da administradora`
       : onlyMarked
         ? "Marcada como contemplada no cadastro do contrato — sem resultado do motor nem documento da administradora"
         : "Sem contemplação registrada";

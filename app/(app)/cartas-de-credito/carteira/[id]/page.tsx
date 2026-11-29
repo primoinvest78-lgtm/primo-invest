@@ -200,14 +200,14 @@ export default async function CartaDetailPage({
                     />
                     <InfoField label="Responsável" value={letter.responsibleName ?? "Sem responsável"} />
                     <InfoField
-                      label="Papel do PRIMO"
+                      label="Papel da Primo Invest"
                       value={`${labelOf(PRIMO_ROLE_LABEL, letter.primoRole)}${letter.primoRoleDetails ? ` · ${letter.primoRoleDetails}` : ""}`}
                     />
                     <InfoField label="Índice de reajuste" value={letter.adjustmentIndex} />
                     <InfoField label="Identificação da cota" value={letter.quotaIdentifier} />
                   </div>
                   <p className="mt-4 text-[11px] text-card-beige-muted-foreground">
-                    O PRIMO não é apresentado como administradora: quem administra o grupo é {letter.administratorName ?? "a administradora informada no contrato"}.
+                    A Primo Invest não é apresentado como administradora: quem administra o grupo é {letter.administratorName ?? "a administradora informada no contrato"}.
                   </p>
                 </section>
 
@@ -266,7 +266,7 @@ export default async function CartaDetailPage({
                   </div>
                   <JourneySteps journey={row.journey} />
                   <p className="text-xs text-card-beige-muted-foreground">Origem: <strong className="text-foreground">{row.journey.origin}</strong></p>
-                  <p className="text-[11px] text-card-beige-muted-foreground">Nenhuma data de contemplação é prometida. A apuração do motor do PRIMO é conferência e não substitui o resultado da administradora.</p>
+                  <p className="text-[11px] text-card-beige-muted-foreground">Nenhuma data de contemplação é prometida. A apuração do motor da Primo Invest é conferência e não substitui o resultado da administradora.</p>
                 </section>
               );
             })(),

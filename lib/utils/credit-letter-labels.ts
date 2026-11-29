@@ -19,9 +19,9 @@ export const ORIGIN_CHANNEL_LABEL: Record<string, string> = {
 };
 
 /**
- * Papel do PRIMO na operação — configurável por operação. "A confirmar" é o
+ * Papel da Primo Invest na operação — configurável por operação. "A confirmar" é o
  * padrão: o sistema não presume o enquadramento jurídico/comercial e nunca
- * apresenta o PRIMO como administradora.
+ * apresenta a Primo Invest como administradora.
  */
 export const PRIMO_ROLE_LABEL: Record<string, string> = {
   TO_CONFIRM: "A confirmar",
@@ -32,7 +32,7 @@ export const PRIMO_ROLE_LABEL: Record<string, string> = {
 };
 
 /**
- * O que pode ser ESCOLHIDO hoje (28/11/2026). A PRIMO INVEST é uma
+ * O que pode ser ESCOLHIDO hoje (28/11/2026). A Primo Invest é uma
  * instituição própria, sem parceria com ninguém: "Parceiro" e "Corretor"
  * (origem) e "Representação comercial"/"Assessoria"/"Intermediação"
  * (papel) supõem vínculo com terceiros e saem das escolhas novas. Os

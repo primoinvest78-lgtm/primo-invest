@@ -50,7 +50,7 @@ async function assertClientInOrganization(organizationId: string, clientId: stri
 
   if (error) throw error;
   if (!data) {
-    throw new Error("Cliente não encontrado na PRIMO INVEST ou sem acesso autorizado.");
+    throw new Error("Cliente não encontrado na Primo Invest ou sem acesso autorizado.");
   }
 }
 

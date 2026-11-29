@@ -18,7 +18,7 @@ Só **Administrador** ou **Gestor**. Os demais veem *"Acesso restrito"*. Algumas
 
 | Perfil | Para quem é |
 |---|---|
-| **Administrador** | Acesso total ao sistema da PRIMO INVEST, incluindo usuários, permissões e configurações. |
+| **Administrador** | Acesso total ao sistema da Primo Invest, incluindo usuários, permissões e configurações. |
 | **Gestor** | Gestão sobre clientes, pipeline, relatórios e usuários. |
 | **Assessor** | Atendimento e carteira de clientes no dia a dia. |
 | **Operacional** | Integrações, sincronizações e rotinas operacionais. |
@@ -36,9 +36,9 @@ Além disso, o acesso de cada pessoa é **Permanente** ou **Provisório** (com d
 
 ### Nome e e-mail da equipe nas telas
 
-- Todo membro ativo vê o **nome** dos colegas da PRIMO INVEST nas telas do sistema: **Assessor responsável**, **Responsável**, **Enviado por**, **Confirmado por**, autor de relatórios, histórico do Motor e assim por diante. Isso vale também para pessoas que já saíram (vínculo inativo), para os registros antigos continuarem mostrando quem fez cada coisa.
+- Todo membro ativo vê o **nome** dos colegas da Primo Invest nas telas do sistema: **Assessor responsável**, **Responsável**, **Enviado por**, **Confirmado por**, autor de relatórios, histórico do Motor e assim por diante. Isso vale também para pessoas que já saíram (vínculo inativo), para os registros antigos continuarem mostrando quem fez cada coisa.
 - O **e-mail** dos colegas fica protegido: ele só aparece aqui, na aba **Usuários**, para quem tem perfil **Administrador** ou **Gestor**.
-- Clientes da **Área do Cliente** e pessoas de fora da PRIMO INVEST não veem nenhum dado da equipe.
+- Clientes da **Área do Cliente** e pessoas de fora da Primo Invest não veem nenhum dado da equipe.
 - Pessoa sem nome cadastrado aparece como **"Sem nome"**.
 
 ---
@@ -58,9 +58,9 @@ A tela tem seis abas: **Dashboard**, **Usuários**, **Perfis e permissões**, **
 
 ### 2.2 Usuários
 
-Tabela **Equipe da PRIMO INVEST** com **Nome**, **E-mail**, **Perfil**, **Status**, **Acesso**, **Último acesso**, **Criado em**, **Responsável** (quem adicionou) e **Atividades**.
+Tabela **Equipe da Primo Invest** com **Nome**, **E-mail**, **Perfil**, **Status**, **Acesso**, **Último acesso**, **Criado em**, **Responsável** (quem adicionou) e **Atividades**.
 
-- **Perfil** — escolha na lista para mudar o perfil da pessoa. O sistema **não deixa a PRIMO INVEST sem nenhum Administrador ativo**.
+- **Perfil** — escolha na lista para mudar o perfil da pessoa. O sistema **não deixa a Primo Invest sem nenhum Administrador ativo**.
 - **Status** — o botão ao lado liga/desliga (**Ativar** / **Desativar**) o acesso.
 - **Convite pendente** — mostra o botão verde **Ativar acesso** (veja a seção 3).
 - **Acesso** — mostra **Permanente** ou um selo com o prazo, e os botões para estender ou encerrar (veja a seção 4).
@@ -85,7 +85,7 @@ Tabela **Equipe da PRIMO INVEST** com **Nome**, **E-mail**, **Perfil**, **Status
   **Como usar:** clique no quadrado para conceder (✓) ou retirar (✗). Só o **Administrador** altera a matriz; os demais veem sem poder clicar. A mudança vale na próxima página que a pessoa abrir e fica registrada na **Auditoria**.
 
   **Travas:**
-  - o **cadeado** marca o que o Administrador nunca perde, **Gerir a equipe** e **Editar dados da instituição**, para a PRIMO INVEST nunca ficar sem ninguém para administrar. Se alguém tentar retirar, aparece *"O Administrador não pode perder esta permissão…"*;
+  - o **cadeado** marca o que o Administrador nunca perde, **Gerir a equipe** e **Editar dados da instituição**, para a Primo Invest nunca ficar sem ninguém para administrar. Se alguém tentar retirar, aparece *"O Administrador não pode perder esta permissão…"*;
   - o **Visualizador** continua somente leitura em todo o sistema, mesmo que uma permissão seja marcada para ele;
   - mudar a matriz é sempre do Administrador. Essa regra é fixa e não está na matriz.
 
@@ -195,7 +195,7 @@ Use quando a pessoa **já entrou no Primo Invest pelo menos uma vez** (por exemp
 Mensagens possíveis:
 
 - *"Usuário adicionado como convite pendente."*;
-- *"Essa pessoa já faz parte da equipe da PRIMO INVEST."*;
+- *"Essa pessoa já faz parte da equipe da Primo Invest."*;
 - *"Nenhuma conta encontrada com esse e-mail. A pessoa precisa criar uma conta na Primo Invest antes de ser adicionada."* Nesse caso, use **Enviar convite**.
 
 Enquanto não for liberada, a pessoa vê a tela **"Esta conta não tem acesso"** (ou **"Acesso aguardando liberação"**, se o convite já existir), com o botão **Sair e entrar com outra conta**.

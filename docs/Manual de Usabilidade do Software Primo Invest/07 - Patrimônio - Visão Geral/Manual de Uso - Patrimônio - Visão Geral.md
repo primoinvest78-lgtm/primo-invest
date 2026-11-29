@@ -12,7 +12,7 @@ A Visão Geral de Patrimônio é o **painel patrimonial consolidado** de toda a 
 
 É a tela para responder perguntas como:
 
-- Quanto patrimônio a PRIMO INVEST acompanha hoje?
+- Quanto patrimônio a Primo Invest acompanha hoje?
 - Esse patrimônio está crescendo?
 - Os clientes têm dinheiro disponível (liquidez) suficiente?
 - A carteira está concentrada demais em um único tipo de investimento?

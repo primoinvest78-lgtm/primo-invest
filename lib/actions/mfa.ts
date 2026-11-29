@@ -15,7 +15,7 @@ export type MfaOverview = {
   members: { userId: string; hasFactor: boolean; since: string | null }[];
 };
 
-/** Situação da verificação em duas etapas na PRIMO INVEST (Etapa 2c). */
+/** Situação da verificação em duas etapas na Primo Invest (Etapa 2c). */
 export async function fetchMfaOverview(): Promise<MfaOverview> {
   const { organizationId, userId, permissions } = await requireActiveMembership();
   if (!canViewAdmin(permissions)) throw new Error("Seu perfil não tem acesso a esta configuração.");

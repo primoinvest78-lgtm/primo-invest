@@ -20,7 +20,7 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: "Primo Invest | Dashboard",
-  description: "Dashboard institucional da PRIMO INVEST",
+  description: "Dashboard institucional da Primo Invest",
   icons: { icon: LOGO_SRC },
 };
 

@@ -3,7 +3,7 @@ import { formatBRL } from "./trace.ts";
 /**
  * Amortization + Settlement Engine.
  *
- * Contemplação NÃO é quitação. O saldo devedor aqui é o que o PRIMO
+ * Contemplação NÃO é quitação. O saldo devedor aqui é o que a Primo Invest
  * consegue afirmar com os dados que tem: soma das parcelas registradas
  * ainda em aberto. A regra de amortização (reduzir prazo ou parcela) é
  * escolhida por quem registra, conforme contrato — nunca presumida.

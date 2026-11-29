@@ -1,4 +1,4 @@
-# Registro de Mudanças e Auditoria - PRIMO INVEST
+# Registro de Mudanças e Auditoria - Primo Invest
 
 ## Histórico geral
 
@@ -14,7 +14,7 @@
 
 ### Etapa 2 - Implementação da identidade visual institucional
 - Data: 2026-09-09
-- Objetivo: aplicar a paleta PRIMO INVEST e tipografia institucional
+- Objetivo: aplicar a paleta Primo Invest e tipografia institucional
 - Arquivos alterados:
   - `app/layout.tsx`
   - `app/globals.css`

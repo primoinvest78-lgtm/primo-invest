@@ -1,8 +1,8 @@
-# Auditoria de Engenharia - PRIMO INVEST
+# Auditoria de Engenharia - Primo Invest
 
 ## Objetivo
 
-Este conjunto de documentos registra, em ordem cronológica e por etapa, todas as decisões, modificações, validações e requisitos de engenharia aplicados ao projeto PRIMO INVEST para manter rastreabilidade técnica e conformidade com o escopo definido.
+Este conjunto de documentos registra, em ordem cronológica e por etapa, todas as decisões, modificações, validações e requisitos de engenharia aplicados ao projeto Primo Invest para manter rastreabilidade técnica e conformidade com o escopo definido.
 
 ## Escopo documental
 

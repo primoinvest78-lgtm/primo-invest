@@ -149,7 +149,7 @@ export async function updateCreditLetterOperation(input: OperationInput): Promis
   if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
   if (input.operationType && !OPERATION_TYPES.has(input.operationType)) return { ok: false, error: "Tipo de operação inválido." };
   if (input.originChannel && !ORIGINS.has(input.originChannel)) return { ok: false, error: "Origem inválida." };
-  if (!PRIMO_ROLES.has(input.primoRole)) return { ok: false, error: "Papel do PRIMO inválido." };
+  if (!PRIMO_ROLES.has(input.primoRole)) return { ok: false, error: "Papel da Primo Invest inválido." };
 
   // Grava pela função do banco: compara antes × depois, exige motivo em correção,
   // confere a evidência e registra a correção e o evento — tudo ou nada.

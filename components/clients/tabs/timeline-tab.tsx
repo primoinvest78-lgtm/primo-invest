@@ -83,7 +83,7 @@ function describe(e: ClientTimelineEvent): { title: string; detail: string | nul
   const t = e.title ?? "";
   switch (e.kind) {
     case "cadastro":
-      return { title: "Cliente cadastrado na PRIMO INVEST", detail: null };
+      return { title: "Cliente cadastrado na Primo Invest", detail: null };
     case "contato":
       return { title: `${INTERACTION_LABEL[e.subtype ?? ""] ?? "Contato"}${t ? ` — ${t}` : ""}`, detail: e.detail };
     case "nota":
@@ -138,7 +138,7 @@ function monthLabel(iso: string): string {
 
 /**
  * Linha do tempo única do cliente (Etapa 3b): tudo o que aconteceu com ele
- * na PRIMO INVEST, de todos os módulos, do mais recente ao mais antigo.
+ * na Primo Invest, de todos os módulos, do mais recente ao mais antigo.
  * Só leitura — criar e editar contatos, notas e tarefas continua na aba
  * Relacionamento.
  */
@@ -173,7 +173,7 @@ export function TimelineTab({ events }: { events: ClientTimelineEvent[] }) {
         <div>
           <h3 className="text-h2 font-bold text-foreground">Linha do tempo</h3>
           <p className="mt-1 max-w-2xl text-body-sm text-card-beige-muted-foreground">
-            Tudo o que aconteceu com este cliente na PRIMO INVEST, de todos os módulos. Clique num item para abrir a
+            Tudo o que aconteceu com este cliente na Primo Invest, de todos os módulos. Clique num item para abrir a
             origem. Para registrar contato, nota ou tarefa, use a aba Relacionamento.
           </p>
         </div>

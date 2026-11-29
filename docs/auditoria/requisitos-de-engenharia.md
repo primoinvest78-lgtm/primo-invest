@@ -1,4 +1,4 @@
-# Requisitos de Engenharia - PRIMO INVEST
+# Requisitos de Engenharia - Primo Invest
 
 ## 1. Arquitetura e stack
 

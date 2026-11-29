@@ -79,7 +79,7 @@ Entrar com uma conta Google **não dá acesso automático** ao sistema. Uma cont
 
 Se a sua conta ainda não foi liberada, aparece a tela:
 
-- **"Esta conta não tem acesso"** — a conta não foi adicionada à equipe da PRIMO INVEST; ou
+- **"Esta conta não tem acesso"** — a conta não foi adicionada à equipe da Primo Invest; ou
 - **"Acesso aguardando liberação"** — o convite existe, mas falta o Administrador clicar em **Ativar acesso**; ou
 - **"Seu acesso provisório terminou"** — você tinha um acesso com prazo, e ele acabou. A tela mostra a data e a hora do fim. Peça a um Administrador para estender o prazo: a sua conta continua existindo e volta a funcionar na hora.
 

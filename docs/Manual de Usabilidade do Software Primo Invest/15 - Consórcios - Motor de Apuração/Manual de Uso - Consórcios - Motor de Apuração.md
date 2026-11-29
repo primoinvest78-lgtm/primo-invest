@@ -10,7 +10,7 @@
 
 A Conferência de apuração **refaz o cálculo de quais cotas foram contempladas em cada assembleia**, seguindo exatamente a regra do regulamento do grupo, para **conferir o resultado oficial da administradora**, e **guarda a prova de cada passo** do cálculo.
 
-> **Mudança de 28/11/2026.** Este módulo se chamava *Motor de apuração*. A PRIMO INVEST **não é administradora** de consórcio: quem realiza a assembleia e contempla é a administradora. Por isso:
+> **Mudança de 28/11/2026.** Este módulo se chamava *Motor de apuração*. A Primo Invest **não é administradora** de consórcio: quem realiza a assembleia e contempla é a administradora. Por isso:
 > - o **sorteio próprio (roleta)** foi desativado na operação real (o **Treinamento** continua);
 > - concluir a conferência **não abre crédito**. O crédito só é aberto pela **contemplação documentada pela administradora**, em **Cartas de Crédito → Contemplações**;
 > - nada foi apagado.
@@ -30,7 +30,7 @@ Ele cuida de:
 
 1. **Número da cota ≠ número sorteado ≠ número equivalente.** O sorteio gera números; a regra transforma esses números em cotas.
 2. **Nada é apagado.** Regras publicadas não mudam (cria-se nova versão), resultados verificados ficam congelados e correções viram **retificação**, preservando o original.
-3. **A PRIMO INVEST não é a administradora.** O resultado oficial é sempre o da administradora; aqui ele é conferido.
+3. **A Primo Invest não é a administradora.** O resultado oficial é sempre o da administradora; aqui ele é conferido.
 
 ---
 
@@ -95,7 +95,7 @@ A regra é a tradução do regulamento em passos que o motor executa.
 
 **Nova regra** (ou **Editar rascunho**) abre o formulário, em blocos:
 
-1. **Identificação e fonte normativa** — Chave da regra (fixa entre versões), Nome, Administradora, Produto, Grupo (vazio = vale para toda a administradora), **Fonte do sorteio** (*Loteria Federal* ou *Outra fonte regulada*. A opção *Sorteio próprio* foi retirada: se alguém tentar gravá-la, aparece *"Sorteio próprio desativado: a PRIMO INVEST não é administradora…"*), Vigente desde / até e a referência do regulamento.
+1. **Identificação e fonte normativa** — Chave da regra (fixa entre versões), Nome, Administradora, Produto, Grupo (vazio = vale para toda a administradora), **Fonte do sorteio** (*Loteria Federal* ou *Outra fonte regulada*. A opção *Sorteio próprio* foi retirada: se alguém tentar gravá-la, aparece *"Sorteio próprio desativado: a Primo Invest não é administradora…"*), Vigente desde / até e a referência do regulamento.
 2. **Resultado oficial → números apurados** — Dígitos por prêmio e Quantidade de prêmios. Use a **Montagem rápida**: marque os prêmios e os grupos de algarismos do regulamento e clique em **Montar plano**. A lista *"Números apurados, na ordem da apuração"* mostra cada passo com um exemplo fictício. Você pode **Adicionar passo**, **Subir**, **Descer** ou **Remover**.
 3. **Equivalência, aproximação e substituição** — o que fazer quando o número não é uma cota (por exemplo, *000* vale a última cota), quando a cota sorteada não pode ser contemplada (aproximação para a seguinte ou anterior, com limite de passos e opção de voltar ao início da faixa) e quando todos os candidatos se esgotam (substituição).
 4. **Elegibilidade e recursos** — exige adimplência, exclui cotas já contempladas, política para cotas sem dado, uso do fundo de reserva e sorteios de cotas canceladas.
@@ -170,7 +170,7 @@ Para corrigir um erro sem apagar nada:
 
 ## 7. Roleta — sorteio próprio (desativado)
 
-**Desativado em 28/11/2026.** A PRIMO INVEST não é administradora, então não realiza sorteio. Os botões **Registrar selo prévio** e **Girar a roleta** respondem *"Sorteio próprio desativado…"*, e o banco também recusa. O painel só aparece para mostrar um sorteio antigo, se existir (hoje não existe nenhum). Para aprender e apresentar, use o **Treinamento · Roleta** (seção 8).
+**Desativado em 28/11/2026.** A Primo Invest não é administradora, então não realiza sorteio. Os botões **Registrar selo prévio** e **Girar a roleta** respondem *"Sorteio próprio desativado…"*, e o banco também recusa. O painel só aparece para mostrar um sorteio antigo, se existir (hoje não existe nenhum). Para aprender e apresentar, use o **Treinamento · Roleta** (seção 8).
 
 Como funcionava, para referência:
 
@@ -230,7 +230,7 @@ Pelo botão **Inteligência** no topo da Conferência.
 Porque ela pode ter sido usada em assembleias. Clique em **Criar nova versão**.
 
 **Posso usar a roleta numa assembleia de verdade?**
-Não. O sorteio próprio está desativado, porque a PRIMO INVEST não é administradora. Para praticar, use o **Treinamento · Roleta**.
+Não. O sorteio próprio está desativado, porque a Primo Invest não é administradora. Para praticar, use o **Treinamento · Roleta**.
 
 **Concluir a conferência abre crédito?**
 Não. O crédito só nasce da contemplação documentada pela administradora, em Cartas de Crédito → Contemplações.

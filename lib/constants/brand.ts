@@ -5,7 +5,7 @@
  * de erro).
  *
  * public/primo-invest-logo-v2.png é um recorte quadrado (só o emblema
- * "P" + "PRIMO INVEST", sem o cenário) da imagem completa que o
+ * "P" + "Primo Invest", sem o cenário) da imagem completa que o
  * usuário enviou — essa original fica preservada em
  * public/primo-invest-banner.png, pra uso futuro em página promocional/
  * marketing, onde a arte inteira (skyline, frase, ícones) faz sentido.

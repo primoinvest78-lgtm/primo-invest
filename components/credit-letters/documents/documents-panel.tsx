@@ -135,7 +135,7 @@ function UploadForm({ organizationId, contractId }: { organizationId: string; co
         </div>
       </div>
       <p className="mt-2 text-[11px] text-card-beige-muted-foreground">
-        O arquivo fica no armazenamento privado do PRIMO; o acesso é sempre por link temporário. Por padrão nenhum documento fica visível ao cliente.
+        O arquivo fica no armazenamento privado da Primo Invest; o acesso é sempre por link temporário. Por padrão nenhum documento fica visível ao cliente.
       </p>
       {error ? <p className="mt-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-foreground" role="alert">{error}</p> : null}
     </section>

@@ -93,7 +93,7 @@ function Header() {
           Centro de Administração e Governança
         </h1>
         <p className="mt-2 max-w-2xl text-body text-secondary-foreground/75">
-          Usuários, perfis, permissões e auditoria da PRIMO INVEST — controle real, sem simulação.
+          Usuários, perfis, permissões e auditoria da Primo Invest — controle real, sem simulação.
         </p>
       </div>
     </section>

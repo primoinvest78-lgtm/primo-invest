@@ -80,7 +80,7 @@ export type RuleConfig = {
   eligibility: {
     requireUpToDate: boolean;
     excludeContemplated: boolean;
-    /** Cotas das quais o PRIMO não tem dado (não é a administradora). */
+    /** Cotas das quais a Primo Invest não tem dado (não é a administradora). */
     unknownPolicy: UnknownEligibilityPolicy;
   };
   resources: {

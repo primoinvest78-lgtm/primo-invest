@@ -439,7 +439,7 @@ export async function getCreditLettersOverview(
     attention.push({
       kind: "primo_role",
       severity: "info",
-      title: `Papel do PRIMO a confirmar em ${roleToConfirm} ${roleToConfirm === 1 ? "carta" : "cartas"}`,
+      title: `Papel da Primo Invest a confirmar em ${roleToConfirm} ${roleToConfirm === 1 ? "carta" : "cartas"}`,
       detail: "Informe em Editar operação, na ficha da carta, quando o enquadramento estiver definido.",
       href: "/cartas-de-credito/carteira",
     });

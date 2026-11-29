@@ -116,7 +116,7 @@ No alto da tela, ao lado de **Voltar ao histórico**, fica o botão verde **Comp
 O quadro **Ações** oferece:
 
 - **Imprimir / PDF** — imprime o relatório completo, com capa e gráficos;
-- **Autorizações** — escolha o **Destinatário**, informe **Nome / identificação** e marque **Autorizado a baixar o documento**. Clique em **Registrar compartilhamento**. *O relatório não é publicado:* só a equipe da PRIMO INVEST consegue abri-lo; o registro serve para auditoria. É possível **Revogar compartilhamento**. Os envios feitos pelo botão verde **Compartilhar** também entram nesta lista;
+- **Autorizações** — escolha o **Destinatário**, informe **Nome / identificação** e marque **Autorizado a baixar o documento**. Clique em **Registrar compartilhamento**. *O relatório não é publicado:* só a equipe da Primo Invest consegue abri-lo; o registro serve para auditoria. É possível **Revogar compartilhamento**. Os envios feitos pelo botão verde **Compartilhar** também entram nesta lista;
 - **Gerar novamente** — recalcula com os dados de hoje e cria **nova versão**; a anterior continua registrada;
 - **Duplicar configuração**;
 - **Excluir**.
@@ -136,4 +136,4 @@ Porque o relatório é o retrato do dia em que foi gerado. Use **Gerar novamente
 Não. Na data, ele aparece em **Pendentes** para você emitir com um clique.
 
 **O cliente consegue abrir o link do relatório?**
-Não. O link do sistema exige login da equipe da PRIMO INVEST. Para entregar ao cliente, use o botão verde **Compartilhar**: ele manda o texto pelo WhatsApp, Telegram ou e-mail, ou gera o PDF para você anexar.
+Não. O link do sistema exige login da equipe da Primo Invest. Para entregar ao cliente, use o botão verde **Compartilhar**: ele manda o texto pelo WhatsApp, Telegram ou e-mail, ou gera o PDF para você anexar.

@@ -15,7 +15,7 @@ import type {
  * cotas naquele momento, e congelado com hash. O cálculo (e qualquer
  * reprodução histórica) lê SÓ o snapshot — nunca o estado atual.
  *
- * O PRIMO não é a administradora: normalmente só conhece as cotas dos
+ * A Primo Invest não é a administradora: normalmente só conhece as cotas dos
  * próprios clientes. Cotas sem dado seguem `unknownPolicy` da regra e
  * marcam o snapshot como PARTIAL (apuração de conferência, não oficial).
  */

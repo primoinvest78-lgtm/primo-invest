@@ -10,7 +10,7 @@
 
 O Dashboard é a primeira tela que você vê depois de entrar no Primo Invest.
 
-Ele reúne, em um único lugar, um resumo de tudo o que está acontecendo na PRIMO INVEST: o patrimônio dos clientes, os investimentos acompanhados, o andamento comercial, as tarefas que precisam de atenção e as atividades mais recentes.
+Ele reúne, em um único lugar, um resumo de tudo o que está acontecendo na Primo Invest: o patrimônio dos clientes, os investimentos acompanhados, o andamento comercial, as tarefas que precisam de atenção e as atividades mais recentes.
 
 Pense nele como o "painel do carro": você não resolve tudo por aqui, mas olha para ele para saber **para onde ir primeiro**. Quase todos os números e quadros do Dashboard são clicáveis e levam você direto para o módulo onde o assunto é tratado em detalhe.
 
@@ -120,9 +120,9 @@ Mostra uma saudação de acordo com o horário de Brasília — *"Bom dia"* até
 
 Logo abaixo do resumo aparece um cartão com o título **"Treinamento da roleta de sorteio"**. O botão verde **"Abrir treinamento da roleta"** leva à área de treinamento, onde você faz um sorteio completo com um grupo fictício — nada é gravado. É o jeito mais rápido de conhecer a roleta.
 
-### 4.4.1 Centro de comando — a operação da PRIMO INVEST
+### 4.4.1 Centro de comando — a operação da Primo Invest
 
-Logo abaixo do cartão do treinamento fica o **Centro de comando**, com o título *"O que está acontecendo na PRIMO INVEST"*. Ele mostra a operação de cartas de crédito, parcelas, pagamentos e documentos. **Os números são os mesmos de cada módulo**, porque vêm do mesmo cálculo. Clique em qualquer cartão para abrir o módulo.
+Logo abaixo do cartão do treinamento fica o **Centro de comando**, com o título *"O que está acontecendo na Primo Invest"*. Ele mostra a operação de cartas de crédito, parcelas, pagamentos e documentos. **Os números são os mesmos de cada módulo**, porque vêm do mesmo cálculo. Clique em qualquer cartão para abrir o módulo.
 
 | Cartão | O que mostra | Ao clicar, leva para |
 |---|---|---|
@@ -160,7 +160,7 @@ Logo abaixo ficam quatro cartões com os números mais importantes. Ao abrir a p
 |---|---|---|
 | **Patrimônio líquido** | Tudo o que os clientes têm (contas e investimentos) menos o que devem (passivos). Quando existe histórico de pelo menos dois meses, aparece também a variação em relação ao mês anterior, por exemplo *"+2,3% no mês"*. | Patrimônio → Visão geral |
 | **Investimentos acompanhados** | Soma do valor atual de todas as posições de investimento cadastradas. | Patrimônio → Investimentos |
-| **Clientes** | Quantidade de clientes cadastrados na PRIMO INVEST. | Clientes |
+| **Clientes** | Quantidade de clientes cadastrados na Primo Invest. | Clientes |
 | **Pipeline de oportunidades** | Soma do valor estimado de todas as oportunidades comerciais que ainda estão abertas (não ganhas nem perdidas). | Oportunidades, já filtrado pelas abertas |
 
 ### 4.5 Gráfico "Patrimônio acompanhado"
@@ -241,7 +241,7 @@ Porque ainda não há dados suficientes nos módulos de origem. Por exemplo, o g
 Não. O Dashboard é somente para consulta. Para alterar qualquer dado, clique no cartão ou quadro correspondente e faça a alteração no módulo de origem.
 
 **O número de clientes não bate com o que eu esperava. O que fazer?**
-O cartão conta todos os clientes cadastrados na PRIMO INVEST. Confira a lista completa em **Clientes**.
+O cartão conta todos os clientes cadastrados na Primo Invest. Confira a lista completa em **Clientes**.
 
 **O que significa "Pipeline"?**
 É o conjunto das oportunidades comerciais em andamento — o "funil" de negócios que ainda podem ser fechados.

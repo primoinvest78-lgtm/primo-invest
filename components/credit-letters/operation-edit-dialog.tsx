@@ -22,7 +22,7 @@ import {
 } from "@/lib/utils/credit-letter-labels";
 
 /**
- * Edita só os dados da OPERAÇÃO da carta (tipo, origem, papel do PRIMO, responsável…).
+ * Edita só os dados da OPERAÇÃO da carta (tipo, origem, papel da Primo Invest, responsável…).
  * Os dados do contrato (crédito, parcelas, datas) continuam sendo editados em Consórcios.
  */
 export function OperationEditDialog({
@@ -152,7 +152,7 @@ export function OperationEditDialog({
           </div>
           <Input name="originDetails" placeholder="Detalhe da origem (ex.: nome de quem indicou ou da campanha)" value={originDetails} onChange={(e) => setOriginDetails(e.target.value)} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Papel do PRIMO nesta operação">
+            <Field label="Papel da Primo Invest nesta operação">
               <Select value={primoRole} onValueChange={(v) => setPrimoRole(v ?? "TO_CONFIRM")}>
                 <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -174,7 +174,7 @@ export function OperationEditDialog({
               </Select>
             </Field>
           </div>
-          <Input name="primoRoleDetails" placeholder="Observação sobre o papel do PRIMO (opcional)" value={primoRoleDetails} onChange={(e) => setPrimoRoleDetails(e.target.value)} />
+          <Input name="primoRoleDetails" placeholder="Observação sobre o papel da Primo Invest (opcional)" value={primoRoleDetails} onChange={(e) => setPrimoRoleDetails(e.target.value)} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input name="quotaIdentifier" placeholder="Identificação da cota (se diferente)" value={quotaIdentifier} onChange={(e) => setQuotaIdentifier(e.target.value)} />
             <Input name="adjustmentIndex" placeholder="Índice de reajuste (ex: INCC, IPCA)" value={adjustmentIndex} onChange={(e) => setAdjustmentIndex(e.target.value)} />

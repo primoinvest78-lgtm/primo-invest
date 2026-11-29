@@ -25,7 +25,7 @@ export default async function ContemplacoesPage({ searchParams }: { searchParams
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">Contemplações</h1>
           <p className="mt-2 max-w-2xl text-body text-secondary-foreground/75">
             Situação de cada carta, do resultado publicado ao crédito utilizado. Cada etapa mostra de onde veio a informação — apuração do
-            motor do PRIMO (conferência) ou documento da administradora. Nenhuma data de contemplação é prometida.
+            motor da Primo Invest (conferência) ou documento da administradora. Nenhuma data de contemplação é prometida.
           </p>
         </div>
         <BackLink href="/cartas-de-credito" label="Voltar à Visão geral" />

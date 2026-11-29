@@ -62,7 +62,7 @@ async function loadOp(organizationId: string, id: string) {
 
 /**
  * Abrir crédito a partir de uma contemplação do motor — DESATIVADO em
- * 28/11/2026. A apuração da PRIMO INVEST é CONFERÊNCIA, não contemplação
+ * 28/11/2026. A apuração da Primo Invest é CONFERÊNCIA, não contemplação
  * oficial: o crédito só nasce da contemplação documentada pela
  * administradora (Cartas de Crédito → Contemplações → open_credit_letter_credit).
  * O banco também recusa (migration 20261128100000).

@@ -18,9 +18,9 @@
 | **Histórico e Auditoria** | O que aconteceu em cada carta e cada alteração registrada (antes → depois, quem, quando) | /cartas-de-credito/historico |
 | **Documentos** | Documentos de cada carta, checklist do que é exigido e o que fica liberado ao cliente | /cartas-de-credito/documentos |
 
-A **Carteira de Cartas** é a **única lista de contratos** da PRIMO INVEST (desde 28/11/2026; o antigo *Consórcios → Contratos* leva para cá). Parcelas, lances, documentos e datas do contrato são registrados na **página do contrato**, aberta pelo botão **Contrato em Consórcios** na ficha da carta; este módulo cuida da **gestão da carta**: dados da operação, valores conferidos e acompanhamento.
+A **Carteira de Cartas** é a **única lista de contratos** da Primo Invest (desde 28/11/2026; o antigo *Consórcios → Contratos* leva para cá). Parcelas, lances, documentos e datas do contrato são registrados na **página do contrato**, aberta pelo botão **Contrato em Consórcios** na ficha da carta; este módulo cuida da **gestão da carta**: dados da operação, valores conferidos e acompanhamento.
 
-O PRIMO **nunca é apresentado como administradora**. O papel do PRIMO em cada operação começa como *"A confirmar"* e só muda quando alguém define.
+A Primo Invest **nunca é apresentado como administradora**. O papel da Primo Invest em cada operação começa como *"A confirmar"* e só muda quando alguém define.
 
 ---
 
@@ -47,7 +47,7 @@ O que precisa de ação, do mais urgente para o menos urgente (faixa vermelha, l
 - **Contemplações aguardando conclusão da conferência**;
 - **Análise de crédito parada** — sem movimento há mais de 15 dias;
 - **Sem extrato registrado / Valores desatualizados** — sem extrato ou com o último há mais de 60 dias (abre **Extratos e Valores** já na carta);
-- **Papel do PRIMO a confirmar**.
+- **Papel da Primo Invest a confirmar**.
 
 ### 1.3 Gráficos
 
@@ -125,8 +125,8 @@ Histórico dos valores das cartas informados pela administradora ou por outra fo
 Pelo **lápis** na Carteira ou por **Editar operação** na ficha:
 
 - **Tipo de operação** — *Nova cota (adesão)*, *Cota contemplada adquirida* ou *Cota recebida por transferência*;
-- **Origem** — *Venda direta*, *Indicação*, *Transferência* ou *Outra origem*, com detalhe. A PRIMO INVEST não tem parceiros: *Parceiro* e *Corretor* não aparecem mais nas escolhas, mas um registro antigo que já tenha essa origem continua mostrando o valor;
-- **Papel do PRIMO nesta operação** — *A confirmar* ou *Outro*, com observação. As demais opções serão definidas com a orientação jurídica; registros antigos continuam mostrando o valor gravado;
+- **Origem** — *Venda direta*, *Indicação*, *Transferência* ou *Outra origem*, com detalhe. A Primo Invest não tem parceiros: *Parceiro* e *Corretor* não aparecem mais nas escolhas, mas um registro antigo que já tenha essa origem continua mostrando o valor;
+- **Papel da Primo Invest nesta operação** — *A confirmar* ou *Outro*, com observação. As demais opções serão definidas com a orientação jurídica; registros antigos continuam mostrando o valor gravado;
 - **Responsável pela operação** — alguém da equipe;
 - **Identificação da cota** (se diferente do número) e **Índice de reajuste**.
 
@@ -142,7 +142,7 @@ Clique em **Salvar**. Perfil **Visualizador** só consulta: os botões de regist
 Botão verde **Nova operação** na Visão geral e na Carteira, ou o item **Nova Operação** no menu. O cadastro é feito em etapas curtas — o botão **Continuar** só avança quando a etapa está completa e mostra o que falta. Dá para voltar a uma etapa já feita clicando no nome dela no topo.
 
 1. **Cliente** — busque por nome, CPF ou CNPJ e clique no cliente. **Abrir cadastro** abre a ficha do cliente em outra aba. Se a pessoa ainda não existe, use **Cadastrar em Clientes** (abre o cadastro oficial em outra aba) e depois **Atualizar lista**. A Nova Operação nunca cria cliente: assim a mesma pessoa não tem dois cadastros.
-2. **Tipo da operação** — *Nova cota (adesão)* ou *Cota contemplada adquirida*; **Origem** (obrigatória) e detalhe; **Papel do PRIMO** (começa como *A confirmar*) e **Responsável**.
+2. **Tipo da operação** — *Nova cota (adesão)* ou *Cota contemplada adquirida*; **Origem** (obrigatória) e detalhe; **Papel da Primo Invest** (começa como *A confirmar*) e **Responsável**.
 3. **Administradora** — escolha uma administradora ativa (se não estiver na lista: **Cadastrar administradora** em outra aba e **Atualizar**); Número do contrato, **Tipo de consórcio** (*Imóveis, Automóveis, Motocicletas, Veículos pesados, Serviços* ou *Outros*), Categoria, Bem de referência, Regulamento aplicável, Origem da informação e Data de conferência.
 4. **Carta / cota** — **Grupo** e **Cota** (obrigatórios), Identificação da cota, **Valor original do crédito**, Data de adesão, Dia de vencimento, **Quantidade de parcelas**, Parcelas pagas, Valor da parcela e Índice de reajuste. Assim que administradora, grupo e cota estão preenchidos, o sistema confere se a cota **já pertence a outra carta vigente** e avisa na hora, com link para a carta existente.
    - **Valores atuais (opcional)** — se você tem o extrato, informe crédito atualizado, saldo devedor, total pago, parcelas vencidas, lance, lance embutido e líquido estimado, com **data de referência**, **fonte** e **grau de confirmação**. Eles viram o primeiro registro de **Extratos e Valores**.
@@ -192,7 +192,7 @@ Estas três páginas **só acompanham**. Grupos, cotas e assembleias são cadast
 - **Grupos e Cotas** — por grupo: cotas, cadastradas, ligadas a cartas, inadimplentes, contempladas e prazo.
 - **Assembleias** — destaque para a **próxima** e a **última** assembleia; para cada uma: total de cotas, aptas pelo cadastro, inadimplentes, contempladas por sorteio e por lance, conferidas, e o **resultado** com fonte, concurso e situação (*Aguardando verificação*, *Verificado*, *Inválido*), se foi coletado da fonte oficial ou informado manualmente, e se tem documento. Resultado não verificado nunca aparece como oficial.
 - **Contemplações** — filtro *Contempladas* / *Todas as cartas*. Cada carta mostra as **8 etapas**: 1 Resultado publicado · 2 Resultado conferido · 3 Contemplação identificada · 4 Contemplação conferida · 5 Crédito disponibilizado · 6 Crédito em análise para utilização · 7 Crédito aprovado para utilização · 8 Crédito utilizado. Verde = concluída; destacada = etapa atual.
-- **Origem** — sempre indicada: *Apuração do motor do PRIMO (conferência)*, que não substitui o resultado da administradora; *Documentada* ou *Confirmada pela administradora*; *Informada pelo vendedor — sem comprovação*; ou *Marcada como contemplada no cadastro do contrato*, quando só o contrato diz isso e ainda falta resultado e documento.
+- **Origem** — sempre indicada: *Apuração do motor da Primo Invest (conferência)*, que não substitui o resultado da administradora; *Documentada* ou *Confirmada pela administradora*; *Informada pelo vendedor — sem comprovação*; ou *Marcada como contemplada no cadastro do contrato*, quando só o contrato diz isso e ainda falta resultado e documento.
 - Nenhuma data de contemplação é prometida.
 
 ---
@@ -231,7 +231,7 @@ O cliente entra com o próprio login e vê **só as cartas dele**, numa área se
 
 **O que o cliente vê:** administradora, grupo, cota e crédito; valores do último extrato **com a fonte e a data**; parcelas (pagas, em aberto, em atraso em vermelho e a próxima); as 8 etapas da contemplação com a origem; a etapa da transferência, quando houver; o crédito líquido, utilizado e saldo, quando houver; e **somente os documentos marcados "Liberar ao cliente"** (em Documentos), que abrem por link temporário.
 
-**O que ele nunca vê:** outros clientes, observações internas, responsável, canal de origem, papel do PRIMO, auditoria ou qualquer tela da equipe. O rodapé lembra que a administradora é a responsável pelo grupo e que nenhuma data de contemplação é garantida.
+**O que ele nunca vê:** outros clientes, observações internas, responsável, canal de origem, papel da Primo Invest, auditoria ou qualquer tela da equipe. O rodapé lembra que a administradora é a responsável pelo grupo e que nenhuma data de contemplação é garantida.
 
 ---
 
