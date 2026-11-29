@@ -49,8 +49,6 @@ import { CHART_SEQUENCE } from "@/lib/design/chart-colors";
 import { SEAL_LABEL } from "@/lib/consortium-intelligence/findings";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 
-const GOVERN = ["admin", "manager", "compliance"];
-const OPERATE = [...GOVERN, "operations", "advisor"];
 const TOOLTIP_STYLE = {
   borderRadius: 14,
   border: "1px solid var(--border)",
@@ -114,7 +112,7 @@ function ReproduceButton({ assemblyId, runId }: { assemblyId: string; runId: str
 
 export function AssemblyWorkspace({
   ws,
-  role,
+  permissions,
   userId,
   publishedRules,
   verifiedLottery,
@@ -123,7 +121,8 @@ export function AssemblyWorkspace({
   names,
 }: {
   ws: WS;
-  role: string;
+  /** Matriz de permissões (Etapa 2d). */
+  permissions: readonly string[];
   userId: string;
   publishedRules: EngineRule[];
   verifiedLottery: EngineLotteryResult[];
@@ -133,7 +132,7 @@ export function AssemblyWorkspace({
 }) {
   const { assembly, group } = ws;
   const d = group.numbering.displayDigits;
-  const canGovern = GOVERN.includes(role);
+  const canGovern = permissions.includes("consortium_engine.govern");
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [replayLottery, setReplayLottery] = useState(false);
   const ruleIsOwnDraw = ws.rule ? ws.rule.source === "OWN_DRAW" : null;
@@ -209,7 +208,7 @@ export function AssemblyWorkspace({
             assemblyNumber={assembly.assemblyNumber}
             status={assembly.status}
             ownDraw={ws.ownDraw}
-            canOperate={OPERATE.includes(role)}
+            canOperate={canGovern || permissions.includes("consortium_engine.operate")}
             canGovern={canGovern}
             ruleIsOwnDraw={ruleIsOwnDraw}
             prizeDigits={ownDrawDigits}

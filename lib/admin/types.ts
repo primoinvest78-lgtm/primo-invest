@@ -24,6 +24,9 @@ export type OrgMember = {
 
 export type RolePermissionGrant = { role: AppRole; permissionCode: string };
 
+/** Permissão que governa acesso de verdade (permissions.enforced). */
+export type PermissionCatalogItem = { code: string; name: string; description: string | null };
+
 export type AdminAlert = {
   id: string;
   severity: "danger" | "warning" | "info";

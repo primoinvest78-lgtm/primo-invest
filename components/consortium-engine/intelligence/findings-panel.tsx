@@ -13,7 +13,6 @@ import { stripTechnicalCodes } from "@/lib/utils/humanize";
 import type { FindingRow } from "@/lib/data/consortium-intelligence";
 import { formatDate } from "@/lib/utils/format";
 
-const GOVERN = ["admin", "manager", "compliance"];
 const SEVERITY_TONE: Record<string, string> = {
   CRITICAL: "border-destructive bg-destructive/10",
   HIGH: "border-destructive/40 bg-destructive/5",
@@ -48,10 +47,10 @@ function EvidenceBlock({ evidence }: { evidence: Record<string, unknown> }) {
   );
 }
 
-export function FindingsPanel({ findings, role }: { findings: FindingRow[]; role: string }) {
+export function FindingsPanel({ findings, permissions }: { findings: FindingRow[]; permissions: readonly string[] }) {
   const [filter, setFilter] = useState<"ativos" | "todos">("ativos");
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const canGovern = GOVERN.includes(role);
+  const canGovern = permissions.includes("consortium_engine.govern");
   const shown = findings.filter((f) => filter === "todos" || f.status === "OPEN" || f.status === "ACKNOWLEDGED");
 
   return (

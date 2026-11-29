@@ -6,6 +6,7 @@ import {
   getAdminDashboardData,
   getMemberAddedByMap,
   getNotificationsCount,
+  listPermissionCatalog,
   listRolePermissionGrants,
   memberNameById,
 } from "@/lib/data/admin";
@@ -21,9 +22,9 @@ import { requireActiveMembership } from "@/lib/supabase/session";
  * calculado numa fonte paralela nem inventado.
  */
 export default async function AdministracaoPage() {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions, role } = await requireActiveMembership();
 
-  if (!canViewAdmin(role)) {
+  if (!canViewAdmin(permissions)) {
     return (
       <div className="space-y-6">
         <Header />
@@ -33,13 +34,14 @@ export default async function AdministracaoPage() {
   }
 
   const supabase = await createClient();
-  const [dashboardData, activityTrend, byModule, addedByMap, grants, notificationsCount, orgResult] =
+  const [dashboardData, activityTrend, byModule, addedByMap, grants, catalog, notificationsCount, orgResult] =
     await Promise.all([
       getAdminDashboardData(organizationId),
       getAuditActivityTrend(organizationId),
       getAuditByModule(organizationId),
       getMemberAddedByMap(organizationId),
       listRolePermissionGrants(organizationId),
+      listPermissionCatalog(),
       getNotificationsCount(organizationId),
       supabase
         .from("organizations")
@@ -72,9 +74,11 @@ export default async function AdministracaoPage() {
         byModule={byModule}
         addedByNames={addedByNames}
         grants={grants}
+        catalog={catalog}
+        canEditMatrix={role === "admin"}
         organization={organization}
         notificationsCount={notificationsCount}
-        canManage={canManageAdmin(role)}
+        canManage={canManageAdmin(permissions)}
       />
     </div>
   );

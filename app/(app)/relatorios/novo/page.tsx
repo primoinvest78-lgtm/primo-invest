@@ -19,7 +19,7 @@ export default async function NovoRelatorioPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
 
   const [options, templates] = await Promise.all([
     getReportFilterOptions(organizationId),
@@ -67,7 +67,7 @@ export default async function NovoRelatorioPage({
         initial={initial}
         options={options}
         templates={templates}
-        canUseInternalTypes={isManagementRole(role)}
+        canUseInternalTypes={isManagementRole(permissions)}
       />
     </div>
   );

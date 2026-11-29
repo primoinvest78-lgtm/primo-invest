@@ -12,7 +12,7 @@ import {
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function MotorConsorciosPage() {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
   const [groups, rules, lottery, assemblies, events, credits, pendingCredit] = await Promise.all([
     listEngineGroups(organizationId),
     listEngineRules(organizationId),
@@ -32,9 +32,9 @@ export default async function MotorConsorciosPage() {
           <p className="text-label font-bold uppercase text-primary">Consórcios</p>
           <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">Conferência de apuração</h1>
           <p className="mt-2 max-w-3xl text-body text-secondary-foreground/75">
-            Grupos, regras versionadas, resultado oficial da Loteria Federal, assembleias, contemplações e crédito. Com
-            Loteria Federal, o sistema consome o resultado oficial; quando o contrato prevê sorteio próprio, usa a roleta auditável. Em
-            ambos os casos aplica a regra publicada do grupo.
+            Grupos, regras versionadas, resultado oficial da Loteria Federal, assembleias e contemplações. A PRIMO INVEST
+            não é administradora: aqui o resultado da administradora é conferido, aplicando a regra publicada do grupo. O
+            crédito só nasce da contemplação documentada pela administradora, em Cartas de Crédito.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -60,7 +60,7 @@ export default async function MotorConsorciosPage() {
       </section>
 
       <EngineHub
-        role={role}
+        permissions={permissions}
         groups={groups}
         rules={rules}
         lottery={lottery}

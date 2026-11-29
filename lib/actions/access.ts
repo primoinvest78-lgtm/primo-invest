@@ -1,7 +1,7 @@
 "use server";
 
 import { recordAccessEventWith, type AccessEventKind, type AccessMethod } from "@/lib/access/record";
-import { canViewAdmin } from "@/lib/admin/permissions";
+import { can, PERMISSION } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
@@ -50,8 +50,8 @@ export async function fetchAccessEvents(filters: {
   userId?: string | null;
   event?: AccessEventKind | null;
 }): Promise<AccessEventRow[]> {
-  const { organizationId, role } = await requireActiveMembership();
-  if (!canViewAdmin(role)) throw new Error("Seu perfil não tem acesso ao histórico de acessos.");
+  const { organizationId, permissions } = await requireActiveMembership();
+  if (!can(permissions, PERMISSION.auditRead)) throw new Error("Seu perfil não tem acesso ao histórico de acessos.");
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_access_events", {
     p_org_id: organizationId,

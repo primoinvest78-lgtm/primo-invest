@@ -32,8 +32,8 @@ type RawSession = {
 
 /** Sessões abertas (aparelhos conectados) da equipe e dos clientes — Etapa 2b. */
 export async function fetchMemberSessions(): Promise<MemberSession[]> {
-  const { organizationId, role } = await requireActiveMembership();
-  if (!canViewAdmin(role)) throw new Error("Seu perfil não tem acesso às sessões.");
+  const { organizationId, permissions } = await requireActiveMembership();
+  if (!canViewAdmin(permissions)) throw new Error("Seu perfil não tem acesso às sessões.");
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_member_sessions", { p_org_id: organizationId });
   if (error) throw error;
@@ -57,8 +57,8 @@ export async function fetchMemberSessions(): Promise<MemberSession[]> {
  * Devolve quantas sessões foram encerradas.
  */
 export async function revokeMemberSessions(input: { userId: string; sessionId?: string | null }): Promise<number> {
-  const { organizationId, role } = await requireActiveMembership();
-  if (!canManageAdmin(role)) throw new Error("Só o Administrador encerra sessões.");
+  const { organizationId, permissions } = await requireActiveMembership();
+  if (!canManageAdmin(permissions)) throw new Error("Só o Administrador encerra sessões.");
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("revoke_member_sessions", {
     p_org_id: organizationId,

@@ -25,7 +25,7 @@ import { formatDateTime } from "@/lib/utils/format";
  */
 export default async function RelatorioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { organizationId, userId, role, fullName } = await requireActiveMembership();
+  const { organizationId, userId, fullName, permissions } = await requireActiveMembership();
   const report = await getReport(organizationId, id);
 
   if (!report) {
@@ -86,7 +86,7 @@ export default async function RelatorioPage({ params }: { params: Promise<{ id: 
 
       <ReportActions
         report={report}
-        canDelete={canDeleteReport(role, userId, report.createdById)}
+        canDelete={canDeleteReport(permissions, userId, report.createdById)}
       />
 
       {report.payload && report.payload.sections?.length ? (

@@ -1,24 +1,20 @@
+import { can, PERMISSION, type PermissionList } from "@/lib/auth/permissions";
+
 /**
- * Controle de acesso do Centro de Administração — espelha exatamente
- * as funções SECURITY DEFINER que o banco já aplica
- * (`list_organization_members` e as demais RPCs de
- * `20260917030000_admin_governance_center.sql`), checadas aqui só pra
- * devolver uma mensagem clara em vez de um erro de RPC.
+ * Centro de Administração — perguntas à matriz de permissões (Etapa 2d).
+ * O banco aplica as mesmas permissões (has_permission); aqui só servem para
+ * a tela e para mensagens claras.
  */
-
-const VIEW_ROLES = new Set(["admin", "manager"]);
-const MANAGE_ROLES = new Set(["admin"]);
-
-export function canViewAdmin(role: string): boolean {
-  return VIEW_ROLES.has(role.toLowerCase());
+export function canViewAdmin(perms: PermissionList): boolean {
+  return can(perms, PERMISSION.usersRead);
 }
 
-export function canManageAdmin(role: string): boolean {
-  return MANAGE_ROLES.has(role.toLowerCase());
+export function canManageAdmin(perms: PermissionList): boolean {
+  return can(perms, PERMISSION.usersWrite);
 }
 
-export function assertCanViewAdmin(role: string) {
-  if (!canViewAdmin(role)) {
+export function assertCanViewAdmin(perms: PermissionList) {
+  if (!canViewAdmin(perms)) {
     throw new Error("Seu perfil não tem acesso à Administração. Fale com um administrador.");
   }
 }

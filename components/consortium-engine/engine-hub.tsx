@@ -43,12 +43,12 @@ import type {
 } from "@/lib/data/consortium-engine";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 
-const GOVERN = ["admin", "manager", "compliance"];
 
 const ABAS = ["assembleias", "grupos", "regras", "loteria", "credito", "auditoria"];
 
 export function EngineHub(props: {
-  role: string;
+  /** Matriz de permissões (Etapa 2d). */
+  permissions: readonly string[];
   groups: EngineGroup[];
   rules: EngineRule[];
   lottery: EngineLotteryResult[];
@@ -58,9 +58,9 @@ export function EngineHub(props: {
   pendingCredit: { id: string; assemblyId: string; quotaNumber: number; method: string; creditAmount: number | null; homologatedAt: string | null }[];
   inProgress: number;
 }) {
-  const { groups, rules, lottery, assemblies, events, credits, pendingCredit, inProgress, role } = props;
+  const { groups, rules, lottery, assemblies, events, credits, pendingCredit, inProgress, permissions } = props;
   const groupById = new Map(groups.map((g) => [g.id, g]));
-  const canGovern = GOVERN.includes(role);
+  const canGovern = permissions.includes("consortium_engine.govern");
   const searchParams = useSearchParams();
   const [tab, setTab] = useState(() => {
     const aba = searchParams.get("aba");

@@ -11,10 +11,10 @@ import { formatDate, formatDateTime } from "@/lib/utils/format";
 
 export default async function HistoricoAuditoriaPage({ searchParams }: { searchParams: Promise<{ carta?: string }> }) {
   const { carta } = await searchParams;
-  const { organizationId, role } = await requireActiveMembership();
-  const probe = await getCreditLetterHistory(organizationId, role, null);
+  const { organizationId, permissions } = await requireActiveMembership();
+  const probe = await getCreditLetterHistory(organizationId, permissions, null);
   const selected = carta ? probe.letters.find((l) => l.id === carta) ?? null : null;
-  const { letters, events, audit } = selected ? await getCreditLetterHistory(organizationId, role, selected.id) : probe;
+  const { letters, events, audit } = selected ? await getCreditLetterHistory(organizationId, permissions, selected.id) : probe;
   const nameById = new Map(letters.map((l) => [l.id, l.clientName ?? "Sem cliente"]));
   const options = letters.map((l) => ({
     id: l.id,

@@ -17,13 +17,13 @@ function revalidatePayments() {
 }
 
 export async function fetchEvidenceDetail(evidenceId: string) {
-  const { organizationId, role } = await requireActiveMembership();
-  assertAccess(role);
+  const { organizationId, permissions } = await requireActiveMembership();
+  assertAccess(permissions);
   return getPaymentEvidenceDetail(organizationId, evidenceId);
 }
 
-function assertAccess(role: string) {
-  if (!canAccessPayments(role)) {
+function assertAccess(permissions: readonly string[]) {
+  if (!canAccessPayments(permissions)) {
     throw new Error("Seu perfil não tem acesso ao motor de pagamentos. Fale com a administração.");
   }
 }
@@ -50,8 +50,8 @@ export async function submitPaymentEvidence(input: {
   clientHint: string | null;
   notes: string | null;
 }) {
-  const { organizationId, userId, role } = await requireActiveMembership();
-  assertAccess(role);
+  const { organizationId, userId, permissions } = await requireActiveMembership();
+  assertAccess(permissions);
   const supabase = await createClient();
 
   // Recebimento: o comprovante É um documento comum do Cofre Digital.
@@ -228,8 +228,8 @@ async function setEvidenceStatus(
 
 /** Confirmar manualmente um candidato específico gerado pelo motor. */
 export async function confirmPaymentMatch(input: { evidenceId: string; matchId: string; amount: number }) {
-  const { role } = await requireActiveMembership();
-  assertAccess(role);
+  const { permissions } = await requireActiveMembership();
+  assertAccess(permissions);
   const supabase = await createClient();
 
   const { data: match, error: matchError } = await supabase
@@ -262,8 +262,8 @@ export async function confirmManualLink(input: {
   consortiumInstallmentId: string | null;
   amount: number;
 }) {
-  const { role } = await requireActiveMembership();
-  assertAccess(role);
+  const { permissions } = await requireActiveMembership();
+  assertAccess(permissions);
   const supabase = await createClient();
 
   const { data, error } = await supabase.rpc("confirm_payment", {
@@ -282,8 +282,8 @@ export async function confirmManualLink(input: {
 }
 
 export async function rejectPaymentEvidence(evidenceId: string, reason: string) {
-  const { role } = await requireActiveMembership();
-  assertAccess(role);
+  const { permissions } = await requireActiveMembership();
+  assertAccess(permissions);
   const supabase = await createClient();
 
   const { error } = await expectRows(supabase
@@ -296,8 +296,8 @@ export async function rejectPaymentEvidence(evidenceId: string, reason: string) 
 }
 
 export async function markPaymentDuplicate(evidenceId: string, details: string) {
-  const { organizationId, role } = await requireActiveMembership();
-  assertAccess(role);
+  const { organizationId, permissions } = await requireActiveMembership();
+  assertAccess(permissions);
   const supabase = await createClient();
 
   const { error } = await expectRows(supabase.from("payment_evidences").update({ status: "duplicado" }).eq("id", evidenceId));
@@ -315,8 +315,8 @@ export async function markPaymentDuplicate(evidenceId: string, details: string) 
 }
 
 export async function resolvePaymentException(exceptionId: string) {
-  const { userId, role } = await requireActiveMembership();
-  assertAccess(role);
+  const { userId, permissions } = await requireActiveMembership();
+  assertAccess(permissions);
   const supabase = await createClient();
 
   const { error } = await expectRows(supabase
@@ -334,8 +334,8 @@ export async function createTaskFromPaymentException(input: {
   description: string;
   clientId: string | null;
 }) {
-  const { role } = await requireActiveMembership();
-  assertAccess(role);
+  const { permissions } = await requireActiveMembership();
+  assertAccess(permissions);
 
   await createTask({
     title: input.title,

@@ -4,6 +4,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
+import { can, PERMISSION } from "@/lib/auth/permissions";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { getRequestOrigin } from "@/lib/utils/request-origin";
 
@@ -28,8 +29,8 @@ function friendly(error: { code?: string; message: string }, fallback: string) {
 }
 
 export async function grantClientPortalAccess(clientId: string, rawEmail: string): Promise<Result> {
-  const { role } = await requireActiveMembership();
-  if (role !== "admin" && role !== "manager") return { ok: false, error: "Só administrador ou gestor libera a Área do Cliente." };
+  const { permissions } = await requireActiveMembership();
+  if (!can(permissions, PERMISSION.clientPortalWrite)) return { ok: false, error: "Seu perfil não libera a Área do Cliente." };
   const email = rawEmail.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "Informe um e-mail válido." };
 
@@ -60,8 +61,8 @@ export async function grantClientPortalAccess(clientId: string, rawEmail: string
 }
 
 export async function setClientPortalStatus(accessId: string, active: boolean, reason: string): Promise<Result> {
-  const { role } = await requireActiveMembership();
-  if (role !== "admin" && role !== "manager") return { ok: false, error: "Só administrador ou gestor altera a Área do Cliente." };
+  const { permissions } = await requireActiveMembership();
+  if (!can(permissions, PERMISSION.clientPortalWrite)) return { ok: false, error: "Seu perfil não altera a Área do Cliente." };
   if (!active && !reason.trim()) return { ok: false, error: "Informe o motivo da suspensão." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_client_portal_status", { p_access_id: accessId, p_active: active, p_reason: reason.trim() || null });

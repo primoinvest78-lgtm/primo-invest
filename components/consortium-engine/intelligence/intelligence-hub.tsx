@@ -17,7 +17,8 @@ import type { EngineAssembly, EngineEvent, EngineGroup, EngineRule } from "@/lib
 import type { AutomationRow, FindingRow, SimulationRow } from "@/lib/data/consortium-intelligence";
 
 export function IntelligenceHub(props: {
-  role: string;
+  /** Matriz de permissões (Etapa 2d). */
+  permissions: readonly string[];
   groups: EngineGroup[];
   selectedGroupId: string | null;
   assemblies: EngineAssembly[];
@@ -64,7 +65,7 @@ export function IntelligenceHub(props: {
           </TabsList>
         </div>
         <TabsContent value="achados">
-          <FindingsPanel findings={props.findings} role={props.role} />
+          <FindingsPanel findings={props.findings} permissions={props.permissions} />
         </TabsContent>
         <TabsContent value="assistente">
           <AssistantPanel assemblies={assemblyOptions} />

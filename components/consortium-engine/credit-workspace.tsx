@@ -49,7 +49,6 @@ import type { CreditWorkspace } from "@/lib/data/consortium-credit";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 
-const GOVERN = ["admin", "manager", "compliance"];
 const today = () => todayInBrasilia();
 const opts = (m: Record<string, string>) => Object.entries(m).map(([value, label]) => ({ value, label }));
 
@@ -257,9 +256,9 @@ function AmortizationForm({ contractId, operationId }: { contractId: string; ope
   );
 }
 
-export function CreditWorkspaceView({ ws, role, events }: { ws: CreditWorkspace; role: string; events: EngineEvent[] }) {
+export function CreditWorkspaceView({ ws, permissions, events }: { ws: CreditWorkspace; permissions: readonly string[]; events: EngineEvent[] }) {
   const op = ws.operation;
-  const canGovern = GOVERN.includes(role);
+  const canGovern = permissions.includes("consortium_engine.govern");
   const [decisionNotes, setDecisionNotes] = useState<Record<string, string>>({});
   const next = CREDIT_TRANSITIONS[op.status as CreditStatus].filter((s) => !["PARTIALLY_USED", "USED"].includes(s));
   const gateApprove = evaluateRequirementGate(ws.requirements, "APPROVED");

@@ -56,38 +56,6 @@ export function isAppRole(value: string): value is AppRole {
 }
 
 /**
- * As 17 permissões granulares reais (tabela `permissions`, já semeada
- * no banco) — código é sempre "<módulo>.read" ou "<módulo>.write".
- * `role_permissions` (quem tem cada uma) está vazia hoje: nenhuma
- * concessão foi configurada ainda. Não preenchemos isso sozinhos.
- */
-export const PERMISSION_MODULE_LABEL: Record<string, string> = {
-  ai: "Inteligência",
-  audit: "Auditoria",
-  clients: "Clientes",
-  documents: "Documentos",
-  integrations: "Integrações",
-  notifications: "Notificações",
-  organization: "Dados da instituição",
-  reports: "Relatórios",
-  users: "Usuários",
-  wealth: "Patrimônio",
-};
-
-export const PERMISSION_MODULE_ORDER = [
-  "organization",
-  "users",
-  "clients",
-  "wealth",
-  "documents",
-  "reports",
-  "integrations",
-  "ai",
-  "audit",
-  "notifications",
-];
-
-/**
  * Acesso REAL de cada módulo hoje, como o código de fato aplica —
  * levantado lendo cada `lib/*\/permissions.ts` e as páginas de cada
  * módulo. A maioria não tem checagem de perfil nenhuma: qualquer
@@ -98,7 +66,8 @@ export const PERMISSION_MODULE_ORDER = [
  */
 export type ModuleAccessRow = {
   module: string;
-  allowedRoles: "all" | AppRole[];
+  /** "all" = qualquer membro ativo; "matrix" = conforme a Matriz de permissões. */
+  allowedRoles: "all" | "matrix" | AppRole[];
   note?: string;
 };
 
@@ -114,20 +83,23 @@ export const MODULE_ACCESS: ModuleAccessRow[] = [
   { module: "Patrimônio", allowedRoles: "all", note: VIEWER_READ_ONLY },
   { module: "Consórcios", allowedRoles: "all", note: VIEWER_READ_ONLY },
   { module: "Documentos", allowedRoles: "all", note: `${VIEWER_READ_ONLY} Pode abrir e baixar arquivos.` },
+  { module: "Pagamentos", allowedRoles: "matrix", note: "Permissão \"Conciliar e confirmar pagamentos\"." },
+  { module: "Área do Cliente (liberar acesso)", allowedRoles: "matrix", note: "Permissão \"Liberar a Área do Cliente\"." },
+  { module: "Conferência de apuração", allowedRoles: "matrix", note: "Permissões \"Operar\" e \"Governar a conferência de apuração\". Ver: qualquer membro ativo." },
   {
     module: "Relatórios",
     allowedRoles: "all",
-    note: `Emitir relatório Operacional/Executivo e excluir relatório ou modelo de outra pessoa: só Administrador e Gestor. ${VIEWER_READ_ONLY}`,
+    note: `Emitir relatório Operacional/Executivo e excluir relatório ou modelo de outra pessoa: permissão "Gerir relatórios". ${VIEWER_READ_ONLY}`,
   },
   {
     module: "Integrações",
-    allowedRoles: ["admin", "manager", "operations"],
-    note: "Módulo inteiro bloqueado para os demais perfis.",
+    allowedRoles: "matrix",
+    note: "Permissão \"Gerir integrações\". Bloqueado para quem não a tem.",
   },
   { module: "Inteligência", allowedRoles: "all", note: VIEWER_READ_ONLY },
   {
     module: "Administração",
-    allowedRoles: ["admin", "manager"],
-    note: "Visualizar usuários e auditoria: Administrador e Gestor. Alterar perfis, permissões e usuários: só Administrador.",
+    allowedRoles: "matrix",
+    note: "Permissões \"Ver a Administração\", \"Gerir a equipe\", \"Editar dados da instituição\" e \"Ver auditoria e acessos\". A matriz só é alterada pelo Administrador.",
   },
 ];

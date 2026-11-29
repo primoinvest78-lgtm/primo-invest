@@ -16,7 +16,7 @@ import { formatDate } from "@/lib/utils/format";
 
 export default async function AssembleiaMotorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { organizationId, role, userId } = await requireActiveMembership();
+  const { organizationId, permissions, userId } = await requireActiveMembership();
   const ws = await getAssemblyWorkspace(organizationId, id);
   if (!ws) notFound();
 
@@ -58,7 +58,7 @@ export default async function AssembleiaMotorPage({ params }: { params: Promise<
       </section>
       <AssemblyWorkspace
         ws={ws}
-        role={role}
+        permissions={permissions}
         userId={userId}
         publishedRules={publishedRules}
         verifiedLottery={verifiedLottery}

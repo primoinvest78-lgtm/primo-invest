@@ -1,3 +1,4 @@
+import { can, PERMISSION } from "@/lib/auth/permissions";
 import { getCreditLetterPortfolio, getTeamDirectory, type CreditLetter } from "@/lib/data/credit-letters";
 import { createClient } from "@/lib/supabase/server";
 import { auditContractId, auditDiff, CREDIT_LETTER_AUDIT_TABLES, type AuditChange } from "@/lib/utils/credit-letter-history";
@@ -22,13 +23,12 @@ export type AuditRow = {
   changes: AuditChange[];
 };
 
-const AUDIT_ROLES = new Set(["admin", "manager", "compliance"]);
 /** Registros do módulo que não pertencem a uma carta específica. */
 const GENERAL_TABLES = new Set(["consortium_administrators", "client_portal_access"]);
 
 export async function getCreditLetterHistory(
   organizationId: string,
-  role: string,
+  permissions: readonly string[],
   contractId: string | null,
 ): Promise<{ letters: CreditLetter[]; events: HistoryEvent[]; audit: AuditRow[] | null }> {
   const supabase = await createClient();
@@ -45,7 +45,7 @@ export async function getCreditLetterHistory(
     : null;
 
   let auditQuery = null;
-  if (AUDIT_ROLES.has(role)) {
+  if (can(permissions, PERMISSION.auditRead)) {
     let q = supabase
       .from("audit_logs")
       .select("id, user_id, action, table_name, record_id, old_data, new_data, created_at")

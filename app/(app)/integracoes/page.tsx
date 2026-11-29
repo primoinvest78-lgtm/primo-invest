@@ -21,9 +21,9 @@ import { requireActiveMembership } from "@/lib/supabase/session";
  * uma execução honesta, marcada como indisponível).
  */
 export default async function IntegracoesPage() {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
 
-  if (!canAccessIntegrations(role)) {
+  if (!canAccessIntegrations(permissions)) {
     return (
       <div className="space-y-6">
         <Header />

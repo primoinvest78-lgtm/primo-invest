@@ -69,8 +69,27 @@ Tabela **Equipe da PRIMO INVEST** com **Nome**, **E-mail**, **Perfil**, **Status
 ### 2.3 Perfis e permissões
 
 - **Perfis do sistema** — quantas pessoas há em cada perfil.
-- **Acesso por módulo** — *Como o acesso funciona hoje*: quem acessa cada módulo e observações.
-- **Matriz de permissões** — por perfil, se cada módulo é só de **Visualizar** ou também **Administrar** (*Concedida* / *Não concedida*). Módulos sem permissão detalhada (Leads, Oportunidades, Tarefas, Consórcios) ficam liberados para qualquer membro ativo — o **Visualizador** apenas consulta.
+- **Acesso por módulo** — os módulos marcados **Conforme a matriz abaixo** seguem a Matriz de permissões; os marcados **Qualquer membro ativo** ficam abertos para toda a equipe (o **Visualizador** apenas consulta).
+- **Matriz de permissões** — **vale de verdade** desde 28/11/2026. O banco de dados e as telas seguem exatamente o que está marcado. Cada linha é uma permissão, com o nome e a explicação, e cada coluna é um perfil:
+  - **Ver a Administração** — abrir esta tela: equipe, perfis, sessões ativas e verificação em duas etapas;
+  - **Gerir a equipe** — convidar, mudar perfil, ativar ou desativar, prazo de acesso, encerrar sessões e zerar a verificação em duas etapas;
+  - **Editar dados da instituição** — nome, razão social, CNPJ e a exigência da verificação em duas etapas;
+  - **Ver auditoria e acessos** — Auditoria, histórico de acessos e o antes/depois no histórico das cartas;
+  - **Liberar a Área do Cliente** — conceder, suspender e reativar o acesso de clientes;
+  - **Conciliar e confirmar pagamentos** — o módulo Pagamentos;
+  - **Gerir integrações** — o módulo Integrações;
+  - **Gerir relatórios** — emitir os relatórios Operacional e Executivo e excluir relatórios e modelos de outras pessoas;
+  - **Operar a conferência de apuração** — grupos, regras em rascunho, assembleias e lances;
+  - **Governar a conferência de apuração** — aprovar e publicar regras, verificar resultados, concluir conferências e retificações.
+
+  **Como usar:** clique no quadrado para conceder (✓) ou retirar (✗). Só o **Administrador** altera a matriz; os demais veem sem poder clicar. A mudança vale na próxima página que a pessoa abrir e fica registrada na **Auditoria**.
+
+  **Travas:**
+  - o **cadeado** marca o que o Administrador nunca perde, **Gerir a equipe** e **Editar dados da instituição**, para a PRIMO INVEST nunca ficar sem ninguém para administrar. Se alguém tentar retirar, aparece *"O Administrador não pode perder esta permissão…"*;
+  - o **Visualizador** continua somente leitura em todo o sistema, mesmo que uma permissão seja marcada para ele;
+  - mudar a matriz é sempre do Administrador. Essa regra é fixa e não está na matriz.
+
+  **Ponto de partida:** a matriz foi preenchida exatamente com o acesso que cada perfil já tinha antes, então nada mudou para ninguém.
 
 ### 2.4 Auditoria
 

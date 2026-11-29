@@ -20,7 +20,7 @@ import { RolesOverview } from "@/components/admin/roles-overview";
 import { SecurityOverview } from "@/components/admin/security-overview";
 import { UsersTable } from "@/components/admin/users-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { AdminDashboardData, RolePermissionGrant } from "@/lib/admin/types";
+import type { AdminDashboardData, PermissionCatalogItem, RolePermissionGrant } from "@/lib/admin/types";
 
 export function AdminShell({
   dashboardData,
@@ -28,6 +28,8 @@ export function AdminShell({
   byModule,
   addedByNames,
   grants,
+  catalog,
+  canEditMatrix,
   organization,
   notificationsCount,
   canManage,
@@ -37,6 +39,9 @@ export function AdminShell({
   byModule: { module: string; total: number }[];
   addedByNames: Map<string, string>;
   grants: RolePermissionGrant[];
+  catalog: PermissionCatalogItem[];
+  /** Só o Administrador muda a matriz (regra fixa, fora da própria matriz). */
+  canEditMatrix: boolean;
   organization: OrganizationInfo;
   notificationsCount: number;
   canManage: boolean;
@@ -100,7 +105,7 @@ export function AdminShell({
       <TabsContent value="perfis" className="mt-5 space-y-6">
         <RolesOverview members={dashboardData.members} />
         <AccessMatrix />
-        <PermissionGrid grants={grants} canManage={canManage} />
+        <PermissionGrid grants={grants} catalog={catalog} canEdit={canEditMatrix} />
       </TabsContent>
 
       <TabsContent value="auditoria" className="mt-5">

@@ -28,8 +28,8 @@ export async function configureIntegration(input: {
   responsibleId: string | null;
   hasCredentials: boolean;
 }) {
-  const { organizationId, role } = await requireActiveMembership();
-  assertCanAccessIntegrations(role);
+  const { organizationId, permissions } = await requireActiveMembership();
+  assertCanAccessIntegrations(permissions);
 
   const supabase = await createClient();
   const { error } = await expectRows(supabase
@@ -49,8 +49,8 @@ export async function configureIntegration(input: {
 }
 
 export async function activateIntegration(integrationId: string) {
-  const { organizationId, userId, role } = await requireActiveMembership();
-  assertCanAccessIntegrations(role);
+  const { organizationId, userId, permissions } = await requireActiveMembership();
+  assertCanAccessIntegrations(permissions);
 
   const supabase = await createClient();
 
@@ -80,8 +80,8 @@ export async function activateIntegration(integrationId: string) {
 }
 
 export async function deactivateIntegration(integrationId: string) {
-  const { organizationId, role } = await requireActiveMembership();
-  assertCanAccessIntegrations(role);
+  const { organizationId, permissions } = await requireActiveMembership();
+  assertCanAccessIntegrations(permissions);
 
   const supabase = await createClient();
   const { error } = await expectRows(supabase
@@ -131,8 +131,8 @@ async function recordUnavailableRun(input: {
 }
 
 export async function testIntegrationConnection(integrationId: string) {
-  const { organizationId, userId, role } = await requireActiveMembership();
-  assertCanAccessIntegrations(role);
+  const { organizationId, userId, permissions } = await requireActiveMembership();
+  assertCanAccessIntegrations(permissions);
 
   const supabase = await createClient();
   const { data: integration, error: readError } = await supabase
@@ -167,8 +167,8 @@ export async function syncIntegrationNow(integrationId: string) {
  * ──────────────────────────────────────────────────────────────── */
 
 export async function acknowledgeAlert(alertId: string, integrationId?: string) {
-  const { organizationId, role } = await requireActiveMembership();
-  assertCanAccessIntegrations(role);
+  const { organizationId, permissions } = await requireActiveMembership();
+  assertCanAccessIntegrations(permissions);
 
   const supabase = await createClient();
   const { error } = await expectRows(supabase
@@ -183,8 +183,8 @@ export async function acknowledgeAlert(alertId: string, integrationId?: string) 
 }
 
 export async function resolveAlert(alertId: string, integrationId?: string) {
-  const { organizationId, userId, role } = await requireActiveMembership();
-  assertCanAccessIntegrations(role);
+  const { organizationId, userId, permissions } = await requireActiveMembership();
+  assertCanAccessIntegrations(permissions);
 
   const supabase = await createClient();
   const { error } = await expectRows(supabase
@@ -211,8 +211,8 @@ export async function createFieldMapping(input: {
   status: string;
   notes: string | null;
 }) {
-  const { organizationId, userId, role } = await requireActiveMembership();
-  assertCanAccessIntegrations(role);
+  const { organizationId, userId, permissions } = await requireActiveMembership();
+  assertCanAccessIntegrations(permissions);
 
   const supabase = await createClient();
   const { error } = await supabase.from("integration_field_mappings").insert({
@@ -233,8 +233,8 @@ export async function createFieldMapping(input: {
 }
 
 export async function deleteFieldMapping(mappingId: string, integrationId: string) {
-  const { organizationId, role } = await requireActiveMembership();
-  assertCanAccessIntegrations(role);
+  const { organizationId, permissions } = await requireActiveMembership();
+  assertCanAccessIntegrations(permissions);
 
   const supabase = await createClient();
   const { error } = await expectRows(supabase

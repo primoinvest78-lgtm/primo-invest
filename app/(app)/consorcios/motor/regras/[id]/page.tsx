@@ -9,7 +9,7 @@ import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function RegraMotorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
   const rule = await getEngineRule(organizationId, id);
   if (!rule) notFound();
   const [allRules, groups, assemblies, events] = await Promise.all([
@@ -41,7 +41,7 @@ export default async function RegraMotorPage({ params }: { params: Promise<{ id:
       </section>
       <RuleWorkspace
         rule={rule}
-        role={role}
+        permissions={permissions}
         groups={groups}
         versions={versions}
         previous={previous}

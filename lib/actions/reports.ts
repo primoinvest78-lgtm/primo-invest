@@ -86,10 +86,10 @@ function normalize(input: GenerateReportInput): BuildReportInput {
  * auditável.
  */
 export async function generateReport(input: GenerateReportInput) {
-  const { organizationId, userId, role } = await requireActiveMembership();
+  const { organizationId, userId, permissions } = await requireActiveMembership();
   const normalized = normalize(input);
 
-  assertCanGenerateType(role, normalized.type);
+  assertCanGenerateType(permissions, normalized.type);
   await assertClientInOrganization(organizationId, normalized.clientId);
 
   const sections = resolveSections(normalized.type, normalized.audience, normalized.sections);
@@ -137,10 +137,10 @@ export async function generateReport(input: GenerateReportInput) {
 
 /** Prévia: monta o documento sem gravar nada. */
 export async function previewReport(input: GenerateReportInput) {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
   const normalized = normalize(input);
 
-  assertCanGenerateType(role, normalized.type);
+  assertCanGenerateType(permissions, normalized.type);
   await assertClientInOrganization(organizationId, normalized.clientId);
 
   const sections = resolveSections(normalized.type, normalized.audience, normalized.sections);
@@ -157,7 +157,7 @@ export async function previewReport(input: GenerateReportInput) {
  * versão registra que houve reemissão.
  */
 export async function regenerateReport(reportId: string) {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
   const supabase = await createClient();
 
   const { data: existing, error: readError } = await supabase
@@ -172,7 +172,7 @@ export async function regenerateReport(reportId: string) {
 
   const type = existing.type as ReportType;
   assertReportType(type);
-  assertCanGenerateType(role, type);
+  assertCanGenerateType(permissions, type);
 
   const parameters = (existing.parameters ?? {}) as Record<string, unknown>;
   const payload = await buildReportPayload(organizationId, {
@@ -202,7 +202,7 @@ export async function regenerateReport(reportId: string) {
 }
 
 export async function deleteReport(reportId: string) {
-  const { organizationId, userId, role } = await requireActiveMembership();
+  const { organizationId, userId, permissions } = await requireActiveMembership();
   const supabase = await createClient();
 
   const { data: existing, error: readError } = await supabase
@@ -215,7 +215,7 @@ export async function deleteReport(reportId: string) {
   if (readError) throw readError;
   if (!existing) throw new Error("Relatório não encontrado.");
 
-  if (!canDeleteReport(role, userId, (existing.created_by as string | null) ?? null)) {
+  if (!canDeleteReport(permissions, userId, (existing.created_by as string | null) ?? null)) {
     throw new Error("Só a administração ou quem emitiu o relatório pode removê-lo.");
   }
 
@@ -322,9 +322,9 @@ export async function saveReportTemplate(input: {
   institution: string | null;
   description: string | null;
 }) {
-  const { organizationId, userId, role } = await requireActiveMembership();
+  const { organizationId, userId, permissions } = await requireActiveMembership();
   assertReportType(input.type);
-  assertCanGenerateType(role, input.type);
+  assertCanGenerateType(permissions, input.type);
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -369,7 +369,7 @@ export async function registerTemplateUsage(templateId: string, currentCount: nu
 }
 
 export async function deleteReportTemplate(templateId: string) {
-  const { organizationId, userId, role } = await requireActiveMembership();
+  const { organizationId, userId, permissions } = await requireActiveMembership();
   const supabase = await createClient();
 
   const { data: existing, error: readError } = await supabase
@@ -382,7 +382,7 @@ export async function deleteReportTemplate(templateId: string) {
   if (readError) throw readError;
   if (!existing) throw new Error("Modelo não encontrado.");
 
-  if (!canDeleteTemplate(role, userId, (existing.created_by as string | null) ?? null)) {
+  if (!canDeleteTemplate(permissions, userId, (existing.created_by as string | null) ?? null)) {
     throw new Error("Só a administração ou quem criou o modelo pode removê-lo.");
   }
 
@@ -422,9 +422,9 @@ export async function scheduleReport(input: {
   dayOfMonth: number;
   note: string | null;
 }) {
-  const { organizationId, userId, role } = await requireActiveMembership();
+  const { organizationId, userId, permissions } = await requireActiveMembership();
   assertReportType(input.type);
-  assertCanGenerateType(role, input.type);
+  assertCanGenerateType(permissions, input.type);
 
   if (!(SCHEDULE_FREQUENCIES as readonly string[]).includes(input.frequency)) {
     throw new Error(`Periodicidade inválida: ${input.frequency}`);
@@ -480,7 +480,7 @@ export async function scheduleReport(input: {
 
 /** Emite agora um relatório que estava agendado e reprograma a próxima data. */
 export async function runScheduledReport(reportId: string) {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
   const supabase = await createClient();
 
   const { data: existing, error: readError } = await supabase
@@ -495,7 +495,7 @@ export async function runScheduledReport(reportId: string) {
 
   const type = existing.type as ReportType;
   assertReportType(type);
-  assertCanGenerateType(role, type);
+  assertCanGenerateType(permissions, type);
 
   const parameters = (existing.parameters ?? {}) as Record<string, unknown>;
   const schedule = existing.schedule as ReportSchedule | null;
@@ -532,7 +532,7 @@ export async function runScheduledReport(reportId: string) {
 }
 
 export async function cancelSchedule(reportId: string) {
-  const { organizationId, userId, role } = await requireActiveMembership();
+  const { organizationId, userId, permissions } = await requireActiveMembership();
   const supabase = await createClient();
 
   const { data: existing, error: readError } = await supabase
@@ -545,7 +545,7 @@ export async function cancelSchedule(reportId: string) {
   if (readError) throw readError;
   if (!existing) throw new Error("Agendamento não encontrado.");
 
-  if (!canDeleteReport(role, userId, (existing.created_by as string | null) ?? null)) {
+  if (!canDeleteReport(permissions, userId, (existing.created_by as string | null) ?? null)) {
     throw new Error("Só a administração ou quem agendou pode cancelar.");
   }
 

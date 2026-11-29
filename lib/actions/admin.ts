@@ -178,7 +178,9 @@ export async function setRolePermission(role: AppRole, permissionCode: string, g
     p_permission_code: permissionCode,
     p_granted: granted,
   });
-  if (error) throw error;
+  // A mensagem do banco já está em português (trava de governança etc.):
+  // devolvida em vez de lançada, para não ser trocada por aviso genérico.
+  if (error) return { status: "error", message: error.message };
 
   revalidateAdmin();
   return { status: data as string, message: FRIENDLY_ERROR[data as string] ?? null };

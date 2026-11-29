@@ -6,7 +6,7 @@ import { canAccessIntegrations } from "@/lib/integrations/permissions";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function IntegracoesHistoricoPage() {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
 
   const header = (
     <section className="flex flex-col gap-4 block-navy-3d rounded-2xl p-5 md:flex-row md:items-end md:justify-between md:p-6">
@@ -24,7 +24,7 @@ export default async function IntegracoesHistoricoPage() {
     </section>
   );
 
-  if (!canAccessIntegrations(role)) {
+  if (!canAccessIntegrations(permissions)) {
     return (
       <div className="space-y-6">
         {header}

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
+import { ALL_PERMISSIONS } from "@/lib/auth/permissions";
 import { isAuthBypassEnabled } from "@/lib/dev/auth-bypass";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,6 +11,8 @@ export type ActiveMembership = {
   role: string;
   fullName: string | null;
   email: string | null;
+  /** Permissões vindas da matriz (role_permissions) — ver lib/auth/permissions.ts. */
+  permissions: string[];
 };
 
 /**
@@ -38,6 +41,7 @@ export const requireActiveMembership = cache(async function requireActiveMembers
       role: "admin",
       fullName: "Dev Bypass",
       email: "dev-bypass@local.test",
+      permissions: [...ALL_PERMISSIONS],
     };
   }
 
@@ -88,11 +92,14 @@ export const requireActiveMembership = cache(async function requireActiveMembers
 
   // E-mail vem da autenticação: a coluna profiles.email não é legível
   // pelo app (migration 20261128070000 — e-mail de colegas protegido).
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, { data: perms, error: permsError }] = await Promise.all([
+    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+    // Matriz de permissões (Etapa 2d): uma consulta por requisição.
+    supabase.rpc("my_permissions", { p_org_id: membership.organization_id }),
+  ]);
+  if (permsError) {
+    console.error("[sessão] falha ao consultar as permissões:", permsError.code, permsError.message);
+  }
 
   return {
     userId: user.id,
@@ -100,5 +107,6 @@ export const requireActiveMembership = cache(async function requireActiveMembers
     role: membership.role,
     fullName: profile?.full_name ?? null,
     email: user.email ?? null,
+    permissions: Array.isArray(perms) ? (perms as unknown[]).map(String) : [],
   };
 });

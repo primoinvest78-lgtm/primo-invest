@@ -8,7 +8,7 @@ import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function CreditoMotorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
   const ws = await getCreditWorkspace(organizationId, id);
   if (!ws) notFound();
   const events = await listEngineEvents(organizationId, { entityId: id, limit: 40 });
@@ -34,7 +34,7 @@ export default async function CreditoMotorPage({ params }: { params: Promise<{ i
           ) : null}
         </p>
       </section>
-      <CreditWorkspaceView ws={ws} role={role} events={events} />
+      <CreditWorkspaceView ws={ws} permissions={permissions} events={events} />
     </div>
   );
 }

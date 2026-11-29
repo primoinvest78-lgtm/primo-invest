@@ -14,9 +14,9 @@ import { requireActiveMembership } from "@/lib/supabase/session";
  * e Auditoria já existentes — nenhum banco ou armazenamento paralelo.
  */
 export default async function PagamentosPage() {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
 
-  if (!canAccessPayments(role)) {
+  if (!canAccessPayments(permissions)) {
     return (
       <div className="space-y-6">
         <Header />

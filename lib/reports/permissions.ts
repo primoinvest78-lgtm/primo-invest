@@ -11,20 +11,12 @@
  * barrado pelo banco antes de qualquer regra daqui ser avaliada.
  */
 
+import { can, PERMISSION, type PermissionList } from "@/lib/auth/permissions";
 import { INTERNAL_ONLY_TYPES, type ReportType } from "@/lib/reports/types";
 
-/**
- * Papéis com visão da operação inteira da casa. `organization_members.role`
- * é o enum `app_role` do banco (admin, manager, advisor, operations,
- * finance, compliance, viewer) — nenhum outro valor existe. Este set
- * tinha "owner"/"gestor" antes, que não batem com papel real nenhum;
- * corrigido ao descobrir o enum verdadeiro construindo o Centro de
- * Integrações (que já se apoiava nele via RLS).
- */
-const MANAGEMENT_ROLES = new Set(["admin", "manager"]);
-
-export function isManagementRole(role: string): boolean {
-  return MANAGEMENT_ROLES.has(role.toLowerCase());
+/** Permissão "Gerir relatórios" da matriz (Etapa 2d). */
+export function isManagementRole(perms: PermissionList): boolean {
+  return can(perms, PERMISSION.reportsManage);
 }
 
 /**
@@ -32,30 +24,30 @@ export function isManagementRole(role: string): boolean {
  * (produtividade da equipe, pipeline consolidado, ranking de clientes).
  * Só papéis de gestão emitem esses.
  */
-export function canGenerateType(role: string, type: ReportType): boolean {
-  if (INTERNAL_ONLY_TYPES.includes(type)) return isManagementRole(role);
+export function canGenerateType(perms: PermissionList, type: ReportType): boolean {
+  if (INTERNAL_ONLY_TYPES.includes(type)) return isManagementRole(perms);
   return true;
 }
 
 export function canDeleteReport(
-  role: string,
+  perms: PermissionList,
   userId: string,
   reportCreatedById: string | null,
 ): boolean {
-  return isManagementRole(role) || reportCreatedById === userId;
+  return isManagementRole(perms) || reportCreatedById === userId;
 }
 
 /** Templates são ativo compartilhado da casa — só gestão remove. */
 export function canDeleteTemplate(
-  role: string,
+  perms: PermissionList,
   userId: string,
   templateCreatedById: string | null,
 ): boolean {
-  return isManagementRole(role) || templateCreatedById === userId;
+  return isManagementRole(perms) || templateCreatedById === userId;
 }
 
-export function assertCanGenerateType(role: string, type: ReportType) {
-  if (!canGenerateType(role, type)) {
+export function assertCanGenerateType(perms: PermissionList, type: ReportType) {
+  if (!canGenerateType(perms, type)) {
     throw new Error(
       "Seu perfil não tem permissão para emitir este tipo de relatório. Fale com a administração.",
     );

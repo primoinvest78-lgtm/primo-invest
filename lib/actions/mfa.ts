@@ -1,6 +1,7 @@
 "use server";
 
 import { canManageAdmin, canViewAdmin } from "@/lib/admin/permissions";
+import { can, PERMISSION } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
@@ -16,8 +17,8 @@ export type MfaOverview = {
 
 /** Situação da verificação em duas etapas na PRIMO INVEST (Etapa 2c). */
 export async function fetchMfaOverview(): Promise<MfaOverview> {
-  const { organizationId, role, userId } = await requireActiveMembership();
-  if (!canViewAdmin(role)) throw new Error("Seu perfil não tem acesso a esta configuração.");
+  const { organizationId, userId, permissions } = await requireActiveMembership();
+  if (!canViewAdmin(permissions)) throw new Error("Seu perfil não tem acesso a esta configuração.");
   const supabase = await createClient();
   const [settings, members, mine] = await Promise.all([
     supabase.rpc("get_security_settings", { p_org_id: organizationId }),
@@ -49,8 +50,8 @@ export async function fetchMfaOverview(): Promise<MfaOverview> {
 
 /** Liga/desliga a exigência para Administrador e Gestor. Só o Administrador, já verificado. */
 export async function setMfaRequirement(enabled: boolean): Promise<void> {
-  const { organizationId, role } = await requireActiveMembership();
-  if (!canManageAdmin(role)) throw new Error("Só o Administrador muda esta configuração.");
+  const { organizationId, permissions } = await requireActiveMembership();
+  if (!can(permissions, PERMISSION.organizationWrite)) throw new Error("Só o Administrador muda esta configuração.");
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_mfa_requirement", { p_org_id: organizationId, p_required: enabled });
   if (error) throw new Error(error.message);
@@ -58,8 +59,8 @@ export async function setMfaRequirement(enabled: boolean): Promise<void> {
 
 /** Zera o aplicativo autenticador de outra pessoa (perdeu o celular). Só o Administrador. */
 export async function resetMemberMfa(targetUserId: string): Promise<number> {
-  const { organizationId, role } = await requireActiveMembership();
-  if (!canManageAdmin(role)) throw new Error("Só o Administrador zera a verificação em duas etapas.");
+  const { organizationId, permissions } = await requireActiveMembership();
+  if (!canManageAdmin(permissions)) throw new Error("Só o Administrador zera a verificação em duas etapas.");
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("reset_member_mfa", { p_org_id: organizationId, p_user_id: targetUserId });
   if (error) throw new Error(error.message);

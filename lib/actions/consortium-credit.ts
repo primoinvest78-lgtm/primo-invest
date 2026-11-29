@@ -11,6 +11,7 @@ import {
   type AmortizationMode,
   type CreditStatus,
 } from "@/lib/consortium-engine/index.ts";
+import { can, PERMISSION } from "@/lib/auth/permissions";
 import { getCreditWorkspace } from "@/lib/data/consortium-credit";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
@@ -24,12 +25,13 @@ import { bestEffort, expectRows } from "@/lib/supabase/expect-rows";
 
 export type CreditActionResult<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; errors: string[] };
 
-const OPERATE = ["admin", "manager", "operations", "advisor", "compliance", "finance"];
-const GOVERN = ["admin", "manager", "compliance"];
-
+// Matriz de permissões (Etapa 2d) — mesma regra que o banco aplica:
+// operar = "operar" OU "governar" a conferência; governar = "governar".
 async function guard(kind: "operate" | "govern") {
   const m = await requireActiveMembership();
-  if (!(kind === "operate" ? OPERATE : GOVERN).includes(m.role)) {
+  const govern = can(m.permissions, PERMISSION.engineGovern);
+  const allowed = kind === "govern" ? govern : govern || can(m.permissions, PERMISSION.engineOperate);
+  if (!allowed) {
     throw new Error(kind === "operate" ? "Seu papel não permite operar crédito de consórcio." : "Esta ação exige papel de governança.");
   }
   return m;
@@ -117,8 +119,8 @@ export async function decideCreditRequirement(
   input: { status: string; applies: boolean; notes: string },
 ): Promise<CreditActionResult> {
   return run(async () => {
-    const { organizationId, userId, role } = await guard("operate");
-    if (["APPROVED", "WAIVED"].includes(input.status) && !GOVERN.includes(role)) {
+    const { organizationId, userId, permissions } = await guard("operate");
+    if (["APPROVED", "WAIVED"].includes(input.status) && !can(permissions, PERMISSION.engineGovern)) {
       return { ok: false, errors: ["Aprovar ou dispensar requisito exige papel de governança."] };
     }
     const supabase = await createClient();

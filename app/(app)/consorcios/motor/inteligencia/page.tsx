@@ -8,15 +8,15 @@ import { listAssemblies, listEngineEvents, listEngineGroups, listEngineRules } f
 import { listAttemptRowsForGroup, listAutomationRuns, listFindings, listSimulations } from "@/lib/data/consortium-intelligence";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
-const OPERATE = ["admin", "manager", "operations", "advisor", "compliance", "finance"];
 
 export default async function InteligenciaMotorPage({ searchParams }: { searchParams: Promise<{ grupo?: string }> }) {
   const { grupo } = await searchParams;
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
 
   // Monitoramento contínuo: reexecuta a varredura se a última tiver
   // mais de 30 minutos (registrada como ON_VIEW no log).
-  if (OPERATE.includes(role)) await ensureRecentScan(organizationId);
+  // Matriz (Etapa 2d): varredura automática para quem opera ou governa a conferência.
+  if (permissions.includes("consortium_engine.operate") || permissions.includes("consortium_engine.govern")) await ensureRecentScan(organizationId);
 
   const [groups, assemblies, rules, findings, simulations, automation, events, credits] = await Promise.all([
     listEngineGroups(organizationId),
@@ -46,7 +46,7 @@ export default async function InteligenciaMotorPage({ searchParams }: { searchPa
         </div>
       </section>
       <IntelligenceHub
-        role={role}
+        permissions={permissions}
         groups={groups}
         selectedGroupId={group?.id ?? null}
         assemblies={assemblies}

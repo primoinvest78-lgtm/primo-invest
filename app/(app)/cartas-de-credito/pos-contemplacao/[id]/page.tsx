@@ -11,7 +11,7 @@ import { requireActiveMembership } from "@/lib/supabase/session";
 /** Acompanhamento do crédito de uma carta — mesmas regras e telas do pós-contemplação do motor. */
 export default async function PosContemplacaoDetalhePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
   const [ws, events, { letters }] = await Promise.all([
     getCreditWorkspace(organizationId, id),
     listEngineEvents(organizationId, { entityId: id, limit: 40 }),
@@ -39,7 +39,7 @@ export default async function PosContemplacaoDetalhePage({ params }: { params: P
         </div>
         <BackLink href="/cartas-de-credito/pos-contemplacao" label="Voltar ao Pós-Contemplação" />
       </section>
-      <CreditWorkspaceView ws={ws} role={role} events={events} />
+      <CreditWorkspaceView ws={ws} permissions={permissions} events={events} />
     </div>
   );
 }

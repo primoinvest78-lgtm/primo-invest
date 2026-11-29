@@ -44,6 +44,7 @@ import {
 
 export type { ReproductionReport };
 import { createClient } from "@/lib/supabase/server";
+import { can, PERMISSION } from "@/lib/auth/permissions";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { expectRows } from "@/lib/supabase/expect-rows";
 import { todayInBrasilia } from "@/lib/utils/date-br";
@@ -59,8 +60,6 @@ import { todayInBrasilia } from "@/lib/utils/date-br";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 export type ActionResult<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; errors: string[] };
 
-const OPERATOR_ROLES = ["admin", "manager", "operations", "advisor"];
-const GOVERNANCE_ROLES = ["admin", "manager", "compliance"];
 
 function fail(...errors: string[]): { ok: false; errors: string[] } {
   return { ok: false, errors };
@@ -73,8 +72,10 @@ function errorMessage(e: unknown): string {
 
 async function guard(kind: "operate" | "govern") {
   const membership = await requireActiveMembership();
-  const allowed = kind === "operate" ? [...OPERATOR_ROLES, ...GOVERNANCE_ROLES] : GOVERNANCE_ROLES;
-  if (!allowed.includes(membership.role)) {
+  // Matriz de permissões (Etapa 2d) — mesma regra do banco.
+  const govern = can(membership.permissions, PERMISSION.engineGovern);
+  const allowed = kind === "govern" ? govern : govern || can(membership.permissions, PERMISSION.engineOperate);
+  if (!allowed) {
     throw new Error(
       kind === "operate"
         ? "Seu papel não permite operar o motor de consórcios."

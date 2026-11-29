@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listIntegrations } from "@/lib/data/integrations";
 import { countAuditLogsSince } from "@/lib/data/audit";
 import type { AppRole, MemberStatus } from "@/lib/admin/roles";
-import type { AdminAlert, AdminDashboardData, OrgMember, RolePermissionGrant } from "@/lib/admin/types";
+import type { AdminAlert, AdminDashboardData, OrgMember, PermissionCatalogItem, RolePermissionGrant } from "@/lib/admin/types";
 
 export type { AdminAlert, AdminDashboardData, OrgMember, RolePermissionGrant } from "@/lib/admin/types";
 export { memberNameById } from "@/lib/admin/types";
@@ -49,7 +49,19 @@ export async function listOrgMembers(organizationId: string): Promise<OrgMember[
   }));
 }
 
-/** Concessões reais em `role_permissions` — hoje pode vir vazia (nada configurado ainda). */
+/** Catálogo de permissões que governam acesso (Etapa 2d), na ordem da matriz. */
+export async function listPermissionCatalog(): Promise<PermissionCatalogItem[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("permissions")
+    .select("code, name, description")
+    .eq("enforced", true)
+    .order("sort_order");
+  if (error) throw error;
+  return (data ?? []) as PermissionCatalogItem[];
+}
+
+/** Concessões da matriz (`role_permissions`) — fonte única de quem pode o quê. */
 export async function listRolePermissionGrants(organizationId: string): Promise<RolePermissionGrant[]> {
   const supabase = await createClient();
   const { data, error } = await supabase

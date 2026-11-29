@@ -1,12 +1,13 @@
 import { ClientAccessView } from "@/components/credit-letters/client-access/client-access-view";
 import { BackLink } from "@/components/ui/back-link";
 import { getPortalAccessList } from "@/lib/data/client-portal";
+import { can, PERMISSION } from "@/lib/auth/permissions";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function AreaDoClientePage() {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
   const rows = await getPortalAccessList(organizationId);
-  const canManage = role === "admin" || role === "manager";
+  const canManage = can(permissions, PERMISSION.clientPortalWrite);
   const active = rows.filter((r) => r.access?.status === "ACTIVE").length;
 
   return (

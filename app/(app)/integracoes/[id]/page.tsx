@@ -22,7 +22,7 @@ import { getRequestOrigin } from "@/lib/utils/request-origin";
 
 export default async function IntegracaoDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { organizationId, role, userId } = await requireActiveMembership();
+  const { organizationId, userId, permissions } = await requireActiveMembership();
 
   const header = (backHref = "/integracoes") => (
     <section className="flex flex-col gap-4 block-navy-3d rounded-2xl p-5 md:flex-row md:items-end md:justify-between md:p-6">
@@ -36,7 +36,7 @@ export default async function IntegracaoDetailPage({ params }: { params: Promise
     </section>
   );
 
-  if (!canAccessIntegrations(role)) {
+  if (!canAccessIntegrations(permissions)) {
     return (
       <div className="space-y-6">
         {header()}

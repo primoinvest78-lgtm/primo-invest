@@ -20,6 +20,7 @@ import {
 import { getAssemblyWorkspace, listEngineRules, listLotteryResults } from "@/lib/data/consortium-engine";
 import { currentRun, drawInputFromSnapshots, latestSet } from "@/lib/data/consortium-replay";
 import { createClient } from "@/lib/supabase/server";
+import { can, PERMISSION } from "@/lib/auth/permissions";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { bestEffort, expectRows } from "@/lib/supabase/expect-rows";
 
@@ -32,13 +33,12 @@ import { bestEffort, expectRows } from "@/lib/supabase/expect-rows";
 
 export type IntelResult<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; errors: string[] };
 
-const OPERATE = ["admin", "manager", "operations", "advisor", "compliance", "finance"];
-const GOVERN = ["admin", "manager", "compliance"];
-
+// Matriz de permissões (Etapa 2d) — mesma regra do banco.
 async function guard(kind: "read" | "operate" | "govern") {
   const m = await requireActiveMembership();
-  if (kind === "operate" && !OPERATE.includes(m.role)) throw new Error("Seu papel não permite esta operação.");
-  if (kind === "govern" && !GOVERN.includes(m.role)) throw new Error("Esta ação exige papel de governança.");
+  const govern = can(m.permissions, PERMISSION.engineGovern);
+  if (kind === "operate" && !(govern || can(m.permissions, PERMISSION.engineOperate))) throw new Error("Seu papel não permite esta operação.");
+  if (kind === "govern" && !govern) throw new Error("Esta ação exige papel de governança.");
   return m;
 }
 

@@ -20,7 +20,7 @@ import { requireActiveMembership } from "@/lib/supabase/session";
  * zero e as listas mostram o estado vazio com o próximo passo.
  */
 export default async function RelatoriosPage() {
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, permissions } = await requireActiveMembership();
 
   const [reports, templates] = await Promise.all([
     listReports(organizationId),
@@ -68,7 +68,7 @@ export default async function RelatoriosPage() {
         <CenterPendingSection scheduled={scheduled} />
       </div>
 
-      <CenterTypeGrid counts={counts} canUseInternalTypes={isManagementRole(role)} />
+      <CenterTypeGrid counts={counts} canUseInternalTypes={isManagementRole(permissions)} />
 
       <CenterRecentSection reports={reports} />
 

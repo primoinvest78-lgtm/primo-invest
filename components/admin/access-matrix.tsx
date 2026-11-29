@@ -40,6 +40,10 @@ export function AccessMatrix() {
                     <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">
                       Qualquer membro ativo
                     </span>
+                  ) : row.allowedRoles === "matrix" ? (
+                    <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] font-bold uppercase text-accent">
+                      Conforme a matriz abaixo
+                    </span>
                   ) : (
                     <div className="flex flex-wrap gap-1">
                       {row.allowedRoles.map((role) => (

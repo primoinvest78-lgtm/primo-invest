@@ -23,7 +23,6 @@ import { ASSEMBLY_STATUS_LABEL } from "@/lib/consortium-engine/state-machine.ts"
 import type { EngineAssembly, EngineEvent, EngineGroup, EngineRule } from "@/lib/data/consortium-engine";
 import { formatDate } from "@/lib/utils/format";
 
-const GOVERN = ["admin", "manager", "compliance"];
 const yes = (b: boolean) => (b ? "Sim" : "Não");
 const pct = (n: number | null) => (n === null ? "—" : `${n}%`);
 
@@ -36,7 +35,7 @@ function show(v: unknown): string {
 
 export function RuleWorkspace({
   rule,
-  role,
+  permissions,
   groups,
   versions,
   previous,
@@ -47,7 +46,8 @@ export function RuleWorkspace({
   hashCheck,
 }: {
   rule: EngineRule;
-  role: string;
+  /** Matriz de permissões (Etapa 2d). */
+  permissions: readonly string[];
   groups: EngineGroup[];
   versions: EngineRule[];
   previous: EngineRule | null;
@@ -59,7 +59,7 @@ export function RuleWorkspace({
 }) {
   const router = useRouter();
   const c = rule.config;
-  const canGovern = GOVERN.includes(role);
+  const canGovern = permissions.includes("consortium_engine.govern");
 
   const lifecycle = (
     <div className="flex flex-wrap items-start gap-2">
