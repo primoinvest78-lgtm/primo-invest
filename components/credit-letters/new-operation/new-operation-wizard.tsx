@@ -29,21 +29,45 @@ const STEP_TITLE: Record<StepKey, string> = {
   review: "Revisão",
 };
 
+export type OpportunityOrigin = {
+  id: string;
+  title: string;
+  clientId: string;
+  estimatedValue: number | null;
+  responsibleId: string | null;
+  status: string;
+};
+
 export function NewOperationWizard({
   clients,
   administrators,
   team,
   today,
   initialClientId,
+  fromOpportunity = null,
 }: {
   clients: ClientOption[];
   administrators: Administrator[];
   team: TeamMember[];
   today: string;
   initialClientId: string | null;
+  /** Etapa 3c: a operação nasce desta oportunidade (cliente, valor e responsável já preenchidos). */
+  fromOpportunity?: OpportunityOrigin | null;
 }) {
   const router = useRouter();
-  const [form, setForm] = useState<NewOperationForm>(() => ({ ...emptyNewOperationForm(today), clientId: initialClientId ?? "" }));
+  const [form, setForm] = useState<NewOperationForm>(() => {
+    const base = { ...emptyNewOperationForm(today), clientId: initialClientId ?? "" };
+    if (!fromOpportunity) return base;
+    return {
+      ...base,
+      clientId: fromOpportunity.clientId,
+      originOpportunityId: fromOpportunity.id,
+      creditAmount: fromOpportunity.estimatedValue ? String(fromOpportunity.estimatedValue) : "",
+      responsibleId: fromOpportunity.responsibleId ?? "",
+      originChannel: "DIRECT",
+      originDetails: `Oportunidade: ${fromOpportunity.title}`,
+    };
+  });
   const [index, setIndex] = useState(0);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -123,6 +147,13 @@ export function NewOperationWizard({
 
   return (
     <div className="space-y-5">
+      {fromOpportunity ? (
+        <div className="rounded-2xl border-2 border-primary/40 bg-primary/10 px-4 py-3 text-body-sm text-foreground">
+          Criando a partir da oportunidade <strong>{fromOpportunity.title}</strong>
+          {fromOpportunity.status === "open" ? " — ao concluir, ela será marcada como ganha." : "."} Cliente, valor e
+          responsável já vieram preenchidos; confira e complete os dados da carta.
+        </div>
+      ) : null}
       <ol className="flex flex-wrap gap-2" aria-label="Etapas">
         {steps.map((s, i) => (
           <li key={s}>

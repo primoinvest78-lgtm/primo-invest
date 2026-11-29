@@ -1,3 +1,5 @@
+import { FilePlus2, WalletCards } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { OpportunityProfileView } from "@/components/opportunities/opportunity-profile";
@@ -5,6 +7,8 @@ import { BackLink } from "@/components/ui/back-link";
 import { getClientSummaryForOpportunity, getOpportunityProfile } from "@/lib/data/opportunities";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
+import { contractStatusLabel } from "@/lib/utils/consortium-helpers";
+import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 
 export default async function OpportunityProfilePage({
   params,
@@ -12,7 +16,7 @@ export default async function OpportunityProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, role } = await requireActiveMembership();
   const opportunity = await getOpportunityProfile(organizationId, id);
 
   if (!opportunity) {
@@ -27,6 +31,15 @@ export default async function OpportunityProfilePage({
 
   const wonStageId = stages?.find((s) => s.stage_key === "ganha")?.id ?? opportunity.stage_id;
   const lostStageId = stages?.find((s) => s.stage_key === "perdida")?.id ?? opportunity.stage_id;
+
+  // Etapa 3c: operações de carta que nasceram desta oportunidade.
+  const { data: operations } = await supabase
+    .from("consortium_contracts")
+    .select("id, administrator_name, contract_number, credit_amount, status, created_at")
+    .eq("organization_id", organizationId)
+    .eq("origin_opportunity_id", id)
+    .order("created_at", { ascending: false });
+  const canCreateOperation = role !== "viewer" && Boolean(opportunity.client) && opportunity.status !== "lost";
 
   const clientSummary = opportunity.client
     ? await getClientSummaryForOpportunity(organizationId, opportunity.client.id, opportunity.id)
@@ -47,8 +60,46 @@ export default async function OpportunityProfilePage({
           </p>
         </div>
 
-        <BackLink href="/oportunidades" label="Voltar a Oportunidades" />
+        <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
+          <BackLink href="/oportunidades" label="Voltar a Oportunidades" />
+          {canCreateOperation ? (
+            <Link
+              href={`/cartas-de-credito/nova-operacao?oportunidade=${opportunity.id}`}
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl"
+            >
+              <FilePlus2 className="h-4 w-4" />
+              Criar operação de carta
+            </Link>
+          ) : null}
+        </div>
       </section>
+
+      {operations && operations.length > 0 ? (
+        <section className="card-premium rounded-2xl p-5 animate-in fade-in slide-in-from-bottom-2 duration-500 md:p-6">
+          <h2 className="flex items-center gap-2 text-h2 font-bold text-foreground">
+            <WalletCards className="h-5 w-5 text-primary" />
+            {operations.length === 1 ? "Operação criada" : "Operações criadas"} a partir desta oportunidade
+          </h2>
+          <ul className="mt-3 space-y-2">
+            {operations.map((op) => (
+              <li key={op.id}>
+                <Link
+                  href={`/cartas-de-credito/carteira/${op.id}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-2.5 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
+                >
+                  <span className="font-semibold text-foreground">
+                    {op.administrator_name ?? "Consórcio"}
+                    {op.contract_number ? ` · ${op.contract_number}` : ""}
+                  </span>
+                  <span className="text-xs text-card-beige-muted-foreground">
+                    {formatCurrencyBRL(op.credit_amount)} · {contractStatusLabel(op.status)} · desde {formatDate(op.created_at)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <OpportunityProfileView
         opportunity={opportunity}

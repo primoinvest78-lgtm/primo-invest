@@ -1,11 +1,16 @@
-import { NewOperationWizard } from "@/components/credit-letters/new-operation/new-operation-wizard";
+import { NewOperationWizard, type OpportunityOrigin } from "@/components/credit-letters/new-operation/new-operation-wizard";
 import { BackLink } from "@/components/ui/back-link";
 import { getNewOperationOptions } from "@/lib/data/credit-letters";
+import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 
-export default async function NovaOperacaoPage({ searchParams }: { searchParams: Promise<{ cliente?: string }> }) {
-  const { cliente } = await searchParams;
+export default async function NovaOperacaoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cliente?: string; oportunidade?: string }>;
+}) {
+  const { cliente, oportunidade } = await searchParams;
   const { organizationId, role } = await requireActiveMembership();
 
   return (
@@ -27,14 +32,46 @@ export default async function NovaOperacaoPage({ searchParams }: { searchParams:
           <p className="text-body-sm text-card-beige-muted-foreground">Seu perfil é somente leitura: não é possível cadastrar operações.</p>
         </div>
       ) : (
-        <NewOperationForm organizationId={organizationId} initialClientId={cliente ?? null} />
+        <NewOperationForm organizationId={organizationId} initialClientId={cliente ?? null} opportunityId={oportunidade ?? null} />
       )}
     </div>
   );
 }
 
-async function NewOperationForm({ organizationId, initialClientId }: { organizationId: string; initialClientId: string | null }) {
-  const { clients, administrators, team } = await getNewOperationOptions(organizationId);
+/** Etapa 3c: dados da oportunidade de origem (perdida ou de outra instituição não vale). */
+async function loadOpportunityOrigin(organizationId: string, id: string | null): Promise<OpportunityOrigin | null> {
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("opportunities")
+    .select("id, title, client_id, estimated_value, assigned_advisor_id, status")
+    .eq("organization_id", organizationId)
+    .eq("id", id)
+    .maybeSingle();
+  if (!data || !data.client_id || data.status === "lost") return null;
+  return {
+    id: data.id,
+    title: data.title,
+    clientId: data.client_id,
+    estimatedValue: data.estimated_value === null ? null : Number(data.estimated_value),
+    responsibleId: data.assigned_advisor_id,
+    status: data.status,
+  };
+}
+
+async function NewOperationForm({
+  organizationId,
+  initialClientId,
+  opportunityId,
+}: {
+  organizationId: string;
+  initialClientId: string | null;
+  opportunityId: string | null;
+}) {
+  const [{ clients, administrators, team }, origin] = await Promise.all([
+    getNewOperationOptions(organizationId),
+    loadOpportunityOrigin(organizationId, opportunityId),
+  ]);
   return (
     <NewOperationWizard
       clients={clients}
@@ -42,6 +79,7 @@ async function NewOperationForm({ organizationId, initialClientId }: { organizat
       team={team}
       today={todayInBrasilia()}
       initialClientId={clients.some((c) => c.id === initialClientId) ? initialClientId : null}
+      fromOpportunity={origin && clients.some((c) => c.id === origin.clientId) ? origin : null}
     />
   );
 }

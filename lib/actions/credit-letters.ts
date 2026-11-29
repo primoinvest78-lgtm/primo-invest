@@ -275,6 +275,8 @@ export type NewOperationPayload = {
   primoRole: string;
   primoRoleDetails: string;
   responsibleId: string | null;
+  /** Etapa 3c: oportunidade de origem (a função marca como ganha se estiver aberta). */
+  originOpportunityId?: string | null;
   administratorId: string;
   contractNumber: string;
   consortiumType: string;
@@ -351,6 +353,7 @@ export async function createCreditLetterOperation(input: NewOperationPayload): P
     primo_role: input.primoRole,
     primo_role_details: input.primoRoleDetails,
     responsible_id: input.responsibleId,
+    origin_opportunity_id: input.originOpportunityId ?? null,
     administrator_id: input.administratorId,
     contract_number: input.contractNumber,
     consortium_type: input.consortiumType,
@@ -403,6 +406,10 @@ export async function createCreditLetterOperation(input: NewOperationPayload): P
     return { ok: false, error: "Não foi possível cadastrar a operação. Nada foi gravado — tente de novo." };
   }
   revalidateCreditLetter(String(data));
+  if (input.originOpportunityId) {
+    revalidatePath("/oportunidades");
+    revalidatePath(`/oportunidades/${input.originOpportunityId}`);
+  }
   return { ok: true, id: String(data) };
 }
 

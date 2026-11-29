@@ -109,6 +109,24 @@ Use **"Limpar filtros"** para voltar ao padrão.
 
 Título da oportunidade, assessor responsável e o link **"Voltar a Oportunidades"**.
 
+### 3.1.1 Criar operação de carta
+
+No cabeçalho da ficha, o botão verde **Criar operação de carta** transforma a venda em operação **sem digitar tudo de novo**. Ele abre a **Nova Operação** (Cartas de Crédito) já preenchida com:
+
+- o **cliente** da oportunidade;
+- o **valor do crédito**, igual ao valor estimado;
+- o **responsável**, igual ao assessor da oportunidade;
+- a **origem** *Venda direta*, com o detalhe *"Oportunidade: <título>"*.
+
+Uma faixa verde no topo da Nova Operação lembra de qual oportunidade a operação está nascendo. Confira e complete os dados da carta (administradora, grupo, cota, parcelas…) e conclua.
+
+- **Se a oportunidade estava aberta**, ela passa a **Ganha** na mesma hora, na etapa *Ganha*, e a mudança aparece no histórico.
+- **Se já estava ganha**, ela continua ganha e só ganha o vínculo.
+- **Oportunidade perdida** não mostra o botão. Para usar, reabra a oportunidade antes.
+- O botão só aparece quando a oportunidade tem cliente, e não aparece para o perfil Visualizador.
+
+Depois de criada, a ficha mostra o quadro **Operação criada a partir desta oportunidade**, com a administradora, o contrato, o crédito e a situação. Clique para abrir a carta. Uma mesma oportunidade pode gerar mais de uma operação (por exemplo, duas cotas).
+
 ### 3.2 Botões de resultado
 
 Enquanto a oportunidade está aberta:

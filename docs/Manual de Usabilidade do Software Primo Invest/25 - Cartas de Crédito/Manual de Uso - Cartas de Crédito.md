@@ -141,6 +141,8 @@ Clique em **Salvar**. Perfil **Visualizador** só consulta: os botões de regist
 
 Botão verde **Nova operação** na Visão geral e na Carteira, ou o item **Nova Operação** no menu. O cadastro é feito em etapas curtas — o botão **Continuar** só avança quando a etapa está completa e mostra o que falta. Dá para voltar a uma etapa já feita clicando no nome dela no topo.
 
+**Vindo de uma oportunidade:** pelo botão **Criar operação de carta** na ficha da oportunidade, a Nova Operação abre com cliente, valor do crédito, responsável e origem já preenchidos, e uma faixa verde mostra de qual oportunidade veio. Ao concluir, a oportunidade aberta vira **Ganha** e a carta guarda o vínculo (veja o manual **05 - Oportunidades**, seção 3.1.1).
+
 1. **Cliente** — busque por nome, CPF ou CNPJ e clique no cliente. **Abrir cadastro** abre a ficha do cliente em outra aba. Se a pessoa ainda não existe, use **Cadastrar em Clientes** (abre o cadastro oficial em outra aba) e depois **Atualizar lista**. A Nova Operação nunca cria cliente: assim a mesma pessoa não tem dois cadastros.
 2. **Tipo da operação** — *Nova cota (adesão)* ou *Cota contemplada adquirida*; **Origem** (obrigatória) e detalhe; **Papel da Primo Invest** (começa como *A confirmar*) e **Responsável**.
 3. **Administradora** — escolha uma administradora ativa (se não estiver na lista: **Cadastrar administradora** em outra aba e **Atualizar**); Número do contrato, **Tipo de consórcio** (*Imóveis, Automóveis, Motocicletas, Veículos pesados, Serviços* ou *Outros*), Categoria, Bem de referência, Regulamento aplicável, Origem da informação e Data de conferência.
