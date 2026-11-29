@@ -1776,7 +1776,11 @@ export async function buildReportPayload(
     title: input.title,
     subtitle: subtitleParts.length > 0 ? subtitleParts.join(" · ") : null,
     clientName,
-    periodLabel: buildPeriodLabel(input.periodStart, input.periodEnd),
+    // O Financeiro sem período cobre 1º/jan até hoje — a capa precisa dizer isso.
+    periodLabel:
+      input.type === "financeiro" && !input.periodStart && !input.periodEnd
+        ? buildPeriodLabel(`${todayInBrasilia().slice(0, 4)}-01-01`, todayInBrasilia())
+        : buildPeriodLabel(input.periodStart, input.periodEnd),
     generatedAt: new Date().toISOString(),
     sections,
   };
