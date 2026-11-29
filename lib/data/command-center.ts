@@ -138,7 +138,8 @@ export async function getCommandCenterData(
     });
   }
   for (const r of relationshipAttention) {
-    attention.push({ source: "relacionamento", title: r.description, detail: "Relacionamento", href: r.href, severity: PRIORITY_TO_SEVERITY[r.priority] });
+    const detail = r.href.startsWith("/tarefas") ? "Tarefas" : r.href.startsWith("/leads") ? "Leads" : r.href.startsWith("/oportunidades") ? "Oportunidades" : "Abrir no módulo";
+    attention.push({ source: "relacionamento", title: r.description, detail, href: r.href, severity: PRIORITY_TO_SEVERITY[r.priority] });
   }
   attention.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 
