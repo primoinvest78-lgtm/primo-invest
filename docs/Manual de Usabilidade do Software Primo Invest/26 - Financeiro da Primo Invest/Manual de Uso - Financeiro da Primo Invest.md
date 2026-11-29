@@ -1,7 +1,7 @@
 # Manual de Uso — Financeiro da Primo Invest
 
 **Software:** Primo Invest
-**Módulo:** Financeiro (Painel financeiro, Lançamentos, Resultado e caixa, Contas e Categorias)
+**Módulo:** Financeiro (Painel financeiro, Lançamentos, Resultado e caixa, Comissões, Regras de comissão, Contas e Categorias)
 **Onde fica:** menu lateral → grupo **Financeiro**.
 
 ---
@@ -132,7 +132,53 @@ Três botões verdes na faixa do topo baixam planilhas (CSV) que abrem direto no
 
 ---
 
-## 5. Contas
+## 5. Comissões da equipe
+
+Menu **Financeiro → Comissões** e a aba **Regras de comissão**. Usa as mesmas permissões do Financeiro: quem **vê** o financeiro vê as comissões; quem **lança** no financeiro cria regras, calcula, aprova e cancela.
+
+### 5.1 Como funciona (do começo ao fim)
+
+1. **Regra** — você diz quanto se paga por operação de carta.
+2. **Responsável** — cada operação precisa ter um **responsável** (Cartas de Crédito → Carteira → ficha da carta → **Editar contrato** → *Responsável*). Operação sem responsável não gera comissão; a tela avisa quantas estão assim.
+3. **Calcular comissões** — botão verde na faixa do topo. Para cada operação com responsável e ainda sem comissão, o sistema escolhe a regra que vale para ela e cria a comissão **A aprovar**, com o valor congelado.
+4. **Aprovar** — informe o vencimento do pagamento (e, se quiser, a conta). Entra no Financeiro uma **despesa "Comissões" em aberto**, com o nome da pessoa e o grupo e a cota da operação. A comissão passa a **Aprovada — a pagar**.
+5. **Pagar** — é a **baixa** desse lançamento, em **Financeiro → Lançamentos** (botão **Pagar**). A comissão passa sozinha a **Paga**.
+
+Operações que entram: as de carta que não estão como *proposta* nem *canceladas*. A data que vale para a regra é a data de início da operação (ou a data do cadastro, se não houver início).
+
+### 5.2 Regras de comissão
+
+As regras **começam vazias**. Botão **Nova regra**:
+
+- **Nome** — por exemplo, *Assessores — nova cota*;
+- **Vale para** — *Toda a equipe*, *Um perfil* (Assessor, Gestor…) ou *Uma pessoa*;
+- **Tipo de operação** — *Qualquer operação*, *Nova cota (adesão)*, *Cota contemplada* ou *Transferência recebida*;
+- **Cálculo** — *Percentual do crédito* (ex.: 1,5%) ou *Valor fixo por operação* (ex.: R$ 500,00). A tela mostra quanto daria numa carta de R$ 100.000,00;
+- **Vale a partir de** e **Vale até** (opcional);
+- **Observações**.
+
+**Qual regra vale quando várias servem?** A mais específica: **pessoa**, depois **perfil**, depois **toda a equipe**; uma regra com **tipo de operação** definido vem antes de "qualquer operação"; empatando, vale a de **início mais recente**.
+
+Cada regra tem os botões **Editar** (lápis) e **Desativar/Reativar**. Regra **não é apagada**. Editar ou desativar uma regra **não muda** comissões já calculadas — elas guardam o valor da época.
+
+### 5.3 Tela de comissões
+
+- **Segmentações:** *Situação* (Em andamento, A aprovar, A pagar, Pagas, Canceladas, Todas) e *Pessoa*;
+- **Cartões:** A aprovar, Aprovadas — a pagar, Pagas no ano, Estornadas — revisar e Operações aguardando cálculo;
+- **Gráficos:** comissões por mês da operação (pagas, a pagar e a aprovar, empilhadas) e total por pessoa;
+- **Tabela:** operação (clique para abrir a ficha da carta), pessoa, regra, base, valor, situação e ações sempre à vista — **Aprovar**, **Pagar no Financeiro** / **Ver lançamento** e **Cancelar**.
+
+### 5.4 Cancelar, estornar e corrigir
+
+- **Cancelar** pede **motivo** (mínimo 10 caracteres). A comissão fica no histórico como *Cancelada*. Se já estava aprovada com o lançamento em aberto, o lançamento é cancelado junto.
+- **Comissão paga não se cancela direto:** primeiro **estorne** o lançamento em Financeiro → Lançamentos. A comissão aparece como **Pagamento estornado**; aí dá para **Aprovar de novo** (novo lançamento) ou **Cancelar**.
+- **Valor errado?** O valor não se edita. Cancele com motivo, ajuste a regra e clique em **Calcular comissões** de novo.
+
+Tudo vai para a **Auditoria**.
+
+---
+
+## 6. Contas
 
 Banco, caixa e aplicações da Primo Invest. **Nova conta**: nome, tipo (*Banco*, *Caixa* ou *Aplicação*), banco, **saldo inicial** e a data desse saldo.
 
@@ -141,7 +187,7 @@ Banco, caixa e aplicações da Primo Invest. **Nova conta**: nome, tipo (*Banco*
 
 ---
 
-## 6. Categorias
+## 7. Categorias
 
 Duas listas: **Receitas** e **Despesas**. A lista inicial é uma **sugestão** (marcada *sugerida*):
 
@@ -152,7 +198,7 @@ Para **renomear**, edite o nome e clique fora do campo. **Desativar** tira a cat
 
 ---
 
-## 7. Perguntas frequentes
+## 8. Perguntas frequentes
 
 **Que planilha mando para o contador?**
 Em **Resultado e caixa**, baixe **Lançamentos** (o detalhe de tudo) e, se ele pedir, **Resultado** e **Fluxo de caixa**. Anexe também os comprovantes, que ficam em cada lançamento.
@@ -166,13 +212,17 @@ Use **Estornar** com o motivo e lance de novo, já com os dados certos.
 **Por que não consigo editar um lançamento?**
 Porque ele já foi baixado ou cancelado. Isso protege o histórico financeiro.
 
+**Calculei e não apareceu nenhuma comissão. Por quê?**
+Confira três coisas: há regra **ativa**; a operação tem **responsável**; e a data de início da operação está dentro da vigência da regra.
+
 **O cliente pagou a parcela do consórcio. Lanço aqui?**
 Não. Parcela de cliente é em **Pagamentos**. Aqui entra só o dinheiro da Primo Invest.
 
 ---
 
-## 8. Situação atual desta versão
+## 9. Situação atual desta versão
 
-- Pronto: painel, lançamentos (com repetição, baixa, estorno e comprovante), resultado gerencial, fluxo de caixa, planilhas para o contador, contas e categorias.
-- Em construção (próximas etapas): comissões da equipe (as regras começam vazias), integração com o Centro de comando e relatório financeiro.
+- Pronto: painel, lançamentos (com repetição, baixa, estorno e comprovante), resultado gerencial, fluxo de caixa, planilhas para o contador, comissões da equipe (regras, cálculo, aprovação e pagamento pelo Financeiro), contas e categorias.
+- Em construção (próxima etapa): integração com o Centro de comando e relatório financeiro.
+- Comissões: ainda não há pagamento parcelado da mesma comissão, nem tela para a própria pessoa da equipe ver só as suas comissões.
 - Ainda não há importação de extrato bancário.

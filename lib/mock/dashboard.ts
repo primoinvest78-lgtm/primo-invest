@@ -159,6 +159,7 @@ export const navigationGroups: SidebarGroup[] = [
       { label: "Painel financeiro", icon: Gauge, href: "/financeiro" },
       { label: "Lançamentos", icon: ReceiptText, href: "/financeiro/lancamentos" },
       { label: "Resultado e caixa", icon: BarChart3, href: "/financeiro/resultado" },
+      { label: "Comissões", icon: HandCoins, href: "/financeiro/comissoes" },
       { label: "Contas", icon: Landmark, href: "/financeiro/contas" },
       { label: "Categorias", icon: Layers, href: "/financeiro/categorias" },
     ],

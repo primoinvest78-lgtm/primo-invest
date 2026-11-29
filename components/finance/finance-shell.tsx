@@ -4,6 +4,8 @@ const TABS = [
   { href: "/financeiro", label: "Visão geral" },
   { href: "/financeiro/lancamentos", label: "Lançamentos" },
   { href: "/financeiro/resultado", label: "Resultado e caixa" },
+  { href: "/financeiro/comissoes", label: "Comissões" },
+  { href: "/financeiro/comissoes/regras", label: "Regras de comissão" },
   { href: "/financeiro/contas", label: "Contas" },
   { href: "/financeiro/categorias", label: "Categorias" },
 ];
