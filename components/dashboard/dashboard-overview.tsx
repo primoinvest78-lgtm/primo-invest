@@ -15,6 +15,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 
+import type { CommandCenterData } from "@/lib/data/command-center";
 import type { DashboardData, DashboardIconKey } from "@/lib/data/dashboard";
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
 import { formatMonthLabel } from "@/lib/utils/format";
@@ -44,7 +45,7 @@ const DASHBOARD_ICONS: Record<DashboardIconKey, LucideIcon> = {
 };
 
 import { AllocationChart } from "./allocation-chart";
-import { AttentionPanel } from "./attention-panel";
+import { CommandCenter } from "./command-center";
 import { GoalsSummary } from "./goals-summary";
 import { KpiCard } from "./kpi-card";
 import { PipelineSummary } from "./pipeline-summary";
@@ -54,7 +55,7 @@ import { WealthChart } from "./wealth-chart";
 
 const periods = ["Hoje", "7 dias", "30 dias", "90 dias", "12 meses"];
 
-export function DashboardOverview({ data }: { data: DashboardData }) {
+export function DashboardOverview({ data, command }: { data: DashboardData; command: CommandCenterData }) {
   const [selectedPeriod, setSelectedPeriod] = useState("12 meses");
 
   const wealthTrend = data.wealthTrend.map((point) => ({
@@ -145,7 +146,10 @@ export function DashboardOverview({ data }: { data: DashboardData }) {
         </Link>
       </motion.section>
 
-      {/* KPI GRID */}
+      {/* CENTRO DE COMANDO — a operação da PRIMO INVEST (Etapa 3a) */}
+      <CommandCenter data={command} />
+
+      {/* KPI GRID — relacionamento e patrimônio */}
       <section className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {data.kpis.map((kpi) => (
           <div key={kpi.title} className="min-w-0 h-full">
@@ -167,12 +171,8 @@ export function DashboardOverview({ data }: { data: DashboardData }) {
         <div className="min-w-0 space-y-6">
           <WealthChart data={wealthTrend} />
 
-          <div className="grid min-w-0 grid-cols-1 gap-6 2xl:grid-cols-2">
-            <AttentionPanel
-              items={data.attentionItems.map((item) => ({ ...item, icon: DASHBOARD_ICONS[item.icon] }))}
-            />
-            <RelationshipSummary items={data.relationshipSummary} />
-          </div>
+          {/* Os alertas de relacionamento agora entram em "Atenção agora", no Centro de comando. */}
+          <RelationshipSummary items={data.relationshipSummary} />
         </div>
 
         <div className="min-w-0 space-y-6">

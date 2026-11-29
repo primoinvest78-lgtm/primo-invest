@@ -120,7 +120,37 @@ Mostra uma saudação de acordo com o horário de Brasília — *"Bom dia"* até
 
 Logo abaixo do resumo aparece um cartão com o título **"Treinamento da roleta de sorteio"**. O botão verde **"Abrir treinamento da roleta"** leva à área de treinamento, onde você faz um sorteio completo com um grupo fictício — nada é gravado. É o jeito mais rápido de conhecer a roleta.
 
-### 4.4.1 Os quatro indicadores principais (cartões)
+### 4.4.1 Centro de comando — a operação da PRIMO INVEST
+
+Logo abaixo do cartão do treinamento fica o **Centro de comando**, com o título *"O que está acontecendo na PRIMO INVEST"*. Ele mostra a operação de cartas de crédito, parcelas, pagamentos e documentos. **Os números são os mesmos de cada módulo**, porque vêm do mesmo cálculo. Clique em qualquer cartão para abrir o módulo.
+
+| Cartão | O que mostra | Ao clicar, leva para |
+|---|---|---|
+| **Cartas na carteira** | Quantas cartas existem e quantas já estão contempladas | Carteira de Cartas |
+| **Crédito contratado** | Soma do crédito das cartas | Cartas de Crédito → Visão geral |
+| **Parcelas em atraso** | Quantas parcelas venceram sem pagamento, e o valor (fica vermelho quando há alguma) | Consórcios → Parcelas |
+| **Vencem em 7 dias** | Parcelas em aberto que vencem na próxima semana, e o valor | Consórcios → Parcelas |
+| **Documentação incompleta** | Cartas que ainda não têm todos os documentos exigidos | Cartas de Crédito → Documentos |
+| **Transferências em aberto** | Transferências de cota ainda não confirmadas | Cartas de Crédito → Transferências |
+| **Documentos vencidos** | Documentos e solicitações com prazo vencido, e quantos estão pendentes ou vencendo | Documentos |
+| **Comprovantes para revisar** | Comprovantes aguardando revisão mais as exceções. **Só aparece para quem tem a permissão de Pagamentos.** | Pagamentos |
+
+**Atenção agora** — uma **lista única** com tudo o que precisa de atenção, de **todos os módulos**, do mais urgente para o menos urgente:
+
+- cada linha diz a urgência (**Urgente**, **Atenção** ou **Acompanhar**), o módulo de origem e o detalhe, e leva direto ao registro;
+- **Cartas de Crédito:** parcelas em atraso, assembleias próximas, contemplações sem documento, análise de crédito parada, transferências sem confirmação, documentação pendente e valores desatualizados;
+- **Pagamentos:** exceções e comprovantes aguardando revisão;
+- **Documentos:** vencidos, vencendo e aguardando aprovação;
+- **Relacionamento:** tarefas atrasadas, leads sem contato, oportunidades paradas e leads parados;
+- mostra os 10 primeiros. **Ver mais** abre o resto.
+
+**Gráficos:**
+- **Cartas por situação** — quantas cartas há em cada situação;
+- **Vencimentos nos próximos 30 dias** — o valor das parcelas em aberto, semana a semana. A semana atual fica em amarelo.
+
+**Dica:** comece o dia pela lista **Atenção agora**.
+
+### 4.4.2 Os quatro indicadores de relacionamento e patrimônio (cartões)
 
 Logo abaixo ficam quatro cartões com os números mais importantes. Ao abrir a página, os valores "sobem" de zero até o valor real — é só uma animação de apresentação.
 
@@ -141,22 +171,9 @@ Mostra a evolução do patrimônio mês a mês. No canto aparece quantos meses e
 - O botão **"Ver patrimônio →"**, no canto do quadro, leva a **Patrimônio → Visão geral**.
 - Se aparecer *"Sem transações suficientes registradas pra montar a evolução patrimonial"*, é porque ainda não há movimentações suficientes cadastradas em Patrimônio.
 
-### 4.6 Quadro "O que precisa da sua atenção"
+### 4.6 Quadro "O que precisa da sua atenção" (mudou de lugar)
 
-É uma das partes mais úteis do Dashboard. O sistema analisa os módulos e lista, com prioridade, o que está pendente:
-
-| Item | Prioridade | O que significa | Ao clicar, leva para |
-|---|---|---|---|
-| **Tarefas atrasadas** | Alta | Tarefas abertas com prazo já vencido. | Tarefas, filtrado pelas atrasadas |
-| **Leads sem contato** | Alta | Pessoas interessadas que ainda não receberam nenhum contato. | Leads, filtrado pelos sem contato |
-| **Oportunidades paradas** | Média | Negociações abertas sem movimentação há muito tempo. | Oportunidades, filtrado pelas paradas |
-| **Leads parados** | Baixa | Leads que tiveram contato, mas não andaram. | Leads, filtrado pelos parados |
-
-Cada linha mostra a quantidade (por exemplo, *"3 tarefas atrasadas"*). Um item só aparece quando existe pelo menos uma ocorrência.
-
-Se tudo estiver em dia, o quadro mostra *"Nenhum item pendente no momento."*
-
-**Dica:** comece o dia por este quadro. Clique em cada item, resolva o que for possível e volte ao Dashboard.
+Desde 28/11/2026, os alertas de relacionamento (tarefas atrasadas, leads sem contato, oportunidades paradas e leads parados) aparecem na lista **Atenção agora**, no Centro de comando (seção 4.4.1), junto com os alertas dos outros módulos. O quadro separado saiu para não repetir informação.
 
 ### 4.7 Quadro "Indicadores" (Relacionamento)
 
