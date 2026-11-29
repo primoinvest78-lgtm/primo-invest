@@ -46,25 +46,25 @@ import {
 } from "@/lib/utils/finance";
 
 /* Paleta da casa (navy + verde-menta) para os visuais, no espírito Power BI. */
-const NAVY = "#101b3d";
+export const NAVY = "#101b3d";
 const MINT = "var(--primary)";
-const INCOME = "#16a97d";
-const EXPENSE = "#e5484d";
+export const INCOME = "#16a97d";
+export const EXPENSE = "#e5484d";
 const SERIES = ["#2ecc9b", "#101b3d", "#3b82c4", "#f2a33a", "#8b5cf6", "#16a97d", "#e5484d", "#64748b", "#0ea5a4", "#c0841a"];
-const TICK = { fill: "var(--card-beige-muted-foreground)", fontSize: 11 };
-const TOOLTIP = { borderRadius: 12, border: "1px solid var(--border)", background: "var(--card)", color: "var(--foreground)", fontSize: 12 };
+export const TICK = { fill: "var(--card-beige-muted-foreground)", fontSize: 11 };
+export const TOOLTIP = { borderRadius: 12, border: "1px solid var(--border)", background: "var(--card)", color: "var(--foreground)", fontSize: 12 };
 
 type Period = "mes" | "3m" | "12m" | "ano";
 const PERIOD_LABEL: Record<Period, string> = { mes: "Este mês", "3m": "Últimos 3 meses", "12m": "Últimos 12 meses", ano: "Este ano" };
 
-function kfmt(v: number): string {
+export function kfmt(v: number): string {
   const a = Math.abs(v);
   if (a >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
   if (a >= 1000) return `${Math.round(v / 1000)}k`;
   return String(Math.round(v));
 }
 
-function Slicer<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+export function Slicer<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <div className="min-w-0">
       <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.12em] text-secondary-foreground/70">{label}</p>
@@ -90,7 +90,7 @@ function Slicer<T extends string>({ label, value, options, onChange }: { label: 
   );
 }
 
-function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Icon, tone, index, sub }: {
+export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Icon, tone, index, sub }: {
   label: string;
   value: number;
   delta?: number | null;
@@ -133,7 +133,7 @@ function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Icon, tone
   );
 }
 
-function Visual({ title, subtitle, children, index, className = "" }: { title: string; subtitle?: string; children: React.ReactNode; index: number; className?: string }) {
+export function Visual({ title, subtitle, children, index, className = "" }: { title: string; subtitle?: string; children: React.ReactNode; index: number; className?: string }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 12 }}
@@ -150,7 +150,7 @@ function Visual({ title, subtitle, children, index, className = "" }: { title: s
   );
 }
 
-function Empty({ text }: { text: string }) {
+export function Empty({ text }: { text: string }) {
   return <p className="flex h-[220px] items-center justify-center text-center text-body-sm text-card-beige-muted-foreground">{text}</p>;
 }
 

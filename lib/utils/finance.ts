@@ -214,6 +214,149 @@ export function variation(current: number, previous: number): number | null {
   return Math.round(((current - previous) / Math.abs(previous)) * 1000) / 10;
 }
 
+/* ---------- Etapa 4b — resultado gerencial e fluxo de caixa ---------- */
+
+/**
+ * Base de apuração do resultado:
+ * - "cash"    = pelo pagamento (regime de caixa): só baixados, pela data e valor da baixa;
+ * - "accrual" = pelo vencimento (aproximação da competência): tudo que não foi
+ *   cancelado, pelo vencimento — baixados pelo valor da baixa, em aberto pelo previsto.
+ */
+export type ResultBasis = "cash" | "accrual";
+
+export const BASIS_LABEL: Record<ResultBasis, string> = {
+  cash: "Pelo pagamento (caixa)",
+  accrual: "Pelo vencimento (inclui em aberto)",
+};
+
+/** Meses "AAAA-MM" de janeiro a dezembro de um ano. */
+export function yearMonths(year: number): string[] {
+  return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+}
+
+function basisPoint(e: FinanceEntry, basis: ResultBasis): { month: string; value: number } | null {
+  if (e.status === "cancelled") return null;
+  if (basis === "cash") {
+    if (e.status !== "settled" || !e.settledOn) return null;
+    return { month: monthKey(e.settledOn), value: realizedValue(e) };
+  }
+  return { month: monthKey(e.dueDate), value: e.status === "settled" ? realizedValue(e) : Number(e.amount) };
+}
+
+export type ResultRow = { name: string; values: number[]; total: number };
+export type ResultStatement = {
+  months: string[];
+  income: ResultRow[];
+  expense: ResultRow[];
+  totalIncome: number[];
+  totalExpense: number[];
+  result: number[];
+  /** Resultado ÷ receitas, em % com 1 casa (null quando não há receita). */
+  margin: (number | null)[];
+  sumIncome: number;
+  sumExpense: number;
+  sumResult: number;
+  sumMargin: number | null;
+};
+
+/**
+ * Resultado gerencial (DRE simplificada) mês a mês, linhas por categoria.
+ * `categoryOrder` (nomes) define a ordem; categorias sem valor no período não aparecem.
+ */
+export function resultStatement(entries: FinanceEntry[], months: string[], basis: ResultBasis, categoryOrder: string[] = []): ResultStatement {
+  const idx = new Map(months.map((m, i) => [m, i]));
+  const rows: Record<FinanceKind, Map<string, number[]>> = { income: new Map(), expense: new Map() };
+  for (const e of entries) {
+    const p = basisPoint(e, basis);
+    if (!p) continue;
+    const i = idx.get(p.month);
+    if (i === undefined) continue;
+    const map = rows[e.kind];
+    if (!map.has(e.categoryName)) map.set(e.categoryName, months.map(() => 0));
+    map.get(e.categoryName)![i] += p.value;
+  }
+  const order = (name: string) => {
+    const i = categoryOrder.indexOf(name);
+    return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  const build = (map: Map<string, number[]>): ResultRow[] =>
+    [...map.entries()]
+      .map(([name, values]) => ({ name, values: values.map(round), total: round(values.reduce((s, v) => s + v, 0)) }))
+      .sort((a, b) => order(a.name) - order(b.name) || a.name.localeCompare(b.name, "pt-BR"));
+  const income = build(rows.income);
+  const expense = build(rows.expense);
+  const col = (list: ResultRow[]) => months.map((_, i) => round(list.reduce((s, r) => s + r.values[i], 0)));
+  const totalIncome = col(income);
+  const totalExpense = col(expense);
+  const result = months.map((_, i) => round(totalIncome[i] - totalExpense[i]));
+  const pct = (r: number, inc: number) => (inc ? Math.round((r / inc) * 1000) / 10 : null);
+  const sumIncome = round(totalIncome.reduce((s, v) => s + v, 0));
+  const sumExpense = round(totalExpense.reduce((s, v) => s + v, 0));
+  const sumResult = round(sumIncome - sumExpense);
+  return {
+    months,
+    income,
+    expense,
+    totalIncome,
+    totalExpense,
+    result,
+    margin: months.map((_, i) => pct(result[i], totalIncome[i])),
+    sumIncome,
+    sumExpense,
+    sumResult,
+    sumMargin: pct(sumResult, sumIncome),
+  };
+}
+
+export type CashFlowMonth = {
+  key: string;
+  label: string;
+  opening: number;
+  income: number;
+  expense: number;
+  /** Saldo inicial de contas abertas dentro do mês. */
+  newAccounts: number;
+  closing: number;
+};
+
+/** Saldo somado de todas as contas (ativas ou não) no fim do dia `date`; conta ainda não aberta vale zero. */
+export function balanceAt(accounts: FinanceAccount[], entries: FinanceEntry[], date: string): number {
+  return round(accounts.filter((a) => a.openingDate <= date).reduce((s, a) => s + accountBalance(a, entries, date), 0));
+}
+
+/**
+ * Fluxo de caixa realizado mês a mês: saldo inicial, entradas, saídas,
+ * saldo de abertura de contas novas e saldo final. Considera só baixas
+ * ligadas a uma conta (as sem conta entram no resultado, mas não no caixa).
+ */
+export function cashFlow(accounts: FinanceAccount[], entries: FinanceEntry[], months: string[]): CashFlowMonth[] {
+  const byId = new Map(accounts.map((a) => [a.id, a]));
+  return months.map((key) => {
+    const first = `${key}-01`;
+    const last = addDays(addMonths(first, 1), -1);
+    const opening = balanceAt(accounts, entries, addDays(first, -1));
+    const closing = balanceAt(accounts, entries, last);
+    let income = 0;
+    let expense = 0;
+    for (const e of entries) {
+      if (e.status !== "settled" || !e.settledOn || !e.accountId) continue;
+      if (e.settledOn < first || e.settledOn > last) continue;
+      const a = byId.get(e.accountId);
+      if (!a || e.settledOn < a.openingDate) continue;
+      if (e.kind === "income") income += realizedValue(e);
+      else expense += realizedValue(e);
+    }
+    income = round(income);
+    expense = round(expense);
+    return { key, label: monthLabel(key), opening, income, expense, newAccounts: round(closing - opening - income + expense), closing };
+  });
+}
+
+/** Quantos lançamentos baixados no intervalo não têm conta — usado no aviso do fluxo de caixa. */
+export function settledWithoutAccount(entries: FinanceEntry[], from: string, to: string): number {
+  return entries.filter((e) => e.status === "settled" && !e.accountId && e.settledOn && e.settledOn >= from && e.settledOn <= to).length;
+}
+
 function round(n: number): number {
   return Math.round(n * 100) / 100;
 }

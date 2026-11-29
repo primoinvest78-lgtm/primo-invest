@@ -1,7 +1,7 @@
 # Manual de Uso — Financeiro da Primo Invest
 
 **Software:** Primo Invest
-**Módulo:** Financeiro (Painel financeiro, Lançamentos, Contas e Categorias)
+**Módulo:** Financeiro (Painel financeiro, Lançamentos, Resultado e caixa, Contas e Categorias)
 **Onde fica:** menu lateral → grupo **Financeiro**.
 
 ---
@@ -92,7 +92,47 @@ Lançamentos atrasados aparecem com a etiqueta vermelha **Atrasado**.
 
 ---
 
-## 4. Contas
+## 4. Resultado e caixa
+
+Menu **Financeiro → Resultado e caixa** (ou a aba de mesmo nome no topo do Financeiro).
+
+### 4.1 Segmentações
+
+- **Ano** — o ano mostrado (o atual e os anos que têm lançamentos);
+- **Base do resultado**:
+  - **Pelo pagamento (caixa)** — conta só o que foi **baixado**, no mês da baixa e pelo valor pago ou recebido;
+  - **Pelo vencimento (inclui em aberto)** — conta tudo que **não foi cancelado**, no mês do **vencimento**: o que já foi baixado pelo valor da baixa e o que está em aberto pelo valor previsto. Serve para enxergar o ano "como ele deve fechar". É uma visão **gerencial**; a apuração contábil oficial continua com o contador.
+
+### 4.2 Cartões
+
+**Receitas**, **Despesas** e **Resultado do ano** na base escolhida; **Margem do ano** (resultado ÷ receitas); e **Caixa no fim do mês** — o saldo somado de todas as contas no fim do último mês mostrado.
+
+### 4.3 Gráficos
+
+- **Receitas × Despesas × Resultado** — os 12 meses do ano, na base escolhida;
+- **Fluxo de caixa realizado** — entradas e saídas nas contas e a linha do saldo no fim de cada mês.
+
+### 4.4 Resultado gerencial (tabela)
+
+Um demonstrativo simplificado, mês a mês: grupo **Receitas** (uma linha por categoria e o **Total de receitas**), grupo **Despesas** (idem e **Total de despesas**), **Resultado** e **Margem**. Categoria sem valor no ano não aparece. Em telas pequenas, arraste a tabela para o lado — a primeira coluna fica fixa.
+
+### 4.5 Fluxo de caixa (tabela)
+
+Para cada mês já começado: **Saldo inicial**, **Entradas**, **Saídas** e **Saldo final**. Quando uma conta é cadastrada no meio do ano, o saldo inicial dela aparece na coluna **Abertura de contas**, no mês da data do saldo inicial — assim a conta sempre fecha: saldo inicial + entradas − saídas + abertura = saldo final.
+
+Conta só baixas **ligadas a uma conta**. Se houver baixa sem conta, aparece um aviso amarelo: ela entra no resultado, mas não no caixa. Para corrigir, estorne com motivo e lance de novo escolhendo a conta.
+
+### 4.6 Planilhas para o contador
+
+Três botões verdes na faixa do topo baixam planilhas (CSV) que abrem direto no Excel, com separador ponto e vírgula, vírgula nos centavos e datas DD/MM/AAAA:
+
+- **Resultado** — a tabela do resultado gerencial do ano, na base escolhida;
+- **Fluxo de caixa** — a tabela do fluxo de caixa do ano;
+- **Lançamentos** — todos os lançamentos do ano (com vencimento ou baixa no ano), inclusive os cancelados, com situação, categoria, conta, valores, datas, observação e motivo do cancelamento.
+
+---
+
+## 5. Contas
 
 Banco, caixa e aplicações da Primo Invest. **Nova conta**: nome, tipo (*Banco*, *Caixa* ou *Aplicação*), banco, **saldo inicial** e a data desse saldo.
 
@@ -101,7 +141,7 @@ Banco, caixa e aplicações da Primo Invest. **Nova conta**: nome, tipo (*Banco*
 
 ---
 
-## 5. Categorias
+## 6. Categorias
 
 Duas listas: **Receitas** e **Despesas**. A lista inicial é uma **sugestão** (marcada *sugerida*):
 
@@ -112,7 +152,10 @@ Para **renomear**, edite o nome e clique fora do campo. **Desativar** tira a cat
 
 ---
 
-## 6. Perguntas frequentes
+## 7. Perguntas frequentes
+
+**Que planilha mando para o contador?**
+Em **Resultado e caixa**, baixe **Lançamentos** (o detalhe de tudo) e, se ele pedir, **Resultado** e **Fluxo de caixa**. Anexe também os comprovantes, que ficam em cada lançamento.
 
 **Paguei um valor diferente do previsto. E agora?**
 Na baixa, informe o valor efetivamente pago. O painel usa o valor da baixa no realizado.
@@ -128,8 +171,8 @@ Não. Parcela de cliente é em **Pagamentos**. Aqui entra só o dinheiro da Prim
 
 ---
 
-## 7. Situação atual desta versão
+## 8. Situação atual desta versão
 
-- Pronto: painel, lançamentos (com repetição, baixa, estorno e comprovante), contas e categorias.
-- Em construção (próximas etapas): resultado gerencial e exportação para o contador, comissões da equipe (as regras começam vazias), integração com o Centro de comando e relatório financeiro.
+- Pronto: painel, lançamentos (com repetição, baixa, estorno e comprovante), resultado gerencial, fluxo de caixa, planilhas para o contador, contas e categorias.
+- Em construção (próximas etapas): comissões da equipe (as regras começam vazias), integração com o Centro de comando e relatório financeiro.
 - Ainda não há importação de extrato bancário.

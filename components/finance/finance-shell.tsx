@@ -3,6 +3,7 @@ import Link from "next/link";
 const TABS = [
   { href: "/financeiro", label: "Visão geral" },
   { href: "/financeiro/lancamentos", label: "Lançamentos" },
+  { href: "/financeiro/resultado", label: "Resultado e caixa" },
   { href: "/financeiro/contas", label: "Contas" },
   { href: "/financeiro/categorias", label: "Categorias" },
 ];

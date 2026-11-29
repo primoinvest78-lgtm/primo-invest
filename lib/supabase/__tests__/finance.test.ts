@@ -13,9 +13,15 @@ import {
   projection,
   totalBalance,
   variation,
+  balanceAt,
+  cashFlow,
+  resultStatement,
+  settledWithoutAccount,
+  yearMonths,
   type FinanceAccount,
   type FinanceEntry,
 } from "../../utils/finance.ts";
+import { csvDate, toCsv } from "../../utils/csv.ts";
 
 const acc: FinanceAccount = { id: "a1", name: "Banco", kind: "bank", bankName: null, openingBalance: 1000, openingDate: "2026-11-01", isActive: true };
 
@@ -74,6 +80,53 @@ describe("Financeiro — saldos e séries", () => {
     assert.deepEqual(periodTotals(entries, "2026-11-01", "2026-11-30"), { income: 500, expense: 300, result: 200 });
     assert.equal(variation(150, 100), 50);
     assert.equal(variation(10, 0), null);
+  });
+});
+
+describe("Financeiro — resultado gerencial (Etapa 4b)", () => {
+  it("pelo pagamento: só baixados, pela data da baixa, linhas por categoria", () => {
+    const r = resultStatement(entries, ["2026-10", "2026-11"], "cash", ["Serviços", "Aluguel", "Tecnologia"]);
+    assert.deepEqual(r.income, [{ name: "Serviços", values: [0, 500], total: 500 }]);
+    assert.deepEqual(r.expense.map((x) => x.name), ["Aluguel", "Tecnologia"]);
+    assert.deepEqual(r.totalExpense, [50, 300]);
+    assert.deepEqual(r.result, [-50, 200]);
+    assert.deepEqual(r.margin, [null, 40]);
+    assert.equal(r.sumResult, 150);
+    assert.equal(r.sumMargin, 30);
+  });
+  it("pelo vencimento: inclui em aberto, nunca o cancelado", () => {
+    const r = resultStatement(entries, ["2026-11"], "accrual");
+    // receitas 500 + 800; despesas 300 + 300 + 300 + 50 (Tecnologia vence em 10/11,
+    // embora paga em 20/10); o cancelado de 999 fica fora
+    assert.equal(r.totalIncome[0], 1300);
+    assert.equal(r.totalExpense[0], 950);
+    assert.equal(r.result[0], 350);
+  });
+});
+
+describe("Financeiro — fluxo de caixa (Etapa 4b)", () => {
+  it("saldo inicial + entradas − saídas + contas novas = saldo final", () => {
+    const [oct, nov] = cashFlow([acc], entries, ["2026-10", "2026-11"]);
+    // outubro: a conta ainda não existia
+    assert.deepEqual([oct.opening, oct.income, oct.expense, oct.closing], [0, 0, 0, 0]);
+    // novembro: abre com 1000, entra 500, sai 300
+    assert.equal(nov.opening, 0);
+    assert.equal(nov.newAccounts, 1000);
+    assert.equal(nov.income, 500);
+    assert.equal(nov.expense, 300);
+    assert.equal(nov.closing, 1200);
+    assert.equal(balanceAt([acc], entries, "2026-10-31"), 0);
+  });
+  it("baixa sem conta é contada no aviso", () => {
+    const list = [...entries, entry({ accountId: null, status: "settled", settledOn: "2026-11-09", settledAmount: 10 })];
+    assert.equal(settledWithoutAccount(list, "2026-11-01", "2026-11-30"), 1);
+    assert.equal(yearMonths(2026).length, 12);
+  });
+});
+
+describe("Planilha CSV", () => {
+  it("separa com ponto e vírgula, decimal com vírgula e protege texto", () => {
+    assert.equal(toCsv([["Data", "Valor"], [csvDate("2026-11-05"), 1234.5], ['Aluguel; "sala"', -10]]), 'Data;Valor\r\n05/11/2026;1234,50\r\n"Aluguel; ""sala""";-10,00');
   });
 });
 
