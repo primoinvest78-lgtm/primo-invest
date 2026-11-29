@@ -1,8 +1,9 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, ExternalLink, RefreshCw, Search, UserPlus, UserRound } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, RefreshCw, Search, UserPlus, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { Input } from "@/components/ui/input";
 import type { Administrator, ClientOption, TeamMember } from "@/lib/data/credit-letters";
@@ -30,18 +31,66 @@ type StepProps = { form: NewOperationForm; set: FormSetter; today: string };
 const REFRESH_BTN =
   "inline-flex items-center gap-1 rounded-lg border border-black/15 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary";
 
+/**
+ * Recarrega a lista vinda do servidor e MOSTRA que recarregou ("Atualizando…"
+ * e depois "Lista atualizada · N …"), para o operador ver que funcionou.
+ */
+function RefreshListButton({ count, noun, label = "Atualizar lista" }: { count: number; noun: string; label?: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [done, setDone] = useState<string | null>(null);
+  const wasPending = useRef(false);
+  useEffect(() => {
+    if (wasPending.current && !pending) {
+      const id = window.setTimeout(() => setDone(`Lista atualizada · ${count} ${noun}`), 0);
+      wasPending.current = false;
+      return () => window.clearTimeout(id);
+    }
+    wasPending.current = pending;
+  }, [pending, count, noun]);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => {
+          setDone(null);
+          startTransition(() => router.refresh());
+        }}
+        className={REFRESH_BTN}
+      >
+        {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+        {pending ? "Atualizando..." : label}
+      </button>
+      {done ? <span className="font-semibold text-success" role="status">{done}</span> : null}
+    </span>
+  );
+}
+
 /* ── Etapa A · Cliente ─────────────────────────────────────────────── */
-export function StepClient({ form, set, clients, onRefresh }: StepProps & { clients: ClientOption[]; onRefresh: () => void }) {
+export function StepClient({ form, set, clients }: StepProps & { clients: ClientOption[] }) {
   const [query, setQuery] = useState("");
   const found = useMemo(() => clients.filter((c) => matchClient(c, query)).slice(0, 30), [clients, query]);
   const selected = clients.find((c) => c.id === form.clientId) ?? null;
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-card-beige-muted-foreground">
-        Localize o cliente já cadastrado. Cliente novo? Use <strong>Cadastrar cliente novo</strong> logo abaixo — é o mesmo cadastro
-        da base única de clientes, então a mesma pessoa nunca tem dois cadastros.
-      </p>
+      <div className="flex flex-col gap-3 rounded-2xl border-2 border-primary/40 bg-primary/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-foreground">O cliente ainda não tem cadastro?</p>
+          <p className="text-xs text-card-beige-muted-foreground">
+            Cadastre agora com todos os dados. Vai para a base única de clientes — a mesma pessoa nunca tem dois cadastros — e você volta
+            para cá com o cliente já escolhido.
+          </p>
+        </div>
+        <Link
+          href="/cartas-de-credito/novo-cliente"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30 transition-all hover:-translate-y-0.5 hover:bg-primary/90"
+        >
+          <UserPlus className="h-4 w-4" /> Cadastrar cliente novo
+        </Link>
+      </div>
+      <p className="text-sm text-card-beige-muted-foreground">Ou localize o cliente já cadastrado:</p>
       {selected ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/50 bg-primary/10 px-4 py-3">
           <span className="flex min-w-0 items-center gap-2">
@@ -90,13 +139,8 @@ export function StepClient({ form, set, clients, onRefresh }: StepProps & { clie
         {found.length === 0 ? <li className="px-1 text-sm text-card-beige-muted-foreground">Nenhum cliente encontrado.</li> : null}
       </ul>
       <div className="flex flex-wrap items-center gap-2 border-t border-black/10 pt-3 text-xs text-card-beige-muted-foreground">
-        <span>Não encontrou?</span>
-        <Link href="/cartas-de-credito/novo-cliente" className={REFRESH_BTN}>
-          <UserPlus className="h-3.5 w-3.5" /> Cadastrar cliente novo
-        </Link>
-        <button type="button" onClick={onRefresh} className={REFRESH_BTN}>
-          <RefreshCw className="h-3.5 w-3.5" /> Atualizar lista
-        </button>
+        <span>Cadastrou o cliente em outra aba?</span>
+        <RefreshListButton count={clients.length} noun="clientes" />
       </div>
     </div>
   );
@@ -154,7 +198,7 @@ export function StepType({ form, set, team }: StepProps & { team: TeamMember[] }
 }
 
 /* ── Etapa C · Administradora ──────────────────────────────────────── */
-export function StepAdministrator({ form, set, today, administrators, onRefresh }: StepProps & { administrators: Administrator[]; onRefresh: () => void }) {
+export function StepAdministrator({ form, set, today, administrators }: StepProps & { administrators: Administrator[] }) {
   const admin = administrators.find((a) => a.id === form.administratorId) ?? null;
   return (
     <div className="space-y-4">
@@ -171,9 +215,7 @@ export function StepAdministrator({ form, set, today, administrators, onRefresh 
           <Link href="/cartas-de-credito/administradoras" target="_blank" className={REFRESH_BTN}>
             <ExternalLink className="h-3.5 w-3.5" /> Cadastrar administradora
           </Link>
-          <button type="button" onClick={onRefresh} className={REFRESH_BTN}>
-            <RefreshCw className="h-3.5 w-3.5" /> Atualizar
-          </button>
+          <RefreshListButton count={administrators.length} noun="administradoras" label="Atualizar" />
         </div>
       </div>
       {admin ? (

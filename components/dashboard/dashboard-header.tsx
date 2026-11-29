@@ -32,6 +32,7 @@ export function DashboardHeader({
   const isLight = theme === "light";
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Sempre o usuário de verdade — nunca um placeholder. Sem nome
   // cadastrado, cai pro que tem: a parte antes do @ do e-mail.
@@ -73,15 +74,28 @@ export function DashboardHeader({
         </div>
 
         <div className="min-w-0 flex-1 lg:ml-auto lg:max-w-[520px]">
-          <label className="relative flex items-center">
-            <Search className="pointer-events-none absolute left-4 h-[17px] w-[17px] text-muted-foreground" />
-
-            <input
-              type="search"
-              placeholder="Buscar clientes, investimentos e documentos..."
-              className="h-11 w-full rounded-xl border border-border bg-muted pl-11 pr-4 text-sm font-medium text-foreground outline-none transition-shadow focus:ring-4 focus:ring-ring/20"
-            />
-          </label>
+          {/* Busca geral: Enter abre /busca com os resultados de cada módulo. */}
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = searchTerm.trim();
+              router.push(q ? `/busca?q=${encodeURIComponent(q)}` : "/busca");
+            }}
+          >
+            <label className="relative flex items-center">
+              <Search className="pointer-events-none absolute left-4 h-[17px] w-[17px] text-muted-foreground" />
+              <input
+                id="busca-topo"
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Buscar clientes, cartas, leads e documentos… (Enter)"
+                aria-label="Buscar no sistema"
+                className="h-11 w-full rounded-xl border border-border bg-muted pl-11 pr-4 text-sm font-medium text-foreground outline-none transition-shadow focus:ring-4 focus:ring-ring/20"
+              />
+            </label>
+          </form>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -103,10 +117,13 @@ export function DashboardHeader({
             <span className="hidden h-11 w-11 sm:block" aria-hidden="true" />
           )}
 
-          <div className="hidden h-11 items-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground sm:flex">
+          {/* Indicador (não é menu): só existe o ambiente de produção, com dados reais. */}
+          <div
+            title="Ambiente de produção: os dados são reais"
+            className="hidden h-11 cursor-default items-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground sm:flex"
+          >
             <span className="h-2 w-2 rounded-full bg-success" />
             Produção
-            <ChevronDown className="h-4 w-4 text-muted-foreground" />
           </div>
 
           <NotificationBell userId={user.userId} initial={notifications} />

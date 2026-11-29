@@ -97,7 +97,7 @@ Como liberar ou estender: veja o manual de **Administração**, seções *"Convi
 Depois de entrar, toda tela tem:
 
 - **Menu lateral** — os módulos, agrupados. No celular, abre pelo botão **☰** (*Abrir menu*).
-- **Barra superior** — título da tela, campo de busca, botão de **tema claro/escuro**, indicador de ambiente (*Produção*), o **sino de notificações** e o **menu do usuário** (com o seu nome e perfil). No menu do usuário fica o botão **Sair**.
+- **Barra superior** — título da tela, campo de **busca geral** (Enter abre a página Busca com clientes, cartas, leads, oportunidades e documentos), botão de **tema claro/escuro**, indicador de ambiente (*Produção*), o **sino de notificações** e o **menu do usuário** (com o seu nome e perfil). No menu do usuário fica o botão **Sair**.
 
 Detalhes no manual do **Dashboard**, seção 3.
 

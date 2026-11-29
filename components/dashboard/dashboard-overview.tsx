@@ -3,7 +3,6 @@
 import {
   AlarmClock,
   BriefcaseBusiness,
-  ChevronDown,
   FolderKanban,
   Landmark,
   TrendingUp,
@@ -53,12 +52,18 @@ import { RecentActivity } from "./recent-activity";
 import { RelationshipSummary } from "./relationship-summary";
 import { WealthChart } from "./wealth-chart";
 
-const periods = ["Hoje", "7 dias", "30 dias", "90 dias", "12 meses"];
+/** Períodos que filtram de verdade a evolução patrimonial (dados mensais). */
+const periods = [
+  { label: "3 meses", months: 3 },
+  { label: "6 meses", months: 6 },
+  { label: "12 meses", months: 12 },
+];
 
 export function DashboardOverview({ data, command }: { data: DashboardData; command: CommandCenterData }) {
   const [selectedPeriod, setSelectedPeriod] = useState("12 meses");
 
-  const wealthTrend = data.wealthTrend.map((point) => ({
+  const months = periods.find((p) => p.label === selectedPeriod)?.months ?? 12;
+  const wealthTrend = data.wealthTrend.slice(-months).map((point) => ({
     ...point,
     month: formatMonthLabel(point.month),
   }));
@@ -78,7 +83,7 @@ export function DashboardOverview({ data, command }: { data: DashboardData; comm
         </div>
 
         <div className="flex max-w-full flex-wrap items-center gap-2">
-          {periods.map((period) => {
+          {periods.map(({ label: period }) => {
             const active = selectedPeriod === period;
 
             return (
@@ -86,6 +91,8 @@ export function DashboardOverview({ data, command }: { data: DashboardData; comm
                 key={period}
                 type="button"
                 onClick={() => setSelectedPeriod(period)}
+                aria-pressed={active}
+                title={`Mostrar a evolução patrimonial dos últimos ${period}`}
                 className={[
                   "min-h-9 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors duration-150",
                   active
@@ -112,14 +119,16 @@ export function DashboardOverview({ data, command }: { data: DashboardData; comm
             </h2>
 
             <p className="mt-2 text-body leading-6 text-secondary-foreground/75">
-              Veja o que precisa da sua atenção hoje ({selectedPeriod.toLowerCase()}).
+              Veja o que precisa da sua atenção hoje. Evolução patrimonial: últimos {selectedPeriod}.
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 self-start rounded-full border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground md:self-center">
+          <div
+            title="Ambiente de produção: os dados são reais"
+            className="flex shrink-0 cursor-default items-center gap-2 self-start rounded-full border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground md:self-center"
+          >
             <span className="h-2 w-2 shrink-0 rounded-full bg-success" />
             <span>Ambiente: Produção</span>
-            <ChevronDown className="h-4 w-4 text-muted-foreground" />
           </div>
         </div>
       </section>

@@ -154,28 +154,39 @@ export function NewOperationWizard({
           responsável já vieram preenchidos; confira e complete os dados da carta.
         </div>
       ) : null}
-      <ol className="flex flex-wrap gap-2" aria-label="Etapas">
-        {steps.map((s, i) => (
-          <li key={s}>
-            <button
-              type="button"
-              onClick={() => i < index && setIndex(i)}
-              disabled={i > index}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                i === index
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : i < index
-                    ? "border-primary/50 bg-primary/10 text-foreground hover:bg-primary/20"
-                    : "border-black/10 text-card-beige-muted-foreground"
-              }`}
-              aria-current={i === index ? "step" : undefined}
-            >
-              {i < index ? <Check className="h-3.5 w-3.5" /> : <span className="tabular-nums">{i + 1}</span>}
-              {STEP_TITLE[s]}
-            </button>
-          </li>
-        ))}
-      </ol>
+      {/* Todas as etapas são clicáveis: dá para ir e voltar livremente. A conferência
+          final ("Confirmar e cadastrar") valida todas e leva à primeira incompleta. */}
+      <div className="space-y-1.5">
+        <ol className="flex flex-wrap gap-2" aria-label="Etapas">
+          {steps.map((s, i) => {
+            const done = s !== "review" && validateStep(s, form, today).length === 0;
+            return (
+              <li key={s}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrors([]);
+                    setIndex(i);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
+                    i === index
+                      ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/30"
+                      : done
+                        ? "border-primary/50 bg-primary/10 text-foreground hover:bg-primary/20"
+                        : "border-black/15 bg-card text-foreground hover:border-primary/60 hover:bg-primary/5"
+                  }`}
+                  aria-current={i === index ? "step" : undefined}
+                  title={`Ir para: ${STEP_TITLE[s]}`}
+                >
+                  {done && i !== index ? <Check className="h-3.5 w-3.5" /> : <span className="tabular-nums">{i + 1}</span>}
+                  {STEP_TITLE[s]}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="text-[11px] text-card-beige-muted-foreground">Clique em qualquer etapa para ir direto a ela. ✓ = etapa completa.</p>
+      </div>
 
       <div className="card-premium rounded-2xl p-5 md:p-6">
         <h2 className="mb-4 text-h2 font-bold text-foreground">{STEP_TITLE[step]}</h2>
@@ -187,9 +198,9 @@ export function NewOperationWizard({
             exit={{ opacity: 0, x: -12 }}
             transition={{ duration: 0.2 }}
           >
-            {step === "client" ? <StepClient {...props} clients={clients} onRefresh={() => router.refresh()} /> : null}
+            {step === "client" ? <StepClient {...props} clients={clients} /> : null}
             {step === "type" ? <StepType {...props} team={team} /> : null}
-            {step === "administrator" ? <StepAdministrator {...props} administrators={administrators} onRefresh={() => router.refresh()} /> : null}
+            {step === "administrator" ? <StepAdministrator {...props} administrators={administrators} /> : null}
             {step === "letter" ? <StepLetter {...props} quotaCheck={quotaCheck} /> : null}
             {step === "contemplation" ? <StepContemplation {...props} /> : null}
             {step === "review" ? <StepReview {...props} clients={clients} administrators={administrators} team={team} /> : null}

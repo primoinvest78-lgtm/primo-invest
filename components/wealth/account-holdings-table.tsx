@@ -4,7 +4,7 @@ import { Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { InlineConfirm } from "@/components/ui/inline-confirm";
 import { deleteHolding } from "@/lib/actions/investments";
 import type { AccountHolding } from "@/lib/data/wealth";
 import { formatCurrencyBRL } from "@/lib/utils/format";
@@ -23,7 +23,6 @@ export function AccountHoldingsTable({
   const total = holdings.reduce((sum, h) => sum + Number(h.valuation ?? 0), 0);
 
   async function handleDelete(holdingId: string) {
-    if (!window.confirm("Remover essa posição da conta? Essa ação não pode ser desfeita.")) return;
     setDeletingId(holdingId);
     try {
       await deleteHolding(holdingId, accountId, clientId);
@@ -79,20 +78,19 @@ export function AccountHoldingsTable({
                   </td>
                   <td className="px-4 py-3 text-card-beige-muted-foreground">{pct.toFixed(1)}%</td>
                   <td className="px-4 py-3 text-right">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Remover posição"
-                      onClick={() => handleDelete(h.id)}
-                      disabled={deletingId === h.id}
-                    >
-                      {deletingId === h.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
+                    {deletingId === h.id ? (
+                      <Loader2 className="ml-auto h-3.5 w-3.5 animate-spin text-card-beige-muted-foreground" aria-label="Removendo" />
+                    ) : (
+                      <InlineConfirm
+                        ariaLabel="Remover posição"
+                        message="Remover esta posição? Não dá para desfazer."
+                        confirmLabel="Remover"
+                        onConfirm={() => handleDelete(h.id)}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-card-beige-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+                      >
                         <Trash2 className="h-3.5 w-3.5" />
-                      )}
-                    </Button>
+                      </InlineConfirm>
+                    )}
                   </td>
                 </tr>
               );

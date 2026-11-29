@@ -39,6 +39,7 @@ export default async function CartasDeCreditoPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/cartas-de-credito/novo-cliente" className="rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5">Cadastrar cliente</Link>
           <Link href="/cartas-de-credito/nova-operacao" className="rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5">Nova operação</Link>
           <Link href="/cartas-de-credito/carteira" className={NAV_LINK}>Carteira de Cartas</Link>
           <Link href="/cartas-de-credito/extratos" className={NAV_LINK}>Extratos e Valores</Link>

@@ -1,4 +1,4 @@
-import { FilePlus2 } from "lucide-react";
+import { FilePlus2, UserPlus } from "lucide-react";
 import Link from "next/link";
 
 import { PortfolioView } from "@/components/credit-letters/portfolio/portfolio-view";
@@ -23,6 +23,14 @@ export default async function CarteiraDeCartasPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {role !== "viewer" ? (
+            <Link
+              href="/cartas-de-credito/novo-cliente"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5"
+            >
+              <UserPlus className="h-4 w-4" /> Cadastrar cliente
+            </Link>
+          ) : null}
           {role !== "viewer" ? (
             <Link
               href="/cartas-de-credito/nova-operacao"

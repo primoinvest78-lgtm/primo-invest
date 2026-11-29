@@ -3,6 +3,7 @@
 import { FileText, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { InlineConfirm } from "@/components/ui/inline-confirm";
 import { Button } from "@/components/ui/button";
 import { deleteClientDocument, recordClientDocument } from "@/lib/actions/documents";
 import { createClient } from "@/lib/supabase/client";
@@ -30,7 +31,6 @@ export function DocumentsTab({
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleDelete(doc: ClientProfile["documents"][number]) {
-    if (!window.confirm(`Excluir "${doc.name}"? Essa ação não pode ser desfeita.`)) return;
 
     setDeletedIds((prev) => new Set(prev).add(doc.id));
     try {
@@ -127,14 +127,14 @@ export function DocumentsTab({
                       : ""}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Excluir documento"
-                  onClick={() => handleDelete(doc)}
+                <InlineConfirm
+                  ariaLabel="Excluir documento"
+                  message="Excluir este documento? Não dá para desfazer."
+                  onConfirm={() => handleDelete(doc)}
                   className="shrink-0 text-card-beige-muted-foreground transition-colors hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </InlineConfirm>
               </div>
             ))}
           </div>

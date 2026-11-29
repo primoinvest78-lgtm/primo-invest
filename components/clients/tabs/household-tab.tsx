@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineConfirm } from "@/components/ui/inline-confirm";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Pencil, Trash2, X } from "lucide-react";
@@ -45,7 +46,6 @@ export function HouseholdTab({ client }: { client: ClientProfile }) {
   );
 
   async function handleRemove(memberId: string) {
-    if (!window.confirm("Remover este membro do núcleo familiar?")) return;
     setDeletedIds((prev) => new Set(prev).add(memberId));
     try {
       await removeHouseholdMember(memberId, client.id);
@@ -175,14 +175,15 @@ export function HouseholdTab({ client }: { client: ClientProfile }) {
                       Ver perfil
                     </Link>
                   ) : null}
-                  <button
-                    type="button"
-                    aria-label="Remover membro"
-                    onClick={() => handleRemove(member.id)}
+                  <InlineConfirm
+                    ariaLabel="Remover membro"
+                    message="Remover do núcleo familiar?"
+                    confirmLabel="Remover"
+                    onConfirm={() => handleRemove(member.id)}
                     className="text-card-beige-muted-foreground transition-colors hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
-                  </button>
+                  </InlineConfirm>
                 </div>
               </div>
             ))}

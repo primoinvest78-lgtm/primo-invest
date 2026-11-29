@@ -59,15 +59,22 @@ Da esquerda para a direita, você encontra:
 
 **Botão de menu (☰)** — aparece só em telas pequenas. Abre o menu lateral.
 
-**Campo "Buscar clientes, investimentos e documentos..."** — campo de busca geral.
-*Situação atual:* nesta versão, o campo ainda não executa a busca. Para encontrar um cliente, use a busca dentro do módulo **Clientes**; para documentos, use a busca do módulo **Documentos**.
+**Campo "Buscar clientes, cartas, leads e documentos… (Enter)"** — busca geral. Digite pelo menos 2 letras ou números e aperte **Enter**. Abre a página **Busca** com os resultados separados por módulo:
+
+- **Clientes** — por nome, CPF/CNPJ, e-mail ou telefone;
+- **Cartas de Crédito** — por grupo, cota, número do contrato ou administradora;
+- **Leads** — por nome, e-mail ou telefone;
+- **Oportunidades** — pelo título;
+- **Documentos** — pelo nome do arquivo.
+
+Clique num resultado para abrir a página dele (ficha do cliente, ficha da carta, lead, oportunidade ou o documento no Cofre). Na página Busca há também um campo para buscar de novo. Cada pessoa só vê resultados dos módulos que o perfil dela pode abrir.
 
 **Botão de tema (lua ou sol)** — alterna entre o tema claro e o tema escuro.
 - Se aparece uma **lua**, você está no tema claro e o clique ativa o tema escuro.
 - Se aparece um **sol**, você está no tema escuro e o clique ativa o tema claro.
 - A sua escolha fica guardada no navegador que você está usando.
 
-**Indicador "Produção"** — mostra, com uma bolinha verde, que você está usando o ambiente oficial do sistema (e não um ambiente de testes). É apenas informativo.
+**Indicador "Produção"** — mostra, com uma bolinha verde, que você está usando o ambiente oficial do sistema, com dados reais. É um indicador, não um botão: como só existe este ambiente, não há nada para escolher.
 
 **Sino de notificações** — mostra os avisos internos que dependem de você. A bolinha verde com número indica quantos avisos ainda não foram lidos.
 
@@ -95,12 +102,11 @@ Para fechar esse menu sem sair, clique em qualquer outro ponto da tela.
 
 No alto da tela aparece o título **Dashboard**, com a legenda *"Patrimônio, relacionamento e operação em uma única visão."*
 
-Ao lado ficam os botões de período: **Hoje**, **7 dias**, **30 dias**, **90 dias** e **12 meses**.
+Ao lado ficam os botões de período: **3 meses**, **6 meses** e **12 meses** (o padrão).
 
 - O botão selecionado fica verde.
-- O período escolhido aparece na frase do Resumo operacional (por exemplo: *"Veja o que precisa da sua atenção hoje (30 dias)"*).
-
-*Situação atual:* nesta versão, trocar o período muda apenas essa indicação de texto. Os números e gráficos da tela continuam mostrando a situação completa atual (e o gráfico de patrimônio sempre mostra os meses que existem no histórico).
+- O período escolhido muda o gráfico **Evolução do patrimônio**, que passa a mostrar só os últimos 3, 6 ou 12 meses, e aparece na frase do Resumo operacional.
+- Os demais cartões mostram sempre a situação atual (são números de hoje, não de um período).
 
 ### 4.2 Botão "Relatório executivo"
 
@@ -114,7 +120,7 @@ Ao clicar, você é levado ao **Central de Relatórios** (módulo de Relatórios
 
 Mostra uma saudação de acordo com o horário de Brasília — *"Bom dia"* até 12h, *"Boa tarde"* até 18h e *"Boa noite"* depois disso — com o seu primeiro nome (por exemplo, *"Boa tarde, Ana"*) e a frase *"Veja o que precisa da sua atenção hoje"*, seguida do período escolhido.
 
-À direita aparece o indicador **Ambiente: Produção**, apenas informativo.
+À direita aparece o indicador **Ambiente: Produção** (indicador, não botão).
 
 ### 4.4 Cartão "Treinamento da roleta de sorteio"
 
@@ -250,10 +256,6 @@ O cartão conta todos os clientes cadastrados na Primo Invest. Confira a lista c
 
 ## 7. Situação atual desta versão (resumo)
 
-Para que você não se confunda, estes elementos ainda **não** executam ação nesta versão:
+Desde 29/11/2026 todos os botões e campos do Dashboard funcionam: a **busca geral** abre a página Busca, os **botões de período** filtram a evolução do patrimônio, e **"Produção"** / **"Ambiente: Produção"** são indicadores (sem setinha de menu, porque não há o que escolher).
 
-- o campo de **busca geral** no cabeçalho;
-- os **botões de período**, que mudam só o texto do resumo;
-- os indicadores **"Produção"** e **"Ambiente: Produção"**, que são apenas informativos.
-
-Todos os demais cartões, quadros e botões descritos neste manual funcionam com os dados reais do sistema.
+Todos os cartões, quadros e botões descritos neste manual funcionam com os dados reais do sistema.
