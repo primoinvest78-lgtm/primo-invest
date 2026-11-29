@@ -63,7 +63,7 @@ export function DashboardHeader({
         </button>
 
         <div className="hidden min-w-0 shrink-0 lg:block">
-          <p className="text-label font-bold uppercase text-primary">
+          <p className="text-label font-bold text-primary">
             Primo Invest
           </p>
 

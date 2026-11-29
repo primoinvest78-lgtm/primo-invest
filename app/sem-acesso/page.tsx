@@ -39,7 +39,7 @@ export default async function SemAcessoPage() {
           <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-xl bg-secondary shadow-md">
             <Image src={LOGO_SRC} alt="Primo Invest" width={80} height={80} className="object-cover" priority />
           </div>
-          <p className="mt-4 text-label font-bold uppercase text-accent">Primo Invest</p>
+          <p className="mt-4 text-label font-bold text-accent">Primo Invest</p>
           <h1 className="mt-1 text-h2 font-heading font-bold text-foreground">
             {expired
               ? "Seu acesso provisório terminou"

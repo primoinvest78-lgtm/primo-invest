@@ -73,7 +73,7 @@ export default function RedefinirSenhaPage() {
             />
           </div>
 
-          <p className="mt-4 text-label font-bold uppercase text-accent">Primo</p>
+          <p className="mt-4 text-label font-bold text-accent">Primo Invest</p>
           <h1 className="mt-1 text-h2 font-heading font-bold text-foreground">
             Criar nova senha
           </h1>

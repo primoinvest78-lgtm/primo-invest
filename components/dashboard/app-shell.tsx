@@ -106,9 +106,9 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className="min-w-0">
-        <p className="text-label font-bold uppercase text-primary">Primo</p>
-        <p className="mt-0.5 text-[18px] font-bold tracking-[0.12em] text-secondary-foreground">
-          INVEST
+        <p className="text-label font-bold text-primary">Primo</p>
+        <p className="mt-0.5 text-[18px] font-bold tracking-[0.04em] text-secondary-foreground">
+          Invest
         </p>
       </div>
     </div>
