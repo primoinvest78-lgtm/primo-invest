@@ -89,9 +89,30 @@ function clearDraft() {
   }
 }
 
-export function NewClientWizard({ organizationId }: { organizationId: string }) {
+/** Ação extra ao concluir: vai para `hrefPrefix` + id do cliente (texto, para poder vir de uma página do servidor). */
+type SuccessAction = { label: string; hrefPrefix: string };
+
+/**
+ * Cadastro completo de cliente (7 etapas). Grava SEMPRE na mesma base de
+ * clientes do sistema (createClientRegistration). Dois jeitos de abrir:
+ * - padrão: botão "Novo cliente" + janela (tela Clientes);
+ * - `inline`: o formulário já aberto na página (Cartas de Crédito → Cadastro
+ *   de cliente), com `successAction` para seguir direto à operação.
+ */
+export function NewClientWizard({
+  organizationId,
+  inline = false,
+  successAction,
+  leaveHref = "/clientes",
+}: {
+  organizationId: string;
+  inline?: boolean;
+  successAction?: SuccessAction;
+  /** Para onde vai "Cancelar"/"Fechar" no modo inline. */
+  leaveHref?: string;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(inline);
   const [state, setState] = useState<RegistrationState>(() => createInitialState());
   const [step, setStep] = useState(0);
   const [visited, setVisited] = useState(0);
@@ -154,24 +175,38 @@ export function NewClientWizard({ organizationId }: { organizationId: string }) 
     setDraftAvailable(false);
   }
 
+  // Modo inline: o formulário já nasce aberto; avisa se há rascunho salvo.
+  useEffect(() => {
+    if (!inline) return;
+    // Lido depois da montagem (o rascunho só existe no navegador).
+    const id = window.setTimeout(() => setDraftAvailable(readDraft() !== null), 0);
+    return () => window.clearTimeout(id);
+  }, [inline]);
+
+  function leave() {
+    if (inline) router.push(leaveHref);
+    else setOpen(false);
+  }
+
   function requestClose() {
     if (phase === "saving") return;
     if (phase === "form" && dirty) {
       setConfirmDiscard(true);
       return;
     }
-    setOpen(false);
+    leave();
   }
 
   function discard() {
     clearDraft();
     setConfirmDiscard(false);
-    setOpen(false);
+    if (!inline) setOpen(false);
     reset();
   }
 
   function scrollTop() {
-    bodyRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    if (inline) bodyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    else bodyRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function goTo(target: number) {
@@ -308,36 +343,20 @@ export function NewClientWizard({ organizationId }: { organizationId: string }) 
   const emailOnlyDuplicate = duplicates.length > 0 && duplicates.every((d) => d.field === "email");
   const stepProps = { state, setState, errors };
 
-  return (
-    <>
-      <Button
-        type="button"
-        onClick={openWizard}
-        className="h-10 gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-[0_8px_20px_-8px_rgba(17,5,217,0.6)] transition-all hover:-translate-y-0.5 hover:bg-primary/90"
-      >
-        <Plus className="size-4" aria-hidden /> Novo cliente
-      </Button>
+  const TitleTag = inline ? "h2" : DialogTitle;
+  const DescriptionTag = inline ? "p" : DialogDescription;
 
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) requestClose();
-          else setOpen(true);
-        }}
-      >
-        <DialogContent
-          showCloseButton={phase !== "saving"}
-          className="flex max-h-[94vh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl [&>[data-slot=dialog-close]]:top-4 [&>[data-slot=dialog-close]]:right-4 [&>[data-slot=dialog-close]]:text-secondary-foreground [&>[data-slot=dialog-close]]:hover:bg-white/10 [&>[data-slot=dialog-close]]:hover:text-secondary-foreground"
-        >
+  const panel = (
+    <>
           {/* Cabeçalho + etapas */}
-          <header className="block-navy-3d shrink-0 rounded-none border-0 px-5 pb-4 pt-5 md:px-7">
+          <header className={cn("block-navy-3d shrink-0 border-0 px-5 pb-4 pt-5 md:px-7", inline ? "rounded-t-2xl" : "rounded-none")}>
             <div className="flex items-start gap-3 pr-8">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-secondary-foreground">
                 <UserPlus className="size-5" aria-hidden />
               </span>
               <div className="min-w-0">
-                <DialogTitle className="text-lg font-bold tracking-tight text-secondary-foreground">Novo cliente</DialogTitle>
-                <DialogDescription className="text-xs text-secondary-foreground/70">
+                <TitleTag className="text-lg font-bold tracking-tight text-secondary-foreground">Novo cliente</TitleTag>
+                <DescriptionTag className="text-xs text-secondary-foreground/70">
                   {phase === "done"
                     ? "Cadastro concluído."
                     : `Etapa ${step + 1} de ${STEPS.length} · ${STEPS[step].label}`}
@@ -346,7 +365,7 @@ export function NewClientWizard({ organizationId }: { organizationId: string }) 
                       <Save className="size-3" aria-hidden /> rascunho salvo neste navegador
                     </span>
                   ) : null}
-                </DialogDescription>
+                </DescriptionTag>
               </div>
             </div>
 
@@ -408,7 +427,7 @@ export function NewClientWizard({ organizationId }: { organizationId: string }) 
           </header>
 
           {/* Corpo */}
-          <div ref={bodyRef} className="relative min-h-0 flex-1 overflow-y-auto px-5 py-5 md:px-7">
+          <div ref={bodyRef} className={cn("relative px-5 py-5 md:px-7", inline ? "scroll-mt-24" : "min-h-0 flex-1 overflow-y-auto")}>
             {draftAvailable && phase === "form" && !dirty ? (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/[0.05] px-4 py-2.5 text-xs">
                 <span className="font-medium text-foreground">Há um cadastro não concluído salvo neste navegador (sem os arquivos anexados).</span>
@@ -427,11 +446,12 @@ export function NewClientWizard({ organizationId }: { organizationId: string }) 
               <SuccessPanel
                 result={result}
                 onOpenProfile={() => {
-                  setOpen(false);
+                  if (!inline) setOpen(false);
                   router.push(`/clientes/${result.clientId}`);
                 }}
                 onNew={reset}
-                onClose={() => setOpen(false)}
+                onClose={leave}
+                successAction={successAction}
               />
             ) : (
               <AnimatePresence mode="wait" initial={false} custom={direction}>
@@ -491,7 +511,7 @@ export function NewClientWizard({ organizationId }: { organizationId: string }) 
                         size="sm"
                         onClick={() => {
                           setConfirmDiscard(false);
-                          setOpen(false);
+                          leave();
                         }}
                       >
                         Fechar e manter rascunho
@@ -545,6 +565,44 @@ export function NewClientWizard({ organizationId }: { organizationId: string }) 
               </div>
             </footer>
           ) : null}
+    </>
+  );
+
+  if (inline) {
+    return (
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="card-premium flex flex-col overflow-hidden rounded-2xl p-0"
+      >
+        {panel}
+      </motion.section>
+    );
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        onClick={openWizard}
+        className="h-10 gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-[0_8px_20px_-8px_rgba(17,5,217,0.6)] transition-all hover:-translate-y-0.5 hover:bg-primary/90"
+      >
+        <Plus className="size-4" aria-hidden /> Novo cliente
+      </Button>
+
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) requestClose();
+          else setOpen(true);
+        }}
+      >
+        <DialogContent
+          showCloseButton={phase !== "saving"}
+          className="flex max-h-[94vh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl [&>[data-slot=dialog-close]]:top-4 [&>[data-slot=dialog-close]]:right-4 [&>[data-slot=dialog-close]]:text-secondary-foreground [&>[data-slot=dialog-close]]:hover:bg-white/10 [&>[data-slot=dialog-close]]:hover:text-secondary-foreground"
+        >
+          {panel}
         </DialogContent>
       </Dialog>
     </>
@@ -556,12 +614,15 @@ function SuccessPanel({
   onOpenProfile,
   onNew,
   onClose,
+  successAction,
 }: {
   result: { clientId: string; name: string; failedUploads: string[] };
   onOpenProfile: () => void;
   onNew: () => void;
   onClose: () => void;
+  successAction?: SuccessAction;
 }) {
+  const router = useRouter();
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -597,9 +658,14 @@ function SuccessPanel({
         <Button type="button" variant="outline" onClick={onNew}>
           <Plus aria-hidden /> Cadastrar outro
         </Button>
-        <Button type="button" onClick={onOpenProfile}>
-          Abrir perfil do cliente <ArrowRight aria-hidden />
+        <Button type="button" variant={successAction ? "outline" : "default"} onClick={onOpenProfile}>
+          Abrir perfil do cliente {successAction ? null : <ArrowRight aria-hidden />}
         </Button>
+        {successAction ? (
+          <Button type="button" onClick={() => router.push(`${successAction.hrefPrefix}${result.clientId}`)}>
+            {successAction.label} <ArrowRight aria-hidden />
+          </Button>
+        ) : null}
       </div>
     </motion.div>
   );

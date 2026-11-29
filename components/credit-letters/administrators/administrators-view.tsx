@@ -62,7 +62,7 @@ function AdministratorDialog({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <Field label="Nome *">
-            <Input name="name" required minLength={2} defaultValue={editing?.name ?? ""} placeholder="Ex.: Porto Consórcios" />
+            <Input name="name" required minLength={2} defaultValue={editing?.name ?? ""} placeholder="Ex.: nome da administradora do consórcio" />
           </Field>
           <Field label="Razão social">
             <Input name="legalName" defaultValue={editing?.legalName ?? ""} />

@@ -96,7 +96,7 @@ begin
     organization_id, client_id, administrator_name, contract_number, consortium_type,
     credit_amount, installment_amount, total_installments, paid_installments, status, start_date
   ) values (
-    v_org_id, v_client_id, 'Porto Consórcios', 'CT-2024-00981', 'imóvel',
+    v_org_id, v_client_id, 'Administradora Exemplo', 'CT-2024-00981', 'imóvel',
     350000.00, 2100.00, 180, 14, 'active', '2024-06-01'
   );
 

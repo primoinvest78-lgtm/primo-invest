@@ -12,7 +12,7 @@ import {
 function row(over: Partial<CreditLetterRow>): CreditLetterRow {
   return {
     id: "x", clientName: "Ana Souza", clientId: "c1", clientDocument: "123.456.789-00",
-    administratorName: "Porto Consórcios", consortiumType: "Imóvel", contractNumber: "CT-1",
+    administratorName: "Administradora Exemplo", consortiumType: "Imóvel", contractNumber: "CT-1",
     groupNumber: "10", quotaNumber: "123", quotaIdentifier: null, assetDescription: null,
     status: "active", creditAmount: 100000, paidInstallments: 10, totalInstallments: 100,
     isContemplated: false, isCurrent: true, financialDataStale: false, lastUpdate: "2026-11-01",
@@ -22,7 +22,7 @@ function row(over: Partial<CreditLetterRow>): CreditLetterRow {
 
 const rows = [
   row({ id: "a" }),
-  row({ id: "b", clientName: "Bruno Lima", clientDocument: "12.345.678/0001-90", administratorName: "Embracon",
+  row({ id: "b", clientName: "Bruno Lima", clientDocument: "12.345.678/0001-90", administratorName: "Administradora Exemplo B",
     isContemplated: true, status: "contemplated", creditAmount: 300000, latestStatement: { updatedCredit: 310000, outstandingBalance: 90000 } }),
   row({ id: "c", status: "transferred", isCurrent: false }),
   row({ id: "d", clientName: "José Ávila", financialDataStale: true, creditAmount: null }),

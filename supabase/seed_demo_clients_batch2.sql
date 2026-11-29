@@ -45,7 +45,7 @@ begin
     (v_org_id, v_account_id, v_product_tesouro_id, 1200, 100.00, 108.50, 130200.00, current_date);
 
   insert into public.consortium_contracts (organization_id, client_id, administrator_name, contract_number, consortium_type, credit_amount, installment_amount, total_installments, paid_installments, status, start_date)
-  values (v_org_id, v_client_id, 'Porto Consórcios', 'CT-2024-01122', 'automóvel', 120000.00, 1800.00, 80, 22, 'active', '2023-11-01');
+  values (v_org_id, v_client_id, 'Administradora Exemplo', 'CT-2024-01122', 'automóvel', 120000.00, 1800.00, 80, 22, 'active', '2023-11-01');
 
   insert into public.wealth_goals (organization_id, client_id, name, goal_type, target_amount, current_amount, target_date, priority, status)
   values (v_org_id, v_client_id, 'Segunda residência', 'purchase', 900000.00, 211200.00, current_date + interval '400 days', 'high', 'active')

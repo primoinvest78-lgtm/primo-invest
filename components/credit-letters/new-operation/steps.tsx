@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, ExternalLink, RefreshCw, Search, UserRound } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, RefreshCw, Search, UserPlus, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -39,8 +39,8 @@ export function StepClient({ form, set, clients, onRefresh }: StepProps & { clie
   return (
     <div className="space-y-4">
       <p className="text-sm text-card-beige-muted-foreground">
-        Localize o cliente já cadastrado. Para cliente novo, use o cadastro oficial do módulo <strong>Clientes</strong> — assim
-        a mesma pessoa nunca tem dois cadastros.
+        Localize o cliente já cadastrado. Cliente novo? Use <strong>Cadastrar cliente novo</strong> logo abaixo — é o mesmo cadastro
+        da base única de clientes, então a mesma pessoa nunca tem dois cadastros.
       </p>
       {selected ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/50 bg-primary/10 px-4 py-3">
@@ -91,8 +91,8 @@ export function StepClient({ form, set, clients, onRefresh }: StepProps & { clie
       </ul>
       <div className="flex flex-wrap items-center gap-2 border-t border-black/10 pt-3 text-xs text-card-beige-muted-foreground">
         <span>Não encontrou?</span>
-        <Link href="/clientes" target="_blank" className={REFRESH_BTN}>
-          <ExternalLink className="h-3.5 w-3.5" /> Cadastrar em Clientes
+        <Link href="/cartas-de-credito/novo-cliente" className={REFRESH_BTN}>
+          <UserPlus className="h-3.5 w-3.5" /> Cadastrar cliente novo
         </Link>
         <button type="button" onClick={onRefresh} className={REFRESH_BTN}>
           <RefreshCw className="h-3.5 w-3.5" /> Atualizar lista

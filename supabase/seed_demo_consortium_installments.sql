@@ -5,7 +5,7 @@
 -- existia. Não altera paid_installments/total_installments do
 -- contrato (contadores oficiais continuam os mesmos).
 
--- Contrato A: CT-2024-01122 (Porto Consórcios, Beatriz, 1800/parcela, 22 pagas de 80)
+-- Contrato A: CT-2024-01122 (Administradora Exemplo, Beatriz, 1800/parcela, 22 pagas de 80)
 insert into public.consortium_installments
   (consortium_contract_id, installment_number, due_date, amount, paid_amount, paid_at, status)
 values
@@ -17,7 +17,7 @@ values
   ('5c7c4458-584f-4539-aa33-b6d64dd28a22', 25, '2026-10-24', 1800.00, null, null, 'pending'),
   ('5c7c4458-584f-4539-aa33-b6d64dd28a22', 26, '2026-12-24', 1800.00, null, null, 'negotiated');
 
--- Contrato B: CT-2024-00981 (Porto Consórcios, Carlos, 2100/parcela, 14 pagas de 180)
+-- Contrato B: CT-2024-00981 (Administradora Exemplo, Carlos, 2100/parcela, 14 pagas de 180)
 insert into public.consortium_installments
   (consortium_contract_id, installment_number, due_date, amount, paid_amount, paid_at, status)
 values

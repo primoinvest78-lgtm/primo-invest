@@ -6,6 +6,7 @@
 |---|---|---|
 | **Visão geral** | Números do módulo, o que precisa de atenção e gráficos | /cartas-de-credito |
 | **Carteira de Cartas** | Lista de todas as cartas, com busca e filtros; cada carta tem sua ficha | /cartas-de-credito/carteira |
+| **Cadastro de Cliente** | Cadastrar quem vai adquirir a carta, com todos os dados, sem sair do módulo (mesma base de clientes) | /cartas-de-credito/novo-cliente |
 | **Nova Operação** | Cadastrar uma carta nova ou uma cota contemplada adquirida, em etapas | /cartas-de-credito/nova-operacao |
 | **Extratos e Valores** | Registrar e consultar os valores das cartas (crédito atualizado, saldo devedor…) | /cartas-de-credito/extratos |
 | **Administradoras** | Cadastro das administradoras dos grupos | /cartas-de-credito/administradoras |
@@ -155,7 +156,7 @@ Botão verde **Nova operação** na Visão geral e na Carteira, ou o item **Nova
 
 **Vindo de uma oportunidade:** pelo botão **Criar operação de carta** na ficha da oportunidade, a Nova Operação abre com cliente, valor do crédito, responsável e origem já preenchidos, e uma faixa verde mostra de qual oportunidade veio. Ao concluir, a oportunidade aberta vira **Ganha** e a carta guarda o vínculo (veja o manual **05 - Oportunidades**, seção 3.1.1).
 
-1. **Cliente** — busque por nome, CPF ou CNPJ e clique no cliente. **Abrir cadastro** abre a ficha do cliente em outra aba. Se a pessoa ainda não existe, use **Cadastrar em Clientes** (abre o cadastro oficial em outra aba) e depois **Atualizar lista**. A Nova Operação nunca cria cliente: assim a mesma pessoa não tem dois cadastros.
+1. **Cliente** — busque por nome, CPF ou CNPJ e clique no cliente. **Abrir cadastro** abre a ficha do cliente em outra aba. Se a pessoa ainda não existe, clique em **Cadastrar cliente novo** (abre o **Cadastro de Cliente** deste módulo — veja a seção 6.1); ao concluir o cadastro, o botão **Criar a operação de carta** volta para cá com o cliente já escolhido.
 2. **Tipo da operação** — *Nova cota (adesão)* ou *Cota contemplada adquirida*; **Origem** (obrigatória) e detalhe; **Papel da Primo Invest** (começa como *A confirmar*) e **Responsável**.
 3. **Administradora** — escolha uma administradora ativa (se não estiver na lista: **Cadastrar administradora** em outra aba e **Atualizar**); Número do contrato, **Tipo de consórcio** (*Imóveis, Automóveis, Motocicletas, Veículos pesados, Serviços* ou *Outros*), Categoria, Bem de referência, Regulamento aplicável, Origem da informação e Data de conferência.
 4. **Carta / cota** — **Grupo** e **Cota** (obrigatórios), Identificação da cota, **Valor original do crédito**, Data de adesão, Dia de vencimento, **Quantidade de parcelas**, Parcelas pagas, Valor da parcela e Índice de reajuste. Assim que administradora, grupo e cota estão preenchidos, o sistema confere se a cota **já pertence a outra carta vigente** e avisa na hora, com link para a carta existente.
@@ -164,6 +165,18 @@ Botão verde **Nova operação** na Visão geral e na Carteira, ou o item **Nova
 6. **Revisão** — confira tudo e clique em **Confirmar e cadastrar**. A operação é gravada de uma vez: se algo falhar, **nada fica pela metade**. Em seguida abre a ficha da carta nova.
 
 **Cota contemplada não é dinheiro disponível.** Ela entra com a situação **Documentação incompleta** e a ficha mostra as pendências: falta de ata, falta de declaração da administradora, extrato ausente ou desatualizado, divergência entre valor informado e extrato, parcelas vencidas, saldo não confirmado, transferência pendente e garantias não esclarecidas. Informação do vendedor da cota não comprova contemplação. A situação só pode chegar a **Transferência confirmada** com a ata, a declaração e o documento de aprovação da transferência anexados.
+
+### 6.1 Cadastro de Cliente (cliente novo)
+
+Item **Cadastro de Cliente** no menu de Cartas de Crédito, ou o botão **Cadastrar cliente novo** na primeira etapa da Nova Operação. O formulário já abre na página, para o operador cadastrar ali mesmo quem vai adquirir a carta.
+
+- **É o mesmo cadastro da tela Clientes**, com as mesmas 7 etapas: **Tipo** (pessoa física ou jurídica), **Identificação**, **Contatos** (com endereço), **Perfil** (profissão, renda, patrimônio, origem dos recursos), **Família**, **Documentos** e **Revisão**. Veja o manual **03 - Clientes** para o detalhe de cada campo.
+- **Os dados vão para a base única de clientes da Primo Invest** — o cliente aparece em **Clientes**, na Nova Operação, nos relatórios e em todo o sistema. Não existe uma lista separada de clientes das cartas.
+- **Sem duplicidade:** ao sair da identificação, o sistema confere o CPF/CNPJ. Se já existir, avisa com o nome do cliente cadastrado e não deixa continuar — nesse caso, vá à **Nova Operação** e escolha o cliente existente. E-mail repetido só gera aviso.
+- **Rascunho:** o preenchimento fica salvo neste navegador (sem os arquivos) se você sair no meio; ao voltar, aparece **Continuar rascunho**.
+- **Ao concluir:** três caminhos — **Criar a operação de carta** (abre a Nova Operação com o cliente já escolhido), **Abrir perfil do cliente** ou **Cadastrar outro**.
+
+Perfil **Visualizador** vê o aviso de somente leitura e não cadastra.
 
 ---
 
