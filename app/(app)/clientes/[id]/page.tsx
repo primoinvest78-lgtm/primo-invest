@@ -5,7 +5,7 @@ import { ReportShortcutButton } from "@/components/reports/report-shortcut-butto
 import { ClientQuickActions } from "@/components/clients/quick-actions";
 import { ShareButton } from "@/components/shared/share-button";
 import { BackLink } from "@/components/ui/back-link";
-import { getClientProfile, getClientWealthHistory } from "@/lib/data/clients";
+import { getClientProfile, getClientTimeline, getClientWealthHistory } from "@/lib/data/clients";
 import { buildClientShareContent, clientAsRecipient } from "@/lib/share/builders/client";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
@@ -22,7 +22,10 @@ export default async function ClientProfilePage({
     notFound();
   }
 
-  const wealthHistory = await getClientWealthHistory(organizationId, id);
+  const [wealthHistory, timeline] = await Promise.all([
+    getClientWealthHistory(organizationId, id),
+    getClientTimeline(id),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -60,7 +63,7 @@ export default async function ClientProfilePage({
         </div>
       </section>
 
-      <ClientProfileTabs client={client} organizationId={organizationId} wealthHistory={wealthHistory} />
+      <ClientProfileTabs client={client} organizationId={organizationId} wealthHistory={wealthHistory} timeline={timeline} />
     </div>
   );
 }

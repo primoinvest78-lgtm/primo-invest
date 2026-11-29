@@ -8,21 +8,26 @@ import { HouseholdTab } from "@/components/clients/tabs/household-tab";
 import { OverviewTab } from "@/components/clients/tabs/overview-tab";
 import { RelationshipTab } from "@/components/clients/tabs/relationship-tab";
 import { RiskProfileTab } from "@/components/clients/tabs/risk-profile-tab";
-import type { ClientProfile, WealthHistoryPoint } from "@/lib/data/clients";
+import { TimelineTab } from "@/components/clients/tabs/timeline-tab";
+import type { ClientProfile, ClientTimelineEvent, WealthHistoryPoint } from "@/lib/data/clients";
 
 export function ClientProfileTabs({
   client,
   organizationId,
   wealthHistory,
+  timeline,
 }: {
   client: ClientProfile;
   organizationId: string;
   wealthHistory: WealthHistoryPoint[];
+  /** Linha do tempo única (Etapa 3b). */
+  timeline: ClientTimelineEvent[];
 }) {
   return (
     <Tabs defaultValue="overview">
       <TabsList variant="line" className="w-full justify-start overflow-x-auto">
         <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+        <TabsTrigger value="timeline">Linha do tempo</TabsTrigger>
         <TabsTrigger value="household">Núcleo Familiar</TabsTrigger>
         <TabsTrigger value="risk">Perfil de Investidor</TabsTrigger>
         <TabsTrigger value="goals">Metas Financeiras</TabsTrigger>
@@ -42,6 +47,9 @@ export function ClientProfileTabs({
       </TabsContent>
       <TabsContent value="goals" className="mt-5">
         <GoalsTab client={client} />
+      </TabsContent>
+      <TabsContent value="timeline" className="mt-5">
+        <TimelineTab events={timeline} />
       </TabsContent>
       <TabsContent value="relationship" className="mt-5">
         <RelationshipTab client={client} />

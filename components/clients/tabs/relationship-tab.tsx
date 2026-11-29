@@ -351,7 +351,7 @@ export function RelationshipTab({ client }: { client: ClientProfile }) {
   return (
     <div className="card-premium rounded-2xl p-5 md:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-h2 font-bold text-foreground">Linha do tempo de relacionamento</h3>
+        <h3 className="text-h2 font-bold text-foreground">Contatos, notas e tarefas</h3>
         <div className="flex gap-2">
           <NewInteractionDialog clientId={client.id} />
           <NewNoteDialog clientId={client.id} />

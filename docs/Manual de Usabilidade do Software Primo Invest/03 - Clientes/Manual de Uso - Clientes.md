@@ -223,7 +223,7 @@ Quatro botões para registrar algo sem sair da ficha:
 
 ### 4.3 As abas da ficha
 
-A ficha é organizada em sete abas. Clique no nome da aba para trocar.
+A ficha é organizada em oito abas. Clique no nome da aba para trocar.
 
 #### Aba "Visão Geral"
 
@@ -240,6 +240,21 @@ A ficha é organizada em sete abas. Clique no nome da aba para trocar.
 - **Alertas** relevantes sobre o cliente.
 
 Quando algo não existe, aparece a indicação correspondente (por exemplo, *"Nenhuma conta cadastrada."*).
+
+#### Aba "Linha do tempo"
+
+Mostra **tudo o que aconteceu com o cliente na PRIMO INVEST**, de todos os módulos, do mais recente ao mais antigo e separado por mês:
+
+- **Relacionamento:** cadastro, contatos (ligação, e-mail, reunião), notas internas e tarefas (criadas e concluídas);
+- **Comercial:** oportunidades abertas, ganhas e perdidas (com o valor e, se perdida, o motivo);
+- **Cartas de Crédito:** operação registrada, eventos da carta (lances, parcelas, contemplação, documentos), correções com motivo, transferências e contemplações documentadas;
+- **Documentos:** enviados e solicitados;
+- **Pagamentos:** pagamentos conciliados, com o valor;
+- **Compartilhamentos:** envios pelo botão Compartilhar (canal e formato).
+
+Use os botões no topo (**Tudo**, **Relacionamento**, **Comercial**, **Cartas de Crédito**, **Documentos**, **Pagamentos**, **Compartilhamentos**) para filtrar. Cada botão mostra quantos itens existem e só aparece se houver algum. Cada item mostra a data, o detalhe e **quem fez**, e clicar nele abre a origem.
+
+A linha do tempo **só mostra o que o seu perfil pode ver**: quem não tem a permissão de Pagamentos, por exemplo, não vê os pagamentos. Ela é só de leitura. Para registrar um contato, uma nota ou uma tarefa, use a aba **Relacionamento**, que agora se chama, por dentro, **Contatos, notas e tarefas**.
 
 #### Aba "Núcleo Familiar"
 
@@ -271,7 +286,7 @@ Lista as metas do cliente (por exemplo, aposentadoria, compra de imóvel), com p
 
 #### Aba "Relacionamento"
 
-Mostra a **Linha do tempo de relacionamento**: contatos, anotações e tarefas do cliente, do mais recente para o mais antigo.
+Mostra o quadro **Contatos, notas e tarefas**: contatos, anotações e tarefas do cliente, do mais recente para o mais antigo, com os botões para criar, editar e excluir. Para ver tudo o que aconteceu com o cliente em todos os módulos, use a aba **Linha do tempo**.
 
 Botões no alto da aba:
 

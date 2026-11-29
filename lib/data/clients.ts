@@ -355,3 +355,44 @@ export async function getClientContact(
   if (error) throw error;
   return data;
 }
+
+export type ClientTimelineEvent = {
+  occurredAt: string;
+  kind: string;
+  subtype: string | null;
+  title: string | null;
+  detail: string | null;
+  amount: number | null;
+  href: string | null;
+  actorName: string | null;
+};
+
+/**
+ * Linha do tempo única do cliente (Etapa 3b) — função client_timeline
+ * (migration 20261128150000). Roda com as permissões de quem vê: cada
+ * fonte respeita a regra de acesso da própria tabela.
+ */
+export async function getClientTimeline(clientId: string): Promise<ClientTimelineEvent[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("client_timeline", { p_client_id: clientId, p_limit: 400 });
+  if (error) throw error;
+  return ((data ?? []) as {
+    occurred_at: string;
+    kind: string;
+    subtype: string | null;
+    title: string | null;
+    detail: string | null;
+    amount: number | string | null;
+    href: string | null;
+    actor_name: string | null;
+  }[]).map((r) => ({
+    occurredAt: r.occurred_at,
+    kind: r.kind,
+    subtype: r.subtype,
+    title: r.title,
+    detail: r.detail,
+    amount: r.amount === null ? null : Number(r.amount),
+    href: r.href,
+    actorName: r.actor_name,
+  }));
+}
