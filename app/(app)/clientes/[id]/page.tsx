@@ -2,10 +2,13 @@ import { notFound } from "next/navigation";
 
 import { ClientProfileTabs } from "@/components/clients/client-profile-tabs";
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
+import { ClientEditDialog } from "@/components/clients/client-edit-dialog";
 import { ClientQuickActions } from "@/components/clients/quick-actions";
 import { ShareButton } from "@/components/shared/share-button";
 import { BackLink } from "@/components/ui/back-link";
 import { getClientProfile, getClientTimeline, getClientWealthHistory } from "@/lib/data/clients";
+import { can, PERMISSION } from "@/lib/auth/permissions";
+import { getTeamDirectory } from "@/lib/data/credit-letters";
 import { buildClientShareContent, clientAsRecipient } from "@/lib/share/builders/client";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
@@ -15,16 +18,17 @@ export default async function ClientProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId, fullName } = await requireActiveMembership();
+  const { organizationId, fullName, role, permissions } = await requireActiveMembership();
   const client = await getClientProfile(organizationId, id);
 
   if (!client) {
     notFound();
   }
 
-  const [wealthHistory, timeline] = await Promise.all([
+  const [wealthHistory, timeline, team] = await Promise.all([
     getClientWealthHistory(organizationId, id),
     getClientTimeline(id),
+    getTeamDirectory(organizationId),
   ]);
 
   return (
@@ -53,6 +57,23 @@ export default async function ClientProfilePage({
               clientId={client.id}
               label="Relatório do cliente"
             />
+            {role !== "viewer" ? (
+              <ClientEditDialog
+                client={{
+                  id: client.id,
+                  full_name: client.full_name,
+                  preferred_name: client.preferred_name ?? "",
+                  email: client.email ?? "",
+                  phone: client.phone ?? "",
+                  birth_date: client.birth_date ?? "",
+                  status: client.status,
+                  assigned_advisor_id: client.assigned_advisor_id ?? "",
+                  document_number: client.document_number ?? "",
+                }}
+                team={team}
+                canCorrectDocument={can(permissions, PERMISSION.clientsCorrectDocument)}
+              />
+            ) : null}
             <ClientQuickActions clientId={client.id} />
             <ShareButton
               content={buildClientShareContent(client)}

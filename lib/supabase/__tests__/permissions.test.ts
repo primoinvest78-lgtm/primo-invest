@@ -16,10 +16,11 @@ describe("Matriz de permissões — consulta no app", () => {
     assert.equal(can(undefined, PERMISSION.auditRead), false);
   });
 
-  it("catálogo do app bate com as 10 permissões em uso no banco", () => {
+  it("catálogo do app bate com as 11 permissões em uso no banco", () => {
     assert.deepEqual([...ALL_PERMISSIONS].sort(), [
       "audit.read",
       "client_portal.write",
+      "clients.correct_document",
       "consortium_engine.govern",
       "consortium_engine.operate",
       "integrations.write",

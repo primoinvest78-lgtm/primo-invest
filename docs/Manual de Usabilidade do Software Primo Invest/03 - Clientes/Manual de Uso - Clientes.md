@@ -209,6 +209,29 @@ Mostra o **nome do cliente** e o **assessor responsável** (ou *"Sem assessor vi
 
 **"Compartilhar"** (botão verde) — manda a posição do cliente por WhatsApp, Telegram, Gmail, Outlook ou PDF. Veja a seção **4.4**.
 
+### 4.1.1 Editar cadastro
+
+O botão **Editar cadastro**, no cabeçalho da ficha, abre a janela **Editar cadastro do cliente** com:
+
+- nome completo;
+- nome social;
+- e-mail;
+- telefone;
+- nascimento;
+- CPF/CNPJ;
+- situação (*Ativo*, *Inativo* ou *Prospect*);
+- assessor responsável.
+
+**Regras:**
+
+- **Preencher um campo vazio** é livre.
+- **Mudar a situação ou o assessor** também é livre, porque é rotina da operação.
+- **Mudar um dado que já estava preenchido** é uma **correção**. Aparece a caixa amarela pedindo o **motivo** (mínimo de 10 caracteres), e o botão vira **Salvar correção**. O valor anterior, o novo, o motivo e quem corrigiu ficam registrados. A correção aparece na **Linha do tempo** do cliente e na **Auditoria**.
+- **CPF/CNPJ já preenchido** só pode ser corrigido por quem tem a permissão **"Corrigir documento do cliente"** na matriz (começa com Administrador e Gestor). Para os demais, o campo aparece com cadeado. O sistema não aceita um documento que já pertença a outro cliente (*"Já existe outro cliente com este CPF/CNPJ. Nada foi gravado."*) nem um documento sem 11 dígitos (CPF) ou 14 (CNPJ).
+- O assessor precisa estar **ativo** na equipe. Se o assessor atual não tem mais acesso, ele aparece como *"Assessor atual (sem acesso ativo)"* até você escolher outro.
+- E-mail inválido e nascimento no futuro são recusados.
+- O **Visualizador** não vê o botão.
+
 ### 4.2 Ações rápidas
 
 Quatro botões para registrar algo sem sair da ficha:
@@ -385,6 +408,6 @@ O botão só abre o WhatsApp com a mensagem pronta. O envio acontece quando voc�
 
 ## 7. Situação atual desta versão (resumo)
 
-- Ainda **não é possível editar ou excluir** os dados cadastrais de um cliente depois de concluído o cadastro.
+- Os dados cadastrais principais podem ser **editados**, com motivo quando for correção (seção 4.1.1). Ainda **não é possível excluir** um cliente, nem editar endereços e contatos adicionais por esta janela.
 - A aba **Perfil de Investidor** é somente para consulta.
 - Algumas confirmações de exclusão (documentos e membros da família) usam a janela de confirmação do próprio navegador.
