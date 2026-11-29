@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { OperationEditDialog } from "@/components/credit-letters/operation-edit-dialog";
+import { ContractEditorDialog } from "@/components/credit-letters/contract-editor-dialog";
 import type { CreditLetter, TeamMember } from "@/lib/data/credit-letters";
 import { CONTRACT_STATUS_VARIANT, contractStatusLabel } from "@/lib/utils/consortium-helpers";
 import { paginate, sortCreditLetters, type CreditLetterSortKey } from "@/lib/utils/credit-letter-filters";
@@ -156,7 +156,7 @@ export function PortfolioTable({
                           >
                             <FilePlus2 className="h-3.5 w-3.5" /> Extrato
                           </Link>
-                          <OperationEditDialog letter={l} team={team} />
+                          <ContractEditorDialog contract={l} team={team} />
                         </div>
                       ) : null}
                     </td>

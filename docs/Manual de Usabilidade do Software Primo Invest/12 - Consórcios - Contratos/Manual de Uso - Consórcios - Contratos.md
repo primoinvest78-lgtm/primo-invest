@@ -160,21 +160,23 @@ Notas internas do assessor — **o cliente não vê**. Escreva e clique em **Sal
 
 ## 5. Editar um contrato
 
-Clique no **lápis**. A janela **"Editar contrato"** tem os blocos:
+Desde 28/11/2026 existe **um único editor do contrato**, a janela **"Editar contrato"**. Ela é a mesma na ficha da carta (botão **Editar contrato**), no lápis da **Carteira** e no lápis da página do contrato em Consórcios. Os blocos são:
 
-- **Consórcio** — Administradora, Nº do contrato, Tipo, Grupo, Cota e Bem/serviço;
-- **Financeiro** — Valor do crédito, Valor da parcela, Total de parcelas, Parcelas pagas, Taxa adm. (%), Fundo reserva (%) e Seguro (R$);
-- **Datas** — Adesão/início, Prazo final e Contemplação;
-- **Cliente e status** — Titular e Status;
-- **Observações**.
+- **Contrato** — Administradora, Nº do contrato, Tipo, Bem ou serviço, Grupo e Cota;
+- **Financeiro** — Valor do crédito, Valor da parcela, Total de parcelas, Parcelas pagas, Taxa de administração (%), Fundo de reserva (%), Seguro (R$) e Índice de reajuste;
+- **Datas e situação** — Adesão/início, Prazo final, Contemplação e Situação;
+- **Operação da carta** — Tipo de operação, Origem e detalhe, Papel da Primo Invest e observação, Responsável e Identificador da cota na administradora;
+- **Observações internas**.
 
-Clique em **Salvar**.
+Clique em **Salvar**. **Tudo é gravado de uma vez:** se alguma parte for recusada (por exemplo, motivo faltando ou cota que já pertence a outra carta), **nada** é gravado e a mensagem aparece na própria janela.
+
+**O titular não muda por aqui.** O topo da janela mostra o titular atual e o link para **Transferências**, porque trocar de titular exige a anuência da administradora.
 
 ---
 
 ### 5.1 Correções com motivo
 
-Preencher um campo que estava vazio é cadastro normal. **Alterar um dado que já estava preenchido é uma correção** — por exemplo, o valor do crédito, o grupo, a cota, uma data ou o titular. Nesse caso aparece um aviso amarelo pedindo:
+Preencher um campo que estava vazio é cadastro normal. **Alterar um dado que já estava preenchido é uma correção** — por exemplo, o valor do crédito, o grupo, a cota ou uma data. Mudar a situação, as parcelas pagas ou as observações não pede motivo. Nesse caso aparece um aviso amarelo pedindo:
 
 - **Motivo da correção** — obrigatório, com pelo menos 10 caracteres;
 - **Documento de evidência** — opcional, escolhido entre os documentos do contrato (disponível quando a edição é feita pela ficha do contrato).

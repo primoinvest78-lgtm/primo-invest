@@ -4,9 +4,9 @@ import { BackLink } from "@/components/ui/back-link";
 import { Badge } from "@/components/ui/badge";
 import { ContractDeleteDialog } from "@/components/consortiums/contract-delete-dialog";
 import { ContractDetailTabs } from "@/components/consortiums/contract-detail-tabs";
-import { ContractEditDialog } from "@/components/consortiums/contract-edit-dialog";
+import { ContractEditorDialog } from "@/components/credit-letters/contract-editor-dialog";
 import { NewTaskDialog } from "@/components/tasks/new-task-dialog";
-import { listClients } from "@/lib/data/clients";
+import { getTeamDirectory } from "@/lib/data/credit-letters";
 import {
   getConsortiumBids,
   getConsortiumContractDetail,
@@ -32,8 +32,8 @@ export default async function ContractDetailPage({
     notFound();
   }
 
-  const [clients, allInstallments, allBids, events, auditEntries, documents, allTasks] = await Promise.all([
-    listClients(organizationId),
+  const [team, allInstallments, allBids, events, auditEntries, documents, allTasks] = await Promise.all([
+    getTeamDirectory(organizationId),
     getConsortiumInstallments(organizationId),
     getConsortiumBids(organizationId),
     getContractEvents(organizationId, id),
@@ -45,7 +45,6 @@ export default async function ContractDetailPage({
   const installments = allInstallments.filter((i) => i.contractId === id);
   const bids = allBids.filter((b) => b.contractId === id);
   const tasks = allTasks.filter((t) => t.consortiumContractId === id);
-  const clientOptions = clients.map((c) => ({ id: c.id, fullName: c.fullName }));
 
   return (
     <div className="space-y-6">
@@ -76,7 +75,7 @@ export default async function ContractDetailPage({
                 clientId={contract.clientId ?? undefined}
               />
               <div className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1">
-                <ContractEditDialog contract={contract} clients={clientOptions} documents={documents.filter((d) => d.status !== "archived").map((d) => ({ id: d.id, name: d.name }))} />
+                <ContractEditorDialog contract={contract} team={team} documents={documents.filter((d) => d.status !== "archived").map((d) => ({ id: d.id, name: d.name }))} />
                 <ContractDeleteDialog contract={contract} />
               </div>
             </div>

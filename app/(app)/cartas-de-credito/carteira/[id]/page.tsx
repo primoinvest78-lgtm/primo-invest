@@ -8,7 +8,7 @@ import { DocumentsSummaryPanel, FinancialPanel, HistoryPanel } from "@/component
 import { JourneySteps } from "@/components/credit-letters/contemplation/journey-steps";
 import { LetterDetailTabs } from "@/components/credit-letters/detail/letter-detail-tabs";
 import { getContemplationTracking } from "@/lib/data/credit-letter-contemplations";
-import { OperationEditDialog } from "@/components/credit-letters/operation-edit-dialog";
+import { ContractEditorDialog } from "@/components/credit-letters/contract-editor-dialog";
 import { BackLink } from "@/components/ui/back-link";
 import { Badge } from "@/components/ui/badge";
 import { getConsortiumContractDetail, getConsortiumInstallments, getContractEvents } from "@/lib/data/consortiums";
@@ -136,7 +136,14 @@ export default async function CartaDetailPage({
                 <FilePlus2 className="h-3.5 w-3.5" /> Registrar extrato
               </Link>
             ) : null}
-            {canEdit ? <OperationEditDialog letter={letter} team={team} documents={documents.filter((d) => d.status !== "archived")} variant="button" /> : null}
+            {canEdit ? (
+              <ContractEditorDialog
+                contract={letter}
+                team={team}
+                documents={documents.filter((d) => d.status !== "archived").map((d) => ({ id: d.id, name: d.name }))}
+                variant="button"
+              />
+            ) : null}
             <Link href={`/cartas-de-credito/documentos?carta=${letter.id}`} className={ACTION_SECONDARY}>
               <Files className="h-3.5 w-3.5" /> Documentos
             </Link>

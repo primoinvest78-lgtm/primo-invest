@@ -82,7 +82,7 @@ Colunas: **Cliente**, **Administradora** (e categoria), **Grupo · Cota**, **Cr�
 - **Clique no título de uma coluna** para ordenar; de novo para inverter.
 - 20 cartas por página — **Anterior** / **Próxima**.
 - **Clique no nome do cliente** para abrir a **ficha da carta**.
-- No fim de cada linha, sempre visíveis: o botão verde **Extrato** (abre **Extratos e Valores** com o formulário já aberto para essa carta) e o **lápis** (**Dados da operação**).
+- No fim de cada linha, sempre visíveis: o botão verde **Extrato** (abre **Extratos e Valores** com o formulário já aberto para essa carta) e o **lápis** (**Editar contrato**).
 
 ---
 
@@ -91,7 +91,7 @@ Colunas: **Cliente**, **Administradora** (e categoria), **Grupo · Cota**, **Cr�
 Página de consulta da carta. No topo: **nome do cliente**, administradora, grupo, cota e contrato, e os selos **Crédito**, **Contemplada / Não contemplada**, **Operação** (código curto) e, quando for o caso, **Transferência pendente** e **Documentação incompleta**. Botões sempre visíveis:
 
 - **Registrar extrato** (verde) — abre **Extratos e Valores** com o formulário pronto para esta carta;
-- **Editar operação** — **Dados da operação** (seção 5);
+- **Editar contrato** — o editor único do contrato (seção 5);
 - **Documentos** — abre a página **Documentos** nesta carta;
 - **Transferir** — abre **Transferências de Cotas** com esta carta escolhida;
 - **Contrato em Consórcios** — parcelas, lances e histórico no módulo Consórcios;
@@ -120,9 +120,21 @@ Histórico dos valores das cartas informados pela administradora ou por outra fo
 
 ---
 
-## 5. Dados da operação
+## 5. Editar contrato
 
-Pelo **lápis** na Carteira ou por **Editar operação** na ficha:
+Desde 28/11/2026 existe **um único editor do contrato**, a janela **"Editar contrato"**. Ela é a mesma na ficha da carta (botão **Editar contrato**), no lápis da **Carteira** e no lápis da página do contrato em Consórcios. Os blocos são:
+
+- **Contrato** — Administradora, Nº do contrato, Tipo, Bem ou serviço, Grupo e Cota;
+- **Financeiro** — Valor do crédito, Valor da parcela, Total de parcelas, Parcelas pagas, Taxa de administração (%), Fundo de reserva (%), Seguro (R$) e Índice de reajuste;
+- **Datas e situação** — Adesão/início, Prazo final, Contemplação e Situação;
+- **Operação da carta** — Tipo de operação, Origem e detalhe, Papel da Primo Invest e observação, Responsável e Identificador da cota na administradora;
+- **Observações internas**.
+
+Clique em **Salvar**. **Tudo é gravado de uma vez:** se alguma parte for recusada (por exemplo, motivo faltando ou cota que já pertence a outra carta), **nada** é gravado e a mensagem aparece na própria janela.
+
+**O titular não muda por aqui.** O topo da janela mostra o titular atual e o link para **Transferências**, porque trocar de titular exige a anuência da administradora.
+
+Detalhes da parte **Operação da carta**:
 
 - **Tipo de operação** — *Nova cota (adesão)*, *Cota contemplada adquirida* ou *Cota recebida por transferência*;
 - **Origem** — *Venda direta*, *Indicação*, *Transferência* ou *Outra origem*, com detalhe. A Primo Invest não tem parceiros: *Parceiro* e *Corretor* não aparecem mais nas escolhas, mas um registro antigo que já tenha essa origem continua mostrando o valor;

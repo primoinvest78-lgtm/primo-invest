@@ -124,63 +124,9 @@ function friendly(error: { code?: string; message: string }, fallback: string): 
   return fallback;
 }
 
-export type OperationInput = {
-  contractId: string;
-  operationType: string | null;
-  originChannel: string | null;
-  originDetails: string;
-  primoRole: string;
-  primoRoleDetails: string;
-  responsibleId: string | null;
-  quotaIdentifier: string;
-  adjustmentIndex: string;
-  /** Obrigatório (mín. 10 caracteres) quando um dado já preenchido é alterado. */
-  reason?: string;
-  evidenceDocumentId?: string | null;
-};
-
 const OPERATION_TYPES = new Set(["NEW_ADHESION", "CONTEMPLATED_PURCHASE", "TRANSFER_IN"]);
 const ORIGINS = new Set(["DIRECT", "REFERRAL", "PARTNER", "BROKER", "TRANSFER", "OTHER"]);
 const PRIMO_ROLES = new Set(["TO_CONFIRM", "COMMERCIAL_REPRESENTATION", "ADVISORY", "INTERMEDIATION", "OTHER"]);
-
-/** Dados da operação da carta (módulo Cartas de Crédito). Não mexe nos dados do contrato de Consórcios. */
-export async function updateCreditLetterOperation(input: OperationInput): Promise<ActionResult & { status?: string }> {
-  const { organizationId, role } = await requireActiveMembership();
-  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
-  if (input.operationType && !OPERATION_TYPES.has(input.operationType)) return { ok: false, error: "Tipo de operação inválido." };
-  if (input.originChannel && !ORIGINS.has(input.originChannel)) return { ok: false, error: "Origem inválida." };
-  if (!PRIMO_ROLES.has(input.primoRole)) return { ok: false, error: "Papel da Primo Invest inválido." };
-
-  // Grava pela função do banco: compara antes × depois, exige motivo em correção,
-  // confere a evidência e registra a correção e o evento — tudo ou nada.
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("update_credit_letter_operation", {
-    p: {
-      contract_id: input.contractId,
-      organization_id: organizationId,
-      fields: {
-        operation_type: input.operationType,
-        origin_channel: input.originChannel,
-        origin_details: input.originDetails.trim() || null,
-        primo_role: input.primoRole,
-        primo_role_details: input.primoRoleDetails.trim() || null,
-        responsible_id: input.responsibleId,
-        quota_identifier: input.quotaIdentifier.trim() || null,
-        adjustment_index: input.adjustmentIndex.trim() || null,
-      },
-      reason: input.reason?.trim() || null,
-      evidence_document_id: input.evidenceDocumentId || null,
-    },
-  });
-  if (error) {
-    console.error("[cartas de crédito] falha ao salvar operação:", error);
-    return { ok: false, error: friendly(error, "Não foi possível salvar os dados da operação. Tente de novo.") };
-  }
-  revalidateCreditLetter(input.contractId);
-  revalidatePath("/cartas-de-credito/historico");
-  return { ok: true, status: data as string };
-}
-
 
 /* ────────────────────────────────────────────────────────────────
  * Fase 3 — Administradoras
@@ -657,4 +603,110 @@ export async function openCreditLetterCredit(
   revalidateCreditLetter(contractId);
   revalidatePath("/consorcios/motor");
   return { ok: true, id: data as string };
+}
+
+export type ContractEditorInput = {
+  contractId: string;
+  /** Dados do contrato (o titular não entra: mudar titular é Transferência). */
+  contract: {
+    administratorName: string;
+    contractNumber: string;
+    consortiumType: string;
+    groupNumber: string;
+    quotaNumber: string;
+    assetDescription: string;
+    creditAmount: number | null;
+    installmentAmount: number | null;
+    totalInstallments: number | null;
+    paidInstallments: number | null;
+    adminFeePercentage: number | null;
+    reserveFundPercentage: number | null;
+    insuranceAmount: number | null;
+    startDate: string | null;
+    endDate: string | null;
+    contemplatedAt: string | null;
+    status: string;
+    notes: string;
+  };
+  /** Dados da operação da carta. */
+  operation: {
+    operationType: string | null;
+    originChannel: string | null;
+    originDetails: string;
+    primoRole: string;
+    primoRoleDetails: string;
+    responsibleId: string | null;
+    quotaIdentifier: string;
+    adjustmentIndex: string;
+  };
+  reason: string;
+  evidenceDocumentId: string | null;
+};
+
+/**
+ * Editor único do contrato (Etapa 3e): grava contrato + operação de uma vez
+ * (update_credit_letter_contract chama as duas funções de sempre na mesma
+ * transação — ou salva tudo, ou nada).
+ */
+export async function updateCreditLetterContract(input: ContractEditorInput): Promise<ActionResult & { status?: string }> {
+  const { role } = await requireActiveMembership();
+  if (role === "viewer") return { ok: false, error: "Seu perfil é somente leitura." };
+  const op = input.operation;
+  if (op.operationType && !OPERATION_TYPES.has(op.operationType)) return { ok: false, error: "Tipo de operação inválido." };
+  if (op.originChannel && !ORIGINS.has(op.originChannel)) return { ok: false, error: "Origem inválida." };
+  if (!PRIMO_ROLES.has(op.primoRole)) return { ok: false, error: "Papel da Primo Invest inválido." };
+  const k = input.contract;
+  const nums = [k.creditAmount, k.installmentAmount, k.totalInstallments, k.paidInstallments, k.adminFeePercentage, k.reserveFundPercentage, k.insuranceAmount];
+  if (nums.some((v) => v !== null && (!Number.isFinite(v) || v < 0))) return { ok: false, error: "Confira os valores: há número inválido ou negativo." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("update_credit_letter_contract", {
+    p: {
+      contract_id: input.contractId,
+      contract_fields: {
+        administrator_name: k.administratorName.trim() || null,
+        contract_number: k.contractNumber.trim() || null,
+        consortium_type: k.consortiumType.trim() || null,
+        group_number: k.groupNumber.trim() || null,
+        quota_number: k.quotaNumber.trim() || null,
+        asset_description: k.assetDescription.trim() || null,
+        credit_amount: k.creditAmount,
+        installment_amount: k.installmentAmount,
+        total_installments: k.totalInstallments,
+        paid_installments: k.paidInstallments ?? 0,
+        admin_fee_percentage: k.adminFeePercentage,
+        reserve_fund_percentage: k.reserveFundPercentage,
+        insurance_amount: k.insuranceAmount,
+        start_date: k.startDate,
+        end_date: k.endDate,
+        contemplated_at: k.contemplatedAt,
+        status: k.status,
+        notes: k.notes.trim() || null,
+      },
+      operation_fields: {
+        operation_type: op.operationType,
+        origin_channel: op.originChannel,
+        origin_details: op.originDetails.trim() || null,
+        primo_role: op.primoRole,
+        primo_role_details: op.primoRoleDetails.trim() || null,
+        responsible_id: op.responsibleId,
+        quota_identifier: op.quotaIdentifier.trim() || null,
+        adjustment_index: op.adjustmentIndex.trim() || null,
+      },
+      reason: input.reason.trim() || null,
+      evidence_document_id: input.evidenceDocumentId,
+    },
+  });
+  if (error) {
+    console.error("[cartas de crédito] falha ao salvar contrato:", error.code, error.message);
+    if (error.code === "23505" && error.message.includes("consortium_contracts_current_holder_key")) {
+      return { ok: false, error: "Esta cota (administradora, grupo e número) já pertence a outra carta vigente. Nada foi gravado." };
+    }
+    return { ok: false, error: friendly(error, "Não foi possível salvar o contrato. Nada foi gravado — tente de novo.") };
+  }
+  revalidateCreditLetter(input.contractId);
+  revalidatePath(`/consorcios/contratos/${input.contractId}`);
+  revalidatePath("/consorcios", "layout");
+  revalidatePath("/cartas-de-credito/historico");
+  return { ok: true, status: data as string };
 }
