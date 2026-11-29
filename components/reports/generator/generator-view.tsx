@@ -109,13 +109,13 @@ export function GeneratorView({
   initial,
   options,
   templates,
-  canUseInternalTypes,
+  allowedTypes,
 }: {
   initial: GeneratorState;
   options: ReportFilterOptions;
   templates: ReportTemplate[];
   /** Falso para perfis sem acesso a Operacional e Executivo. */
-  canUseInternalTypes: boolean;
+  allowedTypes: ReportType[];
 }) {
   const router = useRouter();
   const [state, setState] = useState<GeneratorState>(initial);
@@ -126,8 +126,8 @@ export function GeneratorView({
   const [generating, startGenerate] = useTransition();
 
   const availableTypes = useMemo(
-    () => REPORT_TYPES.filter((t) => canUseInternalTypes || !INTERNAL_ONLY_TYPES.includes(t)),
-    [canUseInternalTypes],
+    () => REPORT_TYPES.filter((t) => allowedTypes.includes(t)),
+    [allowedTypes],
   );
 
   const sectionOptions = visibleSections(state.type, state.audience);

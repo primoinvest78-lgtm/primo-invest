@@ -40,6 +40,7 @@ export function defaultTitleFor(type: ReportType, clientName?: string | null): s
     consorcios: "Relatório de Consórcios",
     operacional: "Relatório Operacional",
     executivo: "Relatório Executivo",
+    financeiro: "Relatório Financeiro da Primo Invest",
   };
   return clientName ? `${base[type]} · ${clientName}` : base[type];
 }

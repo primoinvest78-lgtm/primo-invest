@@ -229,6 +229,18 @@ export const BASIS_LABEL: Record<ResultBasis, string> = {
   accrual: "Pelo vencimento (inclui em aberto)",
 };
 
+/** Meses "AAAA-MM" de `from` até `to` (datas "AAAA-MM-DD"), no máximo 36. */
+export function monthsBetween(from: string, to: string): string[] {
+  const out: string[] = [];
+  let k = monthKey(from);
+  const end = monthKey(to);
+  while (k <= end && out.length < 36) {
+    out.push(k);
+    k = monthKey(addMonths(`${k}-01`, 1));
+  }
+  return out;
+}
+
 /** Meses "AAAA-MM" de janeiro a dezembro de um ano. */
 export function yearMonths(year: number): string[] {
   return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);

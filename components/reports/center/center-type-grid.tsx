@@ -5,6 +5,7 @@ import {
   BriefcaseBusiness,
   Building2,
   Gauge,
+  Landmark,
   LineChart,
   UserRound,
   Workflow,
@@ -15,7 +16,6 @@ import { motion } from "motion/react";
 
 import { generatorHref } from "@/lib/reports/generator-state";
 import {
-  INTERNAL_ONLY_TYPES,
   REPORT_TYPE_DESCRIPTION,
   REPORT_TYPE_LABEL,
   REPORT_TYPES,
@@ -37,17 +37,19 @@ const TYPE_ICON: Record<ReportType, LucideIcon> = {
   consorcios: Building2,
   operacional: Workflow,
   executivo: LineChart,
+  financeiro: Landmark,
 };
 
 export function CenterTypeGrid({
   counts,
-  canUseInternalTypes,
+  allowedTypes,
 }: {
   /** Quantas emissões já existem de cada tipo — número real, do histórico. */
   counts: Record<string, number>;
-  canUseInternalTypes: boolean;
+  /** Tipos que o perfil pode emitir (calculado no servidor). */
+  allowedTypes: ReportType[];
 }) {
-  const types = REPORT_TYPES.filter((t) => canUseInternalTypes || !INTERNAL_ONLY_TYPES.includes(t));
+  const types = REPORT_TYPES.filter((t) => allowedTypes.includes(t));
 
   return (
     <section>

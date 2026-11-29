@@ -3,7 +3,11 @@ import { getConsortiumInstallments } from "@/lib/data/consortiums";
 import { getCreditLettersOverview } from "@/lib/data/credit-letters";
 import type { DashboardAttentionItem } from "@/lib/data/dashboard";
 import { getDocumentCenterRows } from "@/lib/data/document-center";
+import { getFinanceAccounts, getFinanceEntries } from "@/lib/data/finance";
 import { getPaymentDashboardData } from "@/lib/data/payments";
+import { createClient } from "@/lib/supabase/server";
+import { todayInBrasilia } from "@/lib/utils/date-br";
+import { dueWithin, isOverdue, totalBalance } from "@/lib/utils/finance";
 import { contractStatusLabel } from "@/lib/utils/consortium-helpers";
 import { computeCenterKpis } from "@/lib/utils/document-center-helpers";
 import { daysFromToday, isEffectivelyOverdue } from "@/lib/utils/installment-helpers";
@@ -18,7 +22,7 @@ import { daysFromToday, isEffectivelyOverdue } from "@/lib/utils/installment-hel
 export type CommandSeverity = "critical" | "warning" | "info";
 
 export type CommandAttentionItem = {
-  source: "cartas" | "pagamentos" | "documentos" | "relacionamento";
+  source: "cartas" | "pagamentos" | "documentos" | "relacionamento" | "financeiro";
   title: string;
   detail: string;
   href: string;
@@ -30,12 +34,57 @@ export type CommandCenterData = {
   installments: { overdue: number; overdueAmount: number; dueIn7: number; dueIn7Amount: number };
   payments: { awaitingReview: number; exceptions: number } | null;
   documents: { pending: number; expiring: number; expired: number; awaitingApproval: number };
+  /** Etapa 4d: o dinheiro da própria Primo Invest — só para quem tem "Ver o financeiro". */
+  finance: CommandFinance | null;
   attention: CommandAttentionItem[];
   charts: {
     lettersByStatus: { name: string; total: number }[];
     dueNext30: { name: string; total: number }[];
   };
 };
+
+export type CommandFinance = {
+  balance: number;
+  accounts: number;
+  payIn7: number;
+  payIn7Count: number;
+  payOverdue: number;
+  payOverdueCount: number;
+  receiveOverdue: number;
+  receiveOverdueCount: number;
+  commissionsPending: number;
+  commissionsPendingCount: number;
+};
+
+/** Mesmos cálculos do painel do Financeiro (lib/utils/finance.ts). */
+async function getCommandFinance(organizationId: string): Promise<CommandFinance> {
+  const today = todayInBrasilia();
+  const supabase = await createClient();
+  const [accounts, entries, commissionsRes] = await Promise.all([
+    getFinanceAccounts(organizationId),
+    getFinanceEntries(organizationId),
+    supabase.from("commissions").select("amount").eq("organization_id", organizationId).eq("status", "pending"),
+  ]);
+  if (commissionsRes.error) throw commissionsRes.error;
+  const sum = (list: { amount: number }[]) => Math.round(list.reduce((s, e) => s + Number(e.amount), 0) * 100) / 100;
+  const overdue = entries.filter((e) => isOverdue(e, today));
+  const payOverdue = overdue.filter((e) => e.kind === "expense");
+  const receiveOverdue = overdue.filter((e) => e.kind === "income");
+  const payIn7 = dueWithin(entries, today, 7, "expense");
+  const pendingCommissions = (commissionsRes.data ?? []) as { amount: number }[];
+  return {
+    balance: totalBalance(accounts, entries, today),
+    accounts: accounts.filter((a) => a.isActive).length,
+    payIn7: sum(payIn7),
+    payIn7Count: payIn7.length,
+    payOverdue: sum(payOverdue),
+    payOverdueCount: payOverdue.length,
+    receiveOverdue: sum(receiveOverdue),
+    receiveOverdueCount: receiveOverdue.length,
+    commissionsPending: sum(pendingCommissions),
+    commissionsPendingCount: pendingCommissions.length,
+  };
+}
 
 const PRIORITY_TO_SEVERITY: Record<DashboardAttentionItem["priority"], CommandSeverity> = {
   Alta: "critical",
@@ -57,11 +106,13 @@ export async function getCommandCenterData(
   relationshipAttention: DashboardAttentionItem[],
 ): Promise<CommandCenterData> {
   const canPayments = can(permissions, PERMISSION.paymentsWrite);
-  const [overview, installments, docRows, payments] = await Promise.all([
+  const canFinance = can(permissions, PERMISSION.financeRead);
+  const [overview, installments, docRows, payments, finance] = await Promise.all([
     getCreditLettersOverview(organizationId, contractStatusLabel),
     getConsortiumInstallments(organizationId),
     getDocumentCenterRows(organizationId),
     canPayments ? getPaymentDashboardData(organizationId) : Promise.resolve(null),
+    canFinance ? getCommandFinance(organizationId) : Promise.resolve(null),
   ]);
 
   // Parcelas: atraso e próximos 7 / 30 dias (mesma regra da tela Parcelas).
@@ -137,6 +188,45 @@ export async function getCommandCenterData(
       severity: "info",
     });
   }
+  if (finance) {
+    const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    if (finance.payOverdueCount > 0) {
+      attention.push({
+        source: "financeiro",
+        title: plural(finance.payOverdueCount, "conta a pagar atrasada", "contas a pagar atrasadas"),
+        detail: `${brl(finance.payOverdue)} da Primo Invest com vencimento passado`,
+        href: "/financeiro/lancamentos",
+        severity: "critical",
+      });
+    }
+    if (finance.receiveOverdueCount > 0) {
+      attention.push({
+        source: "financeiro",
+        title: plural(finance.receiveOverdueCount, "recebimento atrasado", "recebimentos atrasados"),
+        detail: `${brl(finance.receiveOverdue)} a receber com vencimento passado`,
+        href: "/financeiro/lancamentos",
+        severity: "warning",
+      });
+    }
+    if (finance.payIn7Count > 0) {
+      attention.push({
+        source: "financeiro",
+        title: plural(finance.payIn7Count, "conta vence em 7 dias", "contas vencem em 7 dias"),
+        detail: `${brl(finance.payIn7)} a pagar na próxima semana`,
+        href: "/financeiro/lancamentos",
+        severity: "warning",
+      });
+    }
+    if (finance.commissionsPendingCount > 0) {
+      attention.push({
+        source: "financeiro",
+        title: plural(finance.commissionsPendingCount, "comissão a aprovar", "comissões a aprovar"),
+        detail: `${brl(finance.commissionsPending)} calculados e esperando aprovação`,
+        href: "/financeiro/comissoes",
+        severity: "info",
+      });
+    }
+  }
   for (const r of relationshipAttention) {
     const detail = r.href.startsWith("/tarefas") ? "Tarefas" : r.href.startsWith("/leads") ? "Leads" : r.href.startsWith("/oportunidades") ? "Oportunidades" : "Abrir no módulo";
     attention.push({ source: "relacionamento", title: r.description, detail, href: r.href, severity: PRIORITY_TO_SEVERITY[r.priority] });
@@ -164,6 +254,7 @@ export async function getCommandCenterData(
       expired: docs.vencidos,
       awaitingApproval: docs.aguardandoAprovacao,
     },
+    finance,
     attention,
     charts: { lettersByStatus: overview.charts.byStatus, dueNext30: weeks },
   };

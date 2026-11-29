@@ -1,4 +1,4 @@
-export const REPORT_TYPES = ["patrimonial", "investimentos", "cliente", "consorcios", "operacional", "executivo"] as const;
+export const REPORT_TYPES = ["patrimonial", "investimentos", "cliente", "consorcios", "operacional", "executivo", "financeiro"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 
 export const REPORT_TYPE_LABEL: Record<ReportType, string> = {
@@ -8,6 +8,7 @@ export const REPORT_TYPE_LABEL: Record<ReportType, string> = {
   consorcios: "Consórcios",
   operacional: "Operacional",
   executivo: "Executivo",
+  financeiro: "Financeiro",
 };
 
 export const REPORT_TYPE_DESCRIPTION: Record<ReportType, string> = {
@@ -17,6 +18,7 @@ export const REPORT_TYPE_DESCRIPTION: Record<ReportType, string> = {
   consorcios: "Contratos, parcelas em aberto, lances e contemplações.",
   operacional: "Tarefas, leads, oportunidades e produtividade interna.",
   executivo: "Indicadores gerais, evolução e visão consolidada da organização.",
+  financeiro: "Dinheiro da própria Primo Invest: resultado, fluxo de caixa, categorias, vencimentos e comissões.",
 };
 
 /** true = a Central exige um cliente selecionado pra este tipo (não faz sentido sem escopo). */
@@ -27,6 +29,7 @@ export const REPORT_TYPE_REQUIRES_CLIENT: Record<ReportType, boolean> = {
   consorcios: false,
   operacional: false,
   executivo: false,
+  financeiro: false,
 };
 
 /** false = tipo não aceita recorte por cliente (visão sempre consolidada da organização). */
@@ -37,6 +40,7 @@ export const REPORT_TYPE_ALLOWS_CLIENT: Record<ReportType, boolean> = {
   consorcios: true,
   operacional: false,
   executivo: false,
+  financeiro: false,
 };
 
 export const REPORT_TYPE_ALLOWS_PERIOD: Record<ReportType, boolean> = {
@@ -46,6 +50,7 @@ export const REPORT_TYPE_ALLOWS_PERIOD: Record<ReportType, boolean> = {
   consorcios: true,
   operacional: true,
   executivo: true,
+  financeiro: true,
 };
 
 export const REPORT_TYPE_ALLOWS_INSTITUTION: Record<ReportType, boolean> = {
@@ -55,6 +60,7 @@ export const REPORT_TYPE_ALLOWS_INSTITUTION: Record<ReportType, boolean> = {
   consorcios: false,
   operacional: false,
   executivo: false,
+  financeiro: false,
 };
 
 export type ReportSectionOption = { id: string; label: string };
@@ -107,6 +113,14 @@ export const REPORT_TYPE_SECTIONS: Record<ReportType, ReportSectionOption[]> = {
     { id: "alocacao", label: "Alocação de ativos" },
     { id: "pipeline", label: "Pipeline de oportunidades" },
     { id: "top_clientes", label: "Top clientes por patrimônio" },
+  ],
+  financeiro: [
+    { id: "kpis", label: "Indicadores gerais" },
+    { id: "resultado", label: "Resultado gerencial por categoria" },
+    { id: "fluxo", label: "Fluxo de caixa" },
+    { id: "categorias", label: "Despesas e receitas por categoria" },
+    { id: "vencimentos", label: "Vencimentos e atrasos" },
+    { id: "comissoes", label: "Comissões da equipe" },
   ],
 };
 
@@ -245,7 +259,8 @@ export const INTERNAL_ONLY_SECTIONS: Record<ReportType, string[]> = {
   consorcios: ["ranking"],
   operacional: [],
   executivo: [],
+  financeiro: [],
 };
 
 /** Tipos que só existem pra consumo interno — nunca viram documento de cliente. */
-export const INTERNAL_ONLY_TYPES: ReportType[] = ["operacional", "executivo"];
+export const INTERNAL_ONLY_TYPES: ReportType[] = ["operacional", "executivo", "financeiro"];

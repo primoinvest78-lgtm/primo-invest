@@ -19,6 +19,8 @@ import {
   getConsortiumContracts,
   getConsortiumInstallments,
 } from "@/lib/data/consortiums";
+import { getCommissionData } from "@/lib/data/commissions";
+import { getFinanceData } from "@/lib/data/finance";
 import { listLeads } from "@/lib/data/leads";
 import { listOpportunitiesByStage } from "@/lib/data/opportunities";
 import { listTasks } from "@/lib/data/tasks";
@@ -45,6 +47,19 @@ import {
   type ReportType,
 } from "@/lib/reports/types";
 import { bidResultLabel } from "@/lib/utils/bid-helpers";
+import { summaryByMember, totalsByView } from "@/lib/utils/commissions";
+import { todayInBrasilia } from "@/lib/utils/date-br";
+import {
+  byCategory,
+  cashFlow,
+  dueWithin,
+  isOverdue,
+  monthLabel,
+  monthsBetween,
+  periodTotals,
+  resultStatement,
+  totalBalance,
+} from "@/lib/utils/finance";
 import { contractStatusLabel } from "@/lib/utils/consortium-helpers";
 import { installmentStatusLabel, isEffectivelyOverdue } from "@/lib/utils/installment-helpers";
 import { movementTypeLabel } from "@/lib/utils/investment-helpers";
@@ -1497,6 +1512,202 @@ async function buildExecutivo(
 }
 
 /* ────────────────────────────────────────────────────────────────
+ * Financeiro da Primo Invest (Etapa 4d) — mesmos leitores e cálculos
+ * das telas do Financeiro (lib/data/finance, lib/data/commissions e
+ * lib/utils/finance). Base do resultado: pelo pagamento (realizado).
+ * ──────────────────────────────────────────────────────────────── */
+
+const FINANCE_ROUTE = "/financeiro";
+
+async function buildFinanceiro(
+  organizationId: string,
+  input: BuildReportInput,
+  wanted: Set<string>,
+): Promise<ReportSection[]> {
+  const today = todayInBrasilia();
+  const from = input.periodStart ?? `${today.slice(0, 4)}-01-01`;
+  const to = input.periodEnd && input.periodEnd < today ? input.periodEnd : today;
+  const months = monthsBetween(from, to);
+  const [{ accounts, categories, entries }, commissionData] = await Promise.all([
+    getFinanceData(organizationId),
+    wanted.has("comissoes") ? getCommissionData(organizationId) : Promise.resolve(null),
+  ]);
+  const live = entries.filter((e) => e.status !== "cancelled");
+  const st = resultStatement(live, months, "cash", categories.map((c) => c.name));
+  const totals = periodTotals(live, from, to);
+  const sections: ReportSection[] = [];
+  const src = source("Financeiro", FINANCE_ROUTE);
+
+  if (wanted.has("kpis")) {
+    const open = live.filter((e) => e.status === "planned");
+    const sumOpen = (k: "income" | "expense") => open.filter((e) => e.kind === k).reduce((s, e) => s + e.amount, 0);
+    sections.push({
+      id: "kpis",
+      title: "Indicadores gerais",
+      source: src,
+      kpis: [
+        { label: "Saldo em conta hoje", value: formatCurrencyBRL(totalBalance(accounts, entries, today)), sub: `${accounts.filter((a) => a.isActive).length} conta(s) ativa(s)` },
+        { label: "Receitas no período", value: formatCurrencyBRL(totals.income), sub: "Recebidas (baixadas)" },
+        { label: "Despesas no período", value: formatCurrencyBRL(totals.expense), sub: "Pagas (baixadas)" },
+        { label: "Resultado do período", value: formatCurrencyBRL(totals.result), sub: st.sumMargin === null ? "Sem receita no período" : `Margem ${st.sumMargin.toLocaleString("pt-BR")}%` },
+        { label: "A pagar em aberto", value: formatCurrencyBRL(sumOpen("expense")), sub: `${open.filter((e) => e.kind === "expense" && isOverdue(e, today)).length} atrasado(s)` },
+        { label: "A receber em aberto", value: formatCurrencyBRL(sumOpen("income")), sub: `${open.filter((e) => e.kind === "income" && isOverdue(e, today)).length} atrasado(s)` },
+      ],
+    });
+  }
+
+  if (wanted.has("resultado")) {
+    const rows = [
+      ...st.income.map((r) => ({ kind: "Receita", ...r })),
+      ...st.expense.map((r) => ({ kind: "Despesa", ...r })),
+    ];
+    sections.push(
+      rows.length > 0
+        ? {
+            id: "resultado",
+            title: "Resultado gerencial por categoria",
+            source: source("Financeiro → Resultado e caixa", `${FINANCE_ROUTE}/resultado`),
+            note: "Base: pelo pagamento — só lançamentos baixados, no mês da baixa. Visão gerencial; a apuração contábil oficial é do contador.",
+            charts: [
+              {
+                id: "resultado-mes",
+                kind: "bar",
+                title: "Resultado por mês",
+                format: "currency",
+                data: months.map((m, i) => ({ label: monthLabel(m), value: st.result[i] })),
+              },
+            ],
+            tables: [
+              table(
+                "resultado-tabela",
+                "Demonstrativo do período",
+                ["Tipo", "Categoria", "Total", "Participação"],
+                [
+                  ...rows.map((r) => [r.kind, r.name, formatCurrencyBRL(r.total), pct(r.total, r.kind === "Receita" ? st.sumIncome : st.sumExpense)]),
+                  ["—", "Total de receitas", formatCurrencyBRL(st.sumIncome), "—"],
+                  ["—", "Total de despesas", formatCurrencyBRL(st.sumExpense), "—"],
+                  ["—", "Resultado", formatCurrencyBRL(st.sumResult), st.sumMargin === null ? "—" : `${st.sumMargin.toLocaleString("pt-BR")}%`],
+                ],
+                60,
+              ),
+            ],
+          }
+        : emptySection("resultado", "Resultado gerencial por categoria", "Não disponível — nenhum lançamento baixado no período."),
+    );
+  }
+
+  if (wanted.has("fluxo")) {
+    const flow = cashFlow(accounts, entries, months);
+    sections.push(
+      accounts.length > 0 && flow.length > 0
+        ? {
+            id: "fluxo",
+            title: "Fluxo de caixa",
+            source: source("Financeiro → Resultado e caixa", `${FINANCE_ROUTE}/resultado`),
+            charts: [
+              {
+                id: "fluxo-saldo",
+                kind: "line",
+                title: "Saldo no fim de cada mês",
+                format: "currency",
+                data: flow.map((f) => ({ label: f.label, value: f.closing })),
+              },
+            ],
+            tables: [
+              table(
+                "fluxo-tabela",
+                "Fluxo de caixa realizado",
+                ["Mês", "Saldo inicial", "Entradas", "Saídas", "Abertura de contas", "Saldo final"],
+                flow.map((f) => [f.label, formatCurrencyBRL(f.opening), formatCurrencyBRL(f.income), formatCurrencyBRL(f.expense), formatCurrencyBRL(f.newAccounts), formatCurrencyBRL(f.closing)]),
+                36,
+              ),
+            ],
+          }
+        : emptySection("fluxo", "Fluxo de caixa", "Não disponível — nenhuma conta cadastrada no Financeiro."),
+    );
+  }
+
+  if (wanted.has("categorias")) {
+    const inPeriod = live.filter((e) => e.status === "settled" && e.settledOn && e.settledOn >= from && e.settledOn <= to);
+    const exp = byCategory(inPeriod, "expense");
+    const inc = byCategory(inPeriod, "income");
+    sections.push(
+      exp.length + inc.length > 0
+        ? {
+            id: "categorias",
+            title: "Despesas e receitas por categoria",
+            source: src,
+            charts: [
+              ...(exp.length ? [donut("categorias-despesas", "Despesas pagas por categoria", exp.map((c) => [c.name, c.total] as [string, number]))] : []),
+              ...(inc.length ? [donut("categorias-receitas", "Receitas recebidas por categoria", inc.map((c) => [c.name, c.total] as [string, number]))] : []),
+            ],
+          }
+        : emptySection("categorias", "Despesas e receitas por categoria", "Não disponível — nenhum lançamento baixado no período."),
+    );
+  }
+
+  if (wanted.has("vencimentos")) {
+    const overdue = live.filter((e) => isOverdue(e, today)).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const next = dueWithin(live, today, 30);
+    const list = [...overdue, ...next];
+    sections.push(
+      list.length > 0
+        ? {
+            id: "vencimentos",
+            title: "Vencimentos e atrasos",
+            source: source("Financeiro → Lançamentos", `${FINANCE_ROUTE}/lancamentos`),
+            tables: [
+              tableFrom(
+                "vencimentos-tabela",
+                "Atrasados e a vencer nos próximos 30 dias",
+                ["Vencimento", "Situação", "Tipo", "Descrição", "Categoria", "Valor"],
+                list,
+                (e) => [formatDateOnly(e.dueDate), isOverdue(e, today) ? "Atrasado" : "A vencer", e.kind === "income" ? "A receber" : "A pagar", e.description, e.categoryName, formatCurrencyBRL(e.amount)],
+                () => `${FINANCE_ROUTE}/lancamentos`,
+                40,
+              ),
+            ],
+          }
+        : emptySection("vencimentos", "Vencimentos e atrasos", "Nada atrasado nem vencendo nos próximos 30 dias."),
+    );
+  }
+
+  if (wanted.has("comissoes") && commissionData) {
+    const inPeriod = commissionData.commissions.filter((c) => c.referenceDate >= from && c.referenceDate <= to);
+    const t = totalsByView(inPeriod);
+    const people = summaryByMember(inPeriod);
+    sections.push(
+      inPeriod.length > 0
+        ? {
+            id: "comissoes",
+            title: "Comissões da equipe",
+            source: source("Financeiro → Comissões", `${FINANCE_ROUTE}/comissoes`),
+            kpis: [
+              { label: "A aprovar", value: formatCurrencyBRL(t.pending) },
+              { label: "Aprovadas — a pagar", value: formatCurrencyBRL(t.approved) },
+              { label: "Pagas", value: formatCurrencyBRL(t.paid) },
+            ],
+            tables: [
+              table(
+                "comissoes-pessoas",
+                "Por pessoa (sem canceladas e estornadas)",
+                ["Pessoa", "Comissões", "A aprovar", "A pagar", "Pagas"],
+                people.map((p) => [p.memberName, p.count, formatCurrencyBRL(p.pending), formatCurrencyBRL(p.approved), formatCurrencyBRL(p.paid)]),
+              ),
+            ],
+          }
+        : emptySection(
+            "comissoes",
+            "Comissões da equipe",
+            commissionData.rules.length === 0 ? "Não disponível — nenhuma regra de comissão cadastrada." : "Não disponível — nenhuma comissão de operação no período.",
+          ),
+    );
+  }
+
+  return sections;
+}
+
+/* ────────────────────────────────────────────────────────────────
  * Entrada pública
  * ──────────────────────────────────────────────────────────────── */
 
@@ -1544,6 +1755,9 @@ export async function buildReportPayload(
       break;
     case "executivo":
       sections = await buildExecutivo(organizationId, input, wanted);
+      break;
+    case "financeiro":
+      sections = await buildFinanceiro(organizationId, input, wanted);
       break;
   }
 

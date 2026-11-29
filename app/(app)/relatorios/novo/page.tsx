@@ -2,7 +2,7 @@ import { GeneratorView } from "@/components/reports/generator/generator-view";
 import { BackLink } from "@/components/ui/back-link";
 import { getReportFilterOptions, listReportTemplates } from "@/lib/data/reports";
 import { stateFromParams } from "@/lib/reports/generator-state";
-import { isManagementRole } from "@/lib/reports/permissions";
+import { allowedReportTypes } from "@/lib/reports/permissions";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 /**
@@ -67,7 +67,7 @@ export default async function NovoRelatorioPage({
         initial={initial}
         options={options}
         templates={templates}
-        canUseInternalTypes={isManagementRole(permissions)}
+        allowedTypes={allowedReportTypes(permissions)}
       />
     </div>
   );

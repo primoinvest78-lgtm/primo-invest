@@ -15,6 +15,7 @@ import {
   variation,
   balanceAt,
   cashFlow,
+  monthsBetween,
   resultStatement,
   settledWithoutAccount,
   yearMonths,
@@ -121,6 +122,8 @@ describe("Financeiro — fluxo de caixa (Etapa 4b)", () => {
     const list = [...entries, entry({ accountId: null, status: "settled", settledOn: "2026-11-09", settledAmount: 10 })];
     assert.equal(settledWithoutAccount(list, "2026-11-01", "2026-11-30"), 1);
     assert.equal(yearMonths(2026).length, 12);
+    assert.deepEqual(monthsBetween("2025-11-15", "2026-02-03"), ["2025-11", "2025-12", "2026-01", "2026-02"]);
+    assert.deepEqual(monthsBetween("2026-03-01", "2026-02-01"), []);
   });
 });
 

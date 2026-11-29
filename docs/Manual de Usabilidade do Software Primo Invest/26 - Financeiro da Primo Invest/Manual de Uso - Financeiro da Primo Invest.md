@@ -223,6 +223,6 @@ Não. Parcela de cliente é em **Pagamentos**. Aqui entra só o dinheiro da Prim
 ## 9. Situação atual desta versão
 
 - Pronto: painel, lançamentos (com repetição, baixa, estorno e comprovante), resultado gerencial, fluxo de caixa, planilhas para o contador, comissões da equipe (regras, cálculo, aprovação e pagamento pelo Financeiro), contas e categorias.
-- Em construção (próxima etapa): integração com o Centro de comando e relatório financeiro.
+- Pronto (Etapa 4d): **Centro de comando** do Dashboard com os cartões *Saldo em conta*, *A pagar em 7 dias*, *A receber atrasado* e *Comissões a aprovar*, e os alertas do Financeiro na lista *Atenção agora* (manual 01, seção 4.4.1); **Relatório Financeiro** na Central de Relatórios (manual 19), visível só para quem vê o Financeiro.
 - Comissões: ainda não há pagamento parcelado da mesma comissão, nem tela para a própria pessoa da equipe ver só as suas comissões.
 - Ainda não há importação de extrato bancário.

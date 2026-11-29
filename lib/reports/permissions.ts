@@ -12,7 +12,7 @@
  */
 
 import { can, PERMISSION, type PermissionList } from "@/lib/auth/permissions";
-import { INTERNAL_ONLY_TYPES, type ReportType } from "@/lib/reports/types";
+import { INTERNAL_ONLY_TYPES, REPORT_TYPES, type ReportType } from "@/lib/reports/types";
 
 /** Permissão "Gerir relatórios" da matriz (Etapa 2d). */
 export function isManagementRole(perms: PermissionList): boolean {
@@ -25,8 +25,15 @@ export function isManagementRole(perms: PermissionList): boolean {
  * Só papéis de gestão emitem esses.
  */
 export function canGenerateType(perms: PermissionList, type: ReportType): boolean {
+  // Etapa 4d: o relatório financeiro segue a permissão do Financeiro, não a de gestão.
+  if (type === "financeiro") return can(perms, PERMISSION.financeRead);
   if (INTERNAL_ONLY_TYPES.includes(type)) return isManagementRole(perms);
   return true;
+}
+
+/** Tipos que este perfil pode emitir (lista calculada no servidor). */
+export function allowedReportTypes(perms: PermissionList): ReportType[] {
+  return REPORT_TYPES.filter((t) => canGenerateType(perms, t));
 }
 
 export function canDeleteReport(

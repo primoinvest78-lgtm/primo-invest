@@ -9,7 +9,7 @@ import { CenterTemplatesSection } from "@/components/reports/center/center-templ
 import { CenterTypeGrid } from "@/components/reports/center/center-type-grid";
 import { Button } from "@/components/ui/button";
 import { computeReportCenterKpis, listReports, listReportTemplates } from "@/lib/data/reports";
-import { isManagementRole } from "@/lib/reports/permissions";
+import { allowedReportTypes } from "@/lib/reports/permissions";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 /**
@@ -68,7 +68,7 @@ export default async function RelatoriosPage() {
         <CenterPendingSection scheduled={scheduled} />
       </div>
 
-      <CenterTypeGrid counts={counts} canUseInternalTypes={isManagementRole(permissions)} />
+      <CenterTypeGrid counts={counts} allowedTypes={allowedReportTypes(permissions)} />
 
       <CenterRecentSection reports={reports} />
 

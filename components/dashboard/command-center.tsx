@@ -7,7 +7,9 @@ import {
   ChevronRight,
   FileWarning,
   Files,
+  HandCoins,
   HeartHandshake,
+  Landmark,
   Receipt,
   Trophy,
   WalletCards,
@@ -29,6 +31,7 @@ const SOURCE_ICON: Record<CommandAttentionItem["source"], LucideIcon> = {
   pagamentos: Receipt,
   documentos: Files,
   relacionamento: HeartHandshake,
+  financeiro: Landmark,
 };
 
 const SOURCE_LABEL: Record<CommandAttentionItem["source"], string> = {
@@ -36,6 +39,7 @@ const SOURCE_LABEL: Record<CommandAttentionItem["source"], string> = {
   pagamentos: "Pagamentos",
   documentos: "Documentos",
   relacionamento: "Relacionamento",
+  financeiro: "Financeiro",
 };
 
 const STRIPE: Record<CommandAttentionItem["severity"], string> = {
@@ -150,6 +154,43 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
             href: "/pagamentos",
             icon: Receipt,
             tone: payments.exceptions ? ("warning" as const) : undefined,
+          },
+        ]
+      : []),
+    // Etapa 4d: o dinheiro da própria Primo Invest (só com a permissão do Financeiro).
+    ...(data.finance
+      ? [
+          {
+            label: "Saldo em conta (Primo Invest)",
+            value: formatCurrencyBRL(data.finance.balance),
+            sub: `${data.finance.accounts} conta(s) ativa(s)`,
+            href: "/financeiro",
+            icon: Landmark,
+            tone: data.finance.balance < 0 ? ("danger" as const) : undefined,
+          },
+          {
+            label: "A pagar em 7 dias",
+            value: formatCurrencyBRL(data.finance.payIn7),
+            sub: data.finance.payOverdueCount ? `${formatCurrencyBRL(data.finance.payOverdue)} já atrasado` : "Nada atrasado",
+            href: "/financeiro/lancamentos",
+            icon: CalendarClock,
+            tone: data.finance.payOverdueCount ? ("danger" as const) : data.finance.payIn7Count ? ("warning" as const) : undefined,
+          },
+          {
+            label: "A receber atrasado",
+            value: formatCurrencyBRL(data.finance.receiveOverdue),
+            sub: `${data.finance.receiveOverdueCount} lançamento(s)`,
+            href: "/financeiro/lancamentos",
+            icon: AlertTriangle,
+            tone: data.finance.receiveOverdueCount ? ("warning" as const) : undefined,
+          },
+          {
+            label: "Comissões a aprovar",
+            value: formatCurrencyBRL(data.finance.commissionsPending),
+            sub: `${data.finance.commissionsPendingCount} comissão(ões)`,
+            href: "/financeiro/comissoes",
+            icon: HandCoins,
+            tone: data.finance.commissionsPendingCount ? ("warning" as const) : undefined,
           },
         ]
       : []),

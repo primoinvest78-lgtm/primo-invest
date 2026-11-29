@@ -27,6 +27,9 @@ Aqui você:
 | **Consórcios** | Contratos, parcelas, lances e contemplações. |
 | **Operacional** | Indicadores da operação da casa (sempre interno). |
 | **Executivo** | Resumo geral para a diretoria. |
+| **Financeiro** | O dinheiro da própria Primo Invest: indicadores, resultado gerencial por categoria, fluxo de caixa, despesas e receitas por categoria, vencimentos e atrasos, e comissões da equipe. Sempre interno. **Só aparece, e só pode ser aberto, por quem tem a permissão "Ver o financeiro da Primo Invest"** — inclusive os relatórios financeiros já guardados no histórico. |
+
+**Período no relatório Financeiro:** sem período escolhido, vai de 1º de janeiro do ano até hoje. O resultado usa a base **pelo pagamento** (só lançamentos baixados, no mês da baixa) — é uma visão gerencial; a apuração contábil oficial é do contador.
 
 ### Regra de ouro
 
