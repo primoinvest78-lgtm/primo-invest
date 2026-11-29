@@ -1,0 +1,31 @@
+import { EntriesView } from "@/components/finance/entries-view";
+import { FinanceShell } from "@/components/finance/finance-shell";
+import { can, PERMISSION } from "@/lib/auth/permissions";
+import { getFinanceData } from "@/lib/data/finance";
+import { requireActiveMembership } from "@/lib/supabase/session";
+import { todayInBrasilia } from "@/lib/utils/date-br";
+
+export default async function LancamentosPage() {
+  const { organizationId, permissions } = await requireActiveMembership();
+  const canRead = can(permissions, PERMISSION.financeRead);
+  const data = canRead ? await getFinanceData(organizationId) : null;
+  return (
+    <FinanceShell
+      active="/financeiro/lancamentos"
+      title="Lançamentos"
+      description="Contas a pagar e a receber. Baixado não muda mais: para desfazer, estorne com motivo. Nada é apagado."
+      canRead={canRead}
+    >
+      {data ? (
+        <EntriesView
+          entries={data.entries}
+          categories={data.categories}
+          accounts={data.accounts}
+          today={todayInBrasilia()}
+          canWrite={can(permissions, PERMISSION.financeWrite)}
+          organizationId={organizationId}
+        />
+      ) : null}
+    </FinanceShell>
+  );
+}

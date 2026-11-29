@@ -73,6 +73,10 @@ export const HELP_GROUPS: HelpGroup[] = [
   },
   { title: "Pagamentos", articles: [a("pagamentos", "Pagamentos", "16 - Pagamentos")] },
   {
+    title: "Financeiro",
+    articles: [a("financeiro", "Financeiro da Primo Invest", "26 - Financeiro da Primo Invest")],
+  },
+  {
     title: "Documentos",
     articles: [
       a("cofre-digital", "Cofre digital", "17 - Documentos - Cofre Digital"),

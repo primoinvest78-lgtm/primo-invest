@@ -81,7 +81,8 @@ Tabela **Equipe da Primo Invest** com **Nome**, **E-mail**, **Perfil**, **Status
   - **Gerir relatórios** — emitir os relatórios Operacional e Executivo e excluir relatórios e modelos de outras pessoas;
   - **Operar a conferência de apuração** — grupos, regras em rascunho, assembleias e lances;
   - **Governar a conferência de apuração** — aprovar e publicar regras, verificar resultados, concluir conferências e retificações;
-  - **Corrigir documento do cliente** — alterar o CPF/CNPJ já preenchido de um cliente, sempre com motivo e sem repetir o documento de outro cliente. Começa com Administrador e Gestor.
+  - **Corrigir documento do cliente** — alterar o CPF/CNPJ já preenchido de um cliente, sempre com motivo e sem repetir o documento de outro cliente. Começa com Administrador e Gestor;
+  - **Ver o financeiro da Primo Invest** e **Lançar e dar baixa no financeiro** — o módulo Financeiro (manual 26). Começam com Administrador, Gestor e Financeiro.
 
   **Como usar:** clique no quadrado para conceder (✓) ou retirar (✗). Só o **Administrador** altera a matriz; os demais veem sem poder clicar. A mudança vale na próxima página que a pessoa abrir e fica registrada na **Auditoria**.
 

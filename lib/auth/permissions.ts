@@ -20,6 +20,8 @@ export const PERMISSION = {
   engineOperate: "consortium_engine.operate",
   engineGovern: "consortium_engine.govern",
   clientsCorrectDocument: "clients.correct_document",
+  financeRead: "finance.read",
+  financeWrite: "finance.write",
 } as const;
 
 export type PermissionCode = (typeof PERMISSION)[keyof typeof PERMISSION];
