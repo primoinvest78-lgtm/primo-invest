@@ -416,10 +416,10 @@ export function FinanceDashboard({
                 <Tooltip contentStyle={TOOLTIP} formatter={(v, n) => [formatCurrencyBRL(Number(v)), NATURE_NAME[String(n)] ?? String(n)]} />
                 <Legend formatter={(v) => NATURE_NAME[String(v)] ?? String(v)} wrapperStyle={{ fontSize: 11 }} />
                 <Bar dataKey="fixed" stackId="n" fill={NAVY} maxBarSize={34} />
-                <Bar dataKey="variable" stackId="n" fill="var(--chart-2)" maxBarSize={34} />
+                <Bar dataKey="variable" stackId="n" fill={MINT} maxBarSize={34} />
                 <Bar dataKey="extraordinary" stackId="n" fill="var(--warning)" maxBarSize={34} />
-                <Bar dataKey="asset" stackId="n" fill="var(--chart-5)" maxBarSize={34} />
-                <Bar dataKey="none" stackId="n" fill="var(--border)" radius={[4, 4, 0, 0]} maxBarSize={34} />
+                <Bar dataKey="asset" stackId="n" fill="var(--info)" maxBarSize={34} />
+                <Bar dataKey="none" stackId="n" fill="var(--card-beige-muted-foreground)" fillOpacity={0.45} radius={[4, 4, 0, 0]} maxBarSize={34} />
               </BarChart>
             </ResponsiveContainer>
           </div>
