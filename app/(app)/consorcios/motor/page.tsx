@@ -46,13 +46,13 @@ export default async function MotorConsorciosPage() {
           </Link>
           <Link
             href="/consorcios/motor/inteligencia"
-            className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-secondary-foreground transition-colors hover:border-primary hover:bg-white/15"
+            className="rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-card transition-all hover:-translate-y-0.5 hover:bg-primary/90"
           >
             Inteligência
           </Link>
           <Link
             href="/consorcios"
-            className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-secondary-foreground transition-colors hover:border-primary hover:bg-white/15"
+            className="rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-card transition-all hover:-translate-y-0.5 hover:bg-primary/90"
           >
             Visão geral de consórcios
           </Link>

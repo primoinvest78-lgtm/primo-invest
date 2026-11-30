@@ -25,7 +25,7 @@ function Card({ label, value, sub, icon: Icon, index, tone }: { label: string; v
         <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-card-beige-muted-foreground">{label}</p>
         <Icon className="h-4 w-4 shrink-0 text-primary" />
       </div>
-      <p className={`mt-2 text-[22px] font-bold tabular-nums leading-tight ${tone === "good" ? "text-[#16a97d]" : tone === "bad" ? "text-[#e5484d]" : "text-foreground"}`}>{value}</p>
+      <p className={`mt-2 text-[22px] font-bold tabular-nums leading-tight ${tone === "good" ? "text-success" : tone === "bad" ? "text-destructive" : "text-foreground"}`}>{value}</p>
       {sub ? <p className="mt-1 text-[11px] text-card-beige-muted-foreground">{sub}</p> : null}
     </motion.div>
   );
@@ -137,7 +137,7 @@ export function PerformanceView({ data, team, months, today }: { data: PerfData;
                             <span className="font-semibold text-foreground">{pctText(r.creditPct)}</span>
                           </div>
                           <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/10">
-                            <div className={`h-full rounded-full ${r.creditPct !== null && r.creditPct >= 100 ? "bg-[#16a97d]" : "bg-primary"}`} style={{ width: `${Math.min(r.creditPct ?? 0, 100)}%` }} />
+                            <div className={`h-full rounded-full ${r.creditPct !== null && r.creditPct >= 100 ? "bg-success" : "bg-primary"}`} style={{ width: `${Math.min(r.creditPct ?? 0, 100)}%` }} />
                           </div>
                         </div>
                       ) : (

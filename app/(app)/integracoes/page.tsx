@@ -74,7 +74,7 @@ function Header() {
         </p>
       </div>
 
-      <Button variant="outline" size="lg" nativeButton={false} render={<Link href="/integracoes/historico" />}>
+      <Button size="lg" nativeButton={false} render={<Link href="/integracoes/historico" />}>
         <History className="h-4 w-4" />
         Histórico de sincronização
       </Button>

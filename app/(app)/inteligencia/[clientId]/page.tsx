@@ -46,7 +46,7 @@ export default async function ClienteInteligenciaPage({
         </div>
         <div className="flex flex-wrap gap-2">
           <BackLink href="/inteligencia" label="Central de Inteligência" />
-          <Button variant="outline" nativeButton={false} render={<Link href={`/clientes/${client.id}`} />}>
+          <Button nativeButton={false} render={<Link href={`/clientes/${client.id}`} />}>
             <UserRound className="h-4 w-4" />
             Perfil completo do cliente
           </Button>

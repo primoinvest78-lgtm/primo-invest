@@ -23,11 +23,11 @@ const NONE = "none";
 const ESTIMATE_NOTE = "Valores estimados para conversa. Prevalecem as condições, taxas e índices da administradora no contrato.";
 
 const STATUS_TONE: Record<ProposalStatus, string> = {
-  draft: "bg-muted text-foreground",
-  sent: "bg-[#3b82c4]/15 text-foreground",
-  accepted: "bg-[#16a97d]/15 text-foreground",
-  rejected: "bg-[#e5484d]/12 text-foreground",
-  cancelled: "bg-muted text-card-beige-muted-foreground",
+  draft: "bg-secondary/10 text-foreground",
+  sent: "bg-accent/15 text-foreground",
+  accepted: "bg-success/15 text-foreground",
+  rejected: "bg-destructive/12 text-foreground",
+  cancelled: "bg-secondary/10 text-foreground/70",
 };
 
 function num(v: string): number {
@@ -141,12 +141,12 @@ function SimulateDialog({
             <Field label="Observações" wide><Textarea id="sim-obs" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={2000} /></Field>
           </div>
 
-          <div className={`rounded-xl border p-4 ${sim ? "border-primary/50 bg-primary/[0.07]" : "border-dashed border-border"}`} role="status">
+          <div className={`rounded-xl p-4 ${sim ? "block-navy-3d" : "border border-dashed border-border"}`} role="status">
             {sim ? (
               <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
                 <div className="col-span-2 sm:col-span-4">
-                  <p className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">Parcela estimada</p>
-                  <p className="text-[26px] font-bold tabular-nums text-foreground">{formatCurrencyBRL(sim.installment)}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Parcela estimada</p>
+                  <p className="font-heading text-[28px] font-bold tabular-nums text-secondary-foreground">{formatCurrencyBRL(sim.installment)}</p>
                 </div>
                 <Mini label="Fundo comum" value={formatCurrencyBRL(sim.commonFundMonthly)} />
                 <Mini label="Taxa de adm." value={formatCurrencyBRL(sim.adminFeeMonthly)} />
@@ -171,11 +171,12 @@ function SimulateDialog({
   );
 }
 
+/** Valor dentro do quadro azul-marinho do resultado. */
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">{label}</p>
-      <p className="font-semibold tabular-nums text-foreground">{value}</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-primary/90">{label}</p>
+      <p className="font-semibold tabular-nums text-secondary-foreground">{value}</p>
     </div>
   );
 }

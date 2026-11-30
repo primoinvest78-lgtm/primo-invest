@@ -55,7 +55,7 @@ export default async function RelatoriosPage() {
             <Plus className="h-4 w-4" />
             Novo relatório
           </Button>
-          <Button variant="outline" size="lg" nativeButton={false} render={<Link href="/relatorios/historico" />}>
+          <Button size="lg" nativeButton={false} render={<Link href="/relatorios/historico" />}>
             <History className="h-4 w-4" />
             Histórico
           </Button>

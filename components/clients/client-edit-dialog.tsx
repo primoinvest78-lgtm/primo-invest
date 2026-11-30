@@ -105,7 +105,7 @@ export function ClientEditDialog({
         }
       }}
     >
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+      <DialogTrigger render={<Button size="sm" className="font-semibold shadow-md shadow-primary/30 transition-all hover:-translate-y-0.5" />}>
         <Pencil className="h-3.5 w-3.5" />
         Editar cadastro
       </DialogTrigger>

@@ -56,15 +56,15 @@ function Header() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="lg" nativeButton={false} render={<Link href="/leads" />}>
+        <Button size="lg" nativeButton={false} render={<Link href="/leads" />}>
           <MessageSquareText className="h-4 w-4" />
           Leads
         </Button>
-        <Button variant="outline" size="lg" nativeButton={false} render={<Link href="/oportunidades" />}>
+        <Button size="lg" nativeButton={false} render={<Link href="/oportunidades" />}>
           <TrendingUp className="h-4 w-4" />
           Oportunidades
         </Button>
-        <Button variant="outline" size="lg" nativeButton={false} render={<Link href="/clientes" />}>
+        <Button size="lg" nativeButton={false} render={<Link href="/clientes" />}>
           <Users className="h-4 w-4" />
           Clientes
         </Button>

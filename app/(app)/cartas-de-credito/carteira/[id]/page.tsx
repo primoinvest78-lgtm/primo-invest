@@ -40,7 +40,7 @@ import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 const ACTION_PRIMARY =
   "inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5";
 const ACTION_SECONDARY =
-  "inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-secondary-foreground transition-colors hover:border-primary hover:bg-white/15";
+  "inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-card transition-all hover:-translate-y-0.5 hover:bg-primary/90";
 
 export default async function CartaDetailPage({
   params,

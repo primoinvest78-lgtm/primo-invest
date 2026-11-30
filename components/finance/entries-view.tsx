@@ -152,8 +152,8 @@ function EntryFormDialog({
                     "rounded-xl border px-3 py-2.5 text-sm font-bold transition-all",
                     kind === k
                       ? k === "income"
-                        ? "border-[#16a97d] bg-[#16a97d]/15 text-foreground"
-                        : "border-[#e5484d] bg-[#e5484d]/12 text-foreground"
+                        ? "border-success bg-success/15 text-foreground"
+                        : "border-destructive bg-destructive/12 text-foreground"
                       : "border-border text-card-beige-muted-foreground hover:border-primary/50",
                   ].join(" ")}
                 >
@@ -450,7 +450,7 @@ export function EntriesView({
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
         <p className="text-sm text-card-beige-muted-foreground">
           {rows.length} {rows.length === 1 ? "lançamento" : "lançamentos"} · saldo da lista{" "}
-          <strong className={total >= 0 ? "text-[#16a97d]" : "text-[#e5484d]"}>{formatCurrencyBRL(total)}</strong>
+          <strong className={total >= 0 ? "text-success" : "text-destructive"}>{formatCurrencyBRL(total)}</strong>
         </p>
       </div>
 
@@ -470,7 +470,7 @@ export function EntriesView({
                 transition={{ duration: 0.25, delay: Math.min(i * 0.02, 0.3) }}
                 className={[
                   "card-premium flex flex-col gap-3 rounded-2xl border-l-4 p-4 transition-all duration-200 hover:-translate-y-0.5 md:flex-row md:items-center md:justify-between",
-                  e.status === "cancelled" ? "border-l-border opacity-70" : e.kind === "income" ? "border-l-[#16a97d]" : "border-l-[#e5484d]",
+                  e.status === "cancelled" ? "border-l-border opacity-70" : e.kind === "income" ? "border-l-success" : "border-l-destructive",
                 ].join(" ")}
               >
                 <div className="min-w-0">
@@ -487,7 +487,7 @@ export function EntriesView({
                   {e.status === "cancelled" && e.cancelReason ? <p className="mt-0.5 text-xs text-card-beige-muted-foreground">Motivo: {e.cancelReason}</p> : null}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5 md:justify-end">
-                  <span className={`mr-2 text-base font-bold tabular-nums ${e.status === "cancelled" ? "text-card-beige-muted-foreground line-through" : e.kind === "income" ? "text-[#16a97d]" : "text-[#e5484d]"}`}>
+                  <span className={`mr-2 text-base font-bold tabular-nums ${e.status === "cancelled" ? "text-card-beige-muted-foreground line-through" : e.kind === "income" ? "text-success" : "text-destructive"}`}>
                     {e.kind === "income" ? "+" : "−"} {formatCurrencyBRL(e.status === "settled" ? e.settledAmount ?? e.amount : e.amount)}
                   </span>
                   {canWrite && e.status === "planned" ? (

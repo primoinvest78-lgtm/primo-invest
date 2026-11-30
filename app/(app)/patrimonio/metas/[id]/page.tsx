@@ -95,7 +95,7 @@ export default async function GoalDetailPage({
           <BackLink href="/patrimonio/metas" label="Voltar a Metas" />
           <div className="flex items-center gap-3">
             <GoalStatusBadge status={status} />
-            <div className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1">
+            <div className="flex items-center gap-2 rounded-lg bg-primary px-2 py-1 shadow-card [&_button]:text-primary-foreground [&_button:hover]:opacity-80">
               <GoalEditDialog goal={goal} clients={clients.map((c) => ({ id: c.id, fullName: c.fullName }))} />
               <GoalDeleteDialog goal={goal} />
             </div>

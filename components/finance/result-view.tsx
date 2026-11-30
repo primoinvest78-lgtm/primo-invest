@@ -177,7 +177,7 @@ export function ResultView({
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-card-beige-muted-foreground">Margem do ano</p>
             <Percent className="h-4 w-4 shrink-0 text-primary" />
           </div>
-          <p className={`mt-2 text-[22px] font-bold tabular-nums leading-tight ${st.sumMargin !== null && st.sumMargin < 0 ? "text-[#e5484d]" : "text-foreground"}`}>{pct(st.sumMargin)}</p>
+          <p className={`mt-2 text-[22px] font-bold tabular-nums leading-tight ${st.sumMargin !== null && st.sumMargin < 0 ? "text-destructive" : "text-foreground"}`}>{pct(st.sumMargin)}</p>
           <p className="mt-1 text-[11px] text-card-beige-muted-foreground">resultado ÷ receitas</p>
         </motion.div>
         <KpiCard index={4} label={flow.length ? `Caixa no fim de ${flow[flow.length - 1].label}` : "Caixa"} value={lastClosing} icon={Landmark} sub="todas as contas" />
@@ -287,10 +287,10 @@ export function ResultView({
                   <tr key={f.key} className="border-b border-border/60 transition-colors hover:bg-primary/5">
                     <td className="py-2 pr-3 font-semibold text-foreground">{f.label}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{formatCurrencyBRL(f.opening)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums text-[#16a97d]">{money(f.income)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums text-[#e5484d]">{money(f.expense)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-success">{money(f.income)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-destructive">{money(f.expense)}</td>
                     {showNewAccounts ? <td className="py-2 pr-3 text-right tabular-nums">{money(f.newAccounts)}</td> : null}
-                    <td className={`py-2 text-right font-bold tabular-nums ${f.closing < 0 ? "text-[#e5484d]" : "text-foreground"}`}>{formatCurrencyBRL(f.closing)}</td>
+                    <td className={`py-2 text-right font-bold tabular-nums ${f.closing < 0 ? "text-destructive" : "text-foreground"}`}>{formatCurrencyBRL(f.closing)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -324,7 +324,7 @@ function StatementRow({ row }: { row: ResultRow }) {
 }
 
 function TotalRow({ label, values, total, tone, strong }: { label: string; values: number[]; total: number; tone?: "income" | "expense"; strong?: boolean }) {
-  const color = (v: number) => (tone === "income" ? "text-[#16a97d]" : tone === "expense" ? "text-[#e5484d]" : v < 0 ? "text-[#e5484d]" : "text-foreground");
+  const color = (v: number) => (tone === "income" ? "text-success" : tone === "expense" ? "text-destructive" : v < 0 ? "text-destructive" : "text-foreground");
   return (
     <tr className={strong ? "border-y-2 border-primary/50 bg-primary/10" : "border-b border-border"}>
       <td className={`sticky left-0 z-10 py-2 pr-3 font-bold text-foreground ${strong ? "bg-[color-mix(in_oklab,var(--card),var(--primary)_10%)]" : "bg-card"}`}>{label}</td>

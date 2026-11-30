@@ -94,12 +94,12 @@ export function RiskEvaluationDialog({ clientId, label = "Nova avaliação de pe
                 ))}
               </div>
             </div>
-            <div className={`rounded-xl border p-3 ${result ? "border-primary/50 bg-primary/10" : "border-dashed border-border"}`} role="status">
+            <div className={`rounded-xl p-3 ${result ? "block-navy-3d" : "border border-dashed border-border"}`} role="status">
               {result ? (
                 <>
-                  <p className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">Resultado</p>
-                  <p className="text-h2 font-bold text-foreground">{result.profile}</p>
-                  <p className="text-xs text-card-beige-muted-foreground">Nota {result.score} de 100 · {result.horizon}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Resultado</p>
+                  <p className="font-heading text-h2 font-bold text-secondary-foreground">{result.profile}</p>
+                  <p className="text-xs text-secondary-foreground/80">Nota {result.score} de 100 · {result.horizon}</p>
                 </>
               ) : (
                 <p className="text-xs text-card-beige-muted-foreground">O resultado aparece quando todas as {SUITABILITY_QUESTIONS.length} perguntas forem respondidas (faltam {missing.length}).</p>

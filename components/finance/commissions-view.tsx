@@ -31,10 +31,10 @@ import { Empty, KpiCard, kfmt, NAVY, Slicer, TICK, TOOLTIP, Visual } from "./fin
 const NONE = "none";
 const VIEW_TONE: Record<CommissionView, string> = {
   pending: "bg-warning/15 text-foreground",
-  approved: "bg-[#3b82c4]/15 text-foreground",
-  paid: "bg-[#16a97d]/15 text-foreground",
-  reversed: "bg-[#e5484d]/12 text-foreground",
-  cancelled: "bg-muted text-card-beige-muted-foreground",
+  approved: "bg-accent/15 text-foreground",
+  paid: "bg-success/15 text-foreground",
+  reversed: "bg-destructive/12 text-foreground",
+  cancelled: "bg-secondary/10 text-foreground/70",
 };
 
 function ApproveDialog({ c, accounts, today }: { c: Commission; accounts: FinanceAccount[]; today: string }) {
@@ -281,8 +281,8 @@ export function CommissionsView({
                 <Tooltip contentStyle={TOOLTIP} formatter={(v, n) => [formatCurrencyBRL(Number(v)), n === "pending" ? "A aprovar" : n === "approved" ? "A pagar" : "Pagas"]} />
                 <Legend formatter={(v) => (v === "pending" ? "A aprovar" : v === "approved" ? "A pagar" : "Pagas")} wrapperStyle={{ fontSize: 11 }} />
                 <Bar dataKey="paid" stackId="a" fill="#16a97d" maxBarSize={28} />
-                <Bar dataKey="approved" stackId="a" fill="#3b82c4" maxBarSize={28} />
-                <Bar dataKey="pending" stackId="a" fill="#f2a33a" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="approved" stackId="a" fill="var(--accent)" maxBarSize={28} />
+                <Bar dataKey="pending" stackId="a" fill="var(--warning)" radius={[4, 4, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer>
           </div>

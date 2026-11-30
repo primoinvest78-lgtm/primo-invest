@@ -88,7 +88,7 @@ export default async function AccountDetailPage({
             <Badge variant={account.status === "active" ? "default" : "outline"}>
               {account.status === "active" ? "Ativa" : "Inativa"}
             </Badge>
-            <div className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1">
+            <div className="flex items-center gap-2 rounded-lg bg-primary px-2 py-1 shadow-card [&_button]:text-primary-foreground [&_button:hover]:opacity-80">
               <AccountEditDialog account={account} clients={clients.map((c) => ({ id: c.id, fullName: c.fullName }))} />
               <AccountDeleteDialog account={account} />
             </div>

@@ -51,13 +51,13 @@ export function ShareDocument({
 
       {content.highlights.length > 0 ? (
         <section className="mt-6">
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0f8a66]">
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] text-success">
             {mode === "resumido" ? "Resumo" : "Destaques"}
           </h2>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {content.highlights.map((h) => (
-              <div key={h.label} className="rounded-lg border border-[#d9e0ea] px-3 py-2">
-                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#55627a]">{h.label}</p>
+              <div key={h.label} className="rounded-lg border border-border px-3 py-2">
+                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{h.label}</p>
                 <p className="mt-0.5 text-[15px] font-bold tabular-nums">{m(h.value)}</p>
               </div>
             ))}
@@ -70,12 +70,12 @@ export function ShareDocument({
         if (!hasBody) return null;
         return (
           <section key={`${section.title}-${i}`} className="mt-6">
-            <h2 className="border-b border-[#d9e0ea] pb-1 text-[13px] font-bold">{section.title}</h2>
+            <h2 className="border-b border-border pb-1 text-[13px] font-bold">{section.title}</h2>
             {section.lines?.length ? (
               <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
                 {section.lines.map((l) => (
-                  <div key={l.label} className="flex justify-between gap-3 border-b border-dashed border-[#e6ebf2] py-1">
-                    <dt className="text-[#55627a]">{l.label}</dt>
+                  <div key={l.label} className="flex justify-between gap-3 border-b border-dashed border-border py-1">
+                    <dt className="text-muted-foreground">{l.label}</dt>
                     <dd className="text-right font-semibold tabular-nums">{m(l.value)}</dd>
                   </div>
                 ))}
@@ -83,13 +83,13 @@ export function ShareDocument({
             ) : null}
             {section.table ? (
               section.table.rows.length === 0 ? (
-                <p className="mt-2 text-[#55627a]">Nenhum registro.</p>
+                <p className="mt-2 text-muted-foreground">Nenhum registro.</p>
               ) : (
                 <table className="mt-2 w-full border-collapse text-left">
                   <thead>
-                    <tr className="bg-[#eef2f7]">
+                    <tr className="bg-muted">
                       {section.table.columns.map((c) => (
-                        <th key={c} className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#55627a]">
+                        <th key={c} className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
                           {c}
                         </th>
                       ))}
@@ -97,7 +97,7 @@ export function ShareDocument({
                   </thead>
                   <tbody>
                     {section.table.rows.map((row, r) => (
-                      <tr key={r} className="border-b border-[#e6ebf2]">
+                      <tr key={r} className="border-b border-border">
                         {row.map((cell, c) => (
                           <td key={c} className="px-2 py-1.5 tabular-nums">
                             {m(cell)}
@@ -109,12 +109,12 @@ export function ShareDocument({
                 </table>
               )
             ) : null}
-            {section.note ? <p className="mt-2 text-[12px] text-[#55627a]">{m(section.note)}</p> : null}
+            {section.note ? <p className="mt-2 text-[12px] text-muted-foreground">{m(section.note)}</p> : null}
           </section>
         );
       })}
 
-      <footer className="mt-8 border-t border-[#d9e0ea] pt-3 text-[11px] text-[#55627a]">
+      <footer className="mt-8 border-t border-border pt-3 text-[11px] text-muted-foreground">
         Documento gerado pela Primo Invest{senderName ? ` por ${m(senderName)}` : ""} em{" "}
         {formatDateTimeBR(new Date().toISOString())}. Uso restrito ao destinatário. Documentos pessoais aparecem
         mascarados.

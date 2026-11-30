@@ -49,8 +49,8 @@ import {
 export const NAVY = "#101b3d";
 const MINT = "var(--primary)";
 export const INCOME = "#16a97d";
-export const EXPENSE = "#e5484d";
-const SERIES = ["#2ecc9b", "#101b3d", "#3b82c4", "#f2a33a", "#8b5cf6", "#16a97d", "#e5484d", "#64748b", "#0ea5a4", "#c0841a"];
+export const EXPENSE = "var(--destructive)";
+const SERIES = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-5)", "var(--warning)", "var(--success)", "var(--info)", "var(--destructive)", "var(--accent)", "var(--chart-4)"];
 export const TICK = { fill: "var(--card-beige-muted-foreground)", fontSize: 11 };
 export const TOOLTIP = { borderRadius: 12, border: "1px solid var(--border)", background: "var(--card)", color: "var(--foreground)", fontSize: 12 };
 
@@ -100,7 +100,7 @@ export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Ico
   index: number;
   sub?: string;
 }) {
-  const color = tone === "income" ? "text-[#16a97d]" : tone === "expense" ? "text-[#e5484d]" : tone === "warning" ? "text-warning" : "text-foreground";
+  const color = tone === "income" ? "text-success" : tone === "expense" ? "text-destructive" : tone === "warning" ? "text-warning" : "text-foreground";
   const good = delta === null || delta === undefined ? null : deltaGoodWhenUp ? delta >= 0 : delta <= 0;
   return (
     <motion.div
@@ -122,7 +122,7 @@ export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Ico
           delta === null ? (
             <span className="text-card-beige-muted-foreground">sem base anterior</span>
           ) : (
-            <span className={good ? "font-semibold text-[#16a97d]" : "font-semibold text-[#e5484d]"}>
+            <span className={good ? "font-semibold text-success" : "font-semibold text-destructive"}>
               {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toLocaleString("pt-BR")}% vs. período anterior
             </span>
           )
@@ -396,7 +396,7 @@ export function FinanceDashboard({ accounts, entries, today }: { accounts: Finan
                 <Tooltip contentStyle={TOOLTIP} formatter={(v, n) => [formatCurrencyBRL(Number(v)), n === "previsto" ? "Previsto (em aberto)" : "Realizado"]} />
                 <Legend formatter={(v) => (v === "previsto" ? "Previsto (em aberto)" : "Realizado")} wrapperStyle={{ fontSize: 11 }} />
                 <ReferenceLine y={0} stroke="var(--border)" />
-                <Bar dataKey="previsto" fill="#94a3b8" radius={[4, 4, 0, 0]} maxBarSize={20} />
+                <Bar dataKey="previsto" fill="var(--chart-2)" radius={[4, 4, 0, 0]} maxBarSize={20} />
                 <Bar dataKey="realizado" fill={MINT} radius={[4, 4, 0, 0]} maxBarSize={20} />
               </BarChart>
             </ResponsiveContainer>
@@ -480,7 +480,7 @@ function Table({ rows, empty }: { rows: { id: string; date: string; kind: Financ
                 <span className="block text-[11px] text-card-beige-muted-foreground">{r.sub}</span>
               </td>
               <td className="py-2 pr-3 text-xs">{KIND_LABEL[r.kind]}</td>
-              <td className={`py-2 text-right font-semibold tabular-nums ${r.kind === "income" ? "text-[#16a97d]" : "text-[#e5484d]"}`}>
+              <td className={`py-2 text-right font-semibold tabular-nums ${r.kind === "income" ? "text-success" : "text-destructive"}`}>
                 {r.kind === "income" ? "+" : "−"} {formatCurrencyBRL(r.value)}
               </td>
             </tr>

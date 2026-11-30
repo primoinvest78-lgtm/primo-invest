@@ -87,7 +87,7 @@ export function CategoriesView({ categories, canWrite }: { categories: FinanceCa
           transition={{ duration: 0.35, delay: i * 0.06 }}
           className="card-premium rounded-2xl p-5"
         >
-          <h3 className={`text-h2 font-bold ${k === "income" ? "text-[#16a97d]" : "text-[#e5484d]"}`}>{k === "income" ? "Receitas" : "Despesas"}</h3>
+          <h3 className={`text-h2 font-bold ${k === "income" ? "text-success" : "text-destructive"}`}>{k === "income" ? "Receitas" : "Despesas"}</h3>
           <ul className="mt-3 space-y-2">
             {categories.filter((c) => c.kind === k).map((c) => <CategoryRow key={c.id} c={c} canWrite={canWrite} />)}
           </ul>
