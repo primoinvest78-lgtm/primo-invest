@@ -175,3 +175,65 @@ export async function getPortalAccessList(organizationId: string): Promise<Porta
   }
   return [...byClient.values()].sort((a, b) => a.clientName.localeCompare(b.clientName, "pt-BR"));
 }
+
+/* ── Etapa 7b: pendências e envios de documentos pelo cliente ─────── */
+
+export type PortalRequest = { id: string; title: string; description: string | null; dueDate: string | null; status: string; category: string | null };
+export type PortalSubmission = {
+  id: string; title: string; fileName: string; status: "pending" | "accepted" | "rejected"; reviewNote: string | null;
+  createdAt: string; requestId: string | null; contractId: string | null;
+};
+
+/** Pasta onde o cliente logado pode gravar ("<instituição>/portal/<cliente>/"); null sem acesso ativo. */
+export async function getPortalUploadPrefix(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_upload_prefix");
+  if (error) return null;
+  return (data as string | null) ?? null;
+}
+
+export async function getPortalRequests(): Promise<PortalRequest[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_document_requests");
+  if (error) return [];
+  return ((data ?? []) as { id: string; title: string; description: string | null; due_date: string | null; status: string; category: string | null }[]).map((r) => ({
+    id: r.id, title: r.title, description: r.description, dueDate: r.due_date, status: r.status, category: r.category,
+  }));
+}
+
+export async function getPortalSubmissions(): Promise<PortalSubmission[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_my_submissions");
+  if (error) return [];
+  return ((data ?? []) as { id: string; title: string; file_name: string; status: PortalSubmission["status"]; review_note: string | null; created_at: string; request_id: string | null; contract_id: string | null }[]).map((s) => ({
+    id: s.id, title: s.title, fileName: s.file_name, status: s.status, reviewNote: s.review_note, createdAt: s.created_at,
+    requestId: s.request_id, contractId: s.contract_id,
+  }));
+}
+
+/* Visão da equipe: envios dos clientes para conferir. */
+export type StaffSubmission = PortalSubmission & { clientId: string; clientName: string; fileSize: number | null; mimeType: string | null; reviewedAt: string | null };
+
+export async function getClientSubmissions(organizationId: string): Promise<StaffSubmission[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("client_document_submissions")
+    .select("id, client_id, contract_id, request_id, title, file_name, mime_type, file_size, status, review_note, reviewed_at, created_at")
+    .eq("organization_id", organizationId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  // Sem a migração aplicada a tabela não existe: a tela segue sem a seção.
+  if (error) return [];
+  const rows = (data ?? []) as { id: string; client_id: string; contract_id: string | null; request_id: string | null; title: string; file_name: string; mime_type: string | null; file_size: number | null; status: PortalSubmission["status"]; review_note: string | null; reviewed_at: string | null; created_at: string }[];
+  const ids = [...new Set(rows.map((r) => r.client_id))];
+  const names = new Map<string, string>();
+  if (ids.length) {
+    const { data: cl } = await supabase.from("clients").select("id, full_name").in("id", ids);
+    for (const c of (cl ?? []) as { id: string; full_name: string }[]) names.set(c.id, c.full_name);
+  }
+  return rows.map((r) => ({
+    id: r.id, title: r.title, fileName: r.file_name, status: r.status, reviewNote: r.review_note, createdAt: r.created_at,
+    requestId: r.request_id, contractId: r.contract_id, clientId: r.client_id, clientName: names.get(r.client_id) ?? "Cliente",
+    fileSize: r.file_size === null ? null : Number(r.file_size), mimeType: r.mime_type, reviewedAt: r.reviewed_at,
+  }));
+}

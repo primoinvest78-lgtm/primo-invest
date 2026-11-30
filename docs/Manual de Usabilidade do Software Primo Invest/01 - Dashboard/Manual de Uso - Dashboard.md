@@ -122,6 +122,24 @@ Mostra uma saudação de acordo com o horário de Brasília — *"Bom dia"* até
 
 À direita aparece o indicador **Ambiente: Produção** (indicador, não botão).
 
+### 4.3.1 Quadro "Meu dia" — as suas prioridades
+
+Logo abaixo do resumo fica o quadro azul-marinho **Meu dia**. Ele junta, numa lista só, **o que é seu** e precisa de ação hoje — do mais urgente ao menos urgente. Cada linha diz **o que é**, **o motivo** (por exemplo, *"Atrasada há 3 dias"* ou *"Enviada há 9 dias sem resposta"*) e, ao clicar, leva direto à tela de origem.
+
+Entra na lista:
+
+- **Tarefas** suas vencidas ou que vencem hoje;
+- **Parcelas de clientes** vencidas das operações de que você é o responsável (operações sem responsável aparecem para **Administrador** e **Gestor**);
+- **Propostas** enviadas há **7 dias ou mais** sem resposta;
+- **Oportunidades** suas com a previsão de fechamento vencida, ou paradas há **14 dias**;
+- **Leads** novos seus há **2 dias** sem contato;
+- **Clientes** seus sem nenhum contato há **60 dias**;
+- **Perfis de risco** vencidos dos seus clientes.
+
+Atraso e valor colocam o item mais acima; itens muito urgentes aparecem com o ícone de alerta em vermelho. As etiquetas verdes no alto mostram quantos itens há de cada tipo. São mostradas as **12 mais urgentes**; o total aparece no título. O link **"Como a lista é montada?"** mostra essas regras na própria tela. **Nenhuma inteligência artificial é usada** — são regras fixas.
+
+Quando não há nada, o quadro mostra **"Tudo em dia"**.
+
 ### 4.4 Cartão "Treinamento da roleta de sorteio"
 
 Logo abaixo do resumo aparece um cartão com o título **"Treinamento da roleta de sorteio"**. O botão verde **"Abrir treinamento da roleta"** leva à área de treinamento, onde você faz um sorteio completo com um grupo fictício — nada é gravado. É o jeito mais rápido de conhecer a roleta.
@@ -264,5 +282,7 @@ O cartão conta todos os clientes cadastrados na Primo Invest. Confira a lista c
 ## 7. Situação atual desta versão (resumo)
 
 Desde 29/11/2026 todos os botões e campos do Dashboard funcionam: a **busca geral** abre a página Busca, os **botões de período** filtram a evolução do patrimônio, e **"Produção"** / **"Ambiente: Produção"** são indicadores (sem setinha de menu, porque não há o que escolher).
+
+Desde 30/11/2026 o Dashboard tem o quadro **Meu dia** (seção 4.3.1), com as prioridades de cada pessoa.
 
 Todos os cartões, quadros e botões descritos neste manual funcionam com os dados reais do sistema.

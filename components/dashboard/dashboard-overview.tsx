@@ -45,6 +45,8 @@ const DASHBOARD_ICONS: Record<DashboardIconKey, LucideIcon> = {
 
 import { AllocationChart } from "./allocation-chart";
 import { CommandCenter } from "./command-center";
+import { MyDay } from "./my-day";
+import type { MyDayData } from "@/lib/data/my-day";
 import { GoalsSummary } from "./goals-summary";
 import { KpiCard } from "./kpi-card";
 import { PipelineSummary } from "./pipeline-summary";
@@ -59,7 +61,7 @@ const periods = [
   { label: "12 meses", months: 12 },
 ];
 
-export function DashboardOverview({ data, command }: { data: DashboardData; command: CommandCenterData }) {
+export function DashboardOverview({ data, command, myDay = null }: { data: DashboardData; command: CommandCenterData; myDay?: MyDayData | null }) {
   const [selectedPeriod, setSelectedPeriod] = useState("12 meses");
 
   const months = periods.find((p) => p.label === selectedPeriod)?.months ?? 12;
@@ -132,6 +134,9 @@ export function DashboardOverview({ data, command }: { data: DashboardData; comm
           </div>
         </div>
       </section>
+
+      {/* MEU DIA — prioridades pessoais (Etapa 7a) */}
+      {myDay ? <MyDay data={myDay} firstName={data.greetingName} /> : null}
 
       {/* TREINAMENTO DA ROLETA — acesso direto na fase de apresentação aos sócios */}
       <motion.section

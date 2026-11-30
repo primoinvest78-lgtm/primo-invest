@@ -1,12 +1,14 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { getPortalLetters } from "@/lib/data/client-portal";
+import { PortalRequests } from "@/components/client-portal/portal-requests";
+import { getPortalLetters, getPortalRequests, getPortalSubmissions, getPortalUploadPrefix } from "@/lib/data/client-portal";
+import { todayInBrasilia } from "@/lib/utils/date-br";
 import { STATEMENT_SOURCE_LABEL, labelOf } from "@/lib/utils/credit-letter-labels";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 
 export default async function ClientePage() {
-  const letters = await getPortalLetters();
+  const [letters, requests, submissions, prefix] = await Promise.all([getPortalLetters(), getPortalRequests(), getPortalSubmissions(), getPortalUploadPrefix()]);
 
   return (
     <>
@@ -55,6 +57,8 @@ export default async function ClientePage() {
           ))}
         </ul>
       )}
+
+      <PortalRequests prefix={prefix} requests={requests} submissions={submissions} today={todayInBrasilia()} />
     </>
   );
 }

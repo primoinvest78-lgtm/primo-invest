@@ -81,3 +81,43 @@ export async function getPortalDocumentUrl(documentId: string): Promise<{ ok: tr
   if (urlError || !data) return { ok: false, error: "Não foi possível abrir o documento." };
   return { ok: true, url: data.signedUrl };
 }
+
+/* ── Etapa 7b: envio de documentos pelo cliente e conferência ────── */
+
+/** O cliente registra o arquivo que acabou de subir para a pasta dele (o banco confere tudo). */
+export async function submitPortalDocument(input: {
+  storagePath: string; title: string; fileName: string; mimeType: string | null; fileSize: number; requestId: string | null; contractId: string | null;
+}): Promise<Result> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("portal_submit_document", {
+    p: {
+      storage_path: input.storagePath, title: input.title, file_name: input.fileName, mime_type: input.mimeType,
+      file_size: input.fileSize, request_id: input.requestId, contract_id: input.contractId,
+    },
+  });
+  if (error) return { ok: false, error: friendly(error, "Não foi possível registrar o envio. Tente de novo.") };
+  revalidatePath("/cliente", "layout");
+  return { ok: true, message: "Documento enviado. A equipe vai conferir e você acompanha aqui." };
+}
+
+/** A equipe aceita (vira documento do Cofre, oculto ao cliente) ou recusa com motivo. */
+export async function reviewClientSubmission(id: string, accept: boolean, note: string): Promise<Result> {
+  await requireActiveMembership();
+  if (!accept && note.trim().length < 5) return { ok: false, error: "Explique ao cliente o motivo da recusa (mínimo 5 caracteres)." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("review_client_submission", { p_id: id, p_accept: accept, p_note: note.trim() || null, p_doc_type: null });
+  if (error) return { ok: false, error: friendly(error, "Não foi possível conferir o envio.") };
+  revalidatePath("/cartas-de-credito/area-do-cliente");
+  return { ok: true, message: accept ? "Envio aceito: o documento entrou no Cofre (oculto ao cliente até alguém liberar)." : "Envio recusado. O cliente vê o motivo e pode enviar de novo." };
+}
+
+/** Link temporário (60 s) para a equipe abrir o arquivo enviado pelo cliente. */
+export async function getSubmissionFileUrl(id: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  const { organizationId } = await requireActiveMembership();
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("client_document_submissions").select("storage_path").eq("id", id).eq("organization_id", organizationId).maybeSingle();
+  if (error || !data) return { ok: false, error: "Envio não encontrado." };
+  const { data: signed, error: urlError } = await supabase.storage.from("documents").createSignedUrl((data as { storage_path: string }).storage_path, 60);
+  if (urlError || !signed) return { ok: false, error: "Não foi possível abrir o arquivo." };
+  return { ok: true, url: signed.signedUrl };
+}

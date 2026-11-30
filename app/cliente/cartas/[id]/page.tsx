@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PortalDocumentButton } from "@/components/client-portal/portal-document-button";
+import { PortalUpload } from "@/components/client-portal/portal-upload";
 import { JourneySteps } from "@/components/credit-letters/contemplation/journey-steps";
 import { CREDIT_STATUS_LABEL } from "@/lib/consortium-engine/credit";
-import { getPortalDocuments, getPortalInstallments, getPortalLetters } from "@/lib/data/client-portal";
+import { getPortalDocuments, getPortalInstallments, getPortalLetters, getPortalUploadPrefix } from "@/lib/data/client-portal";
 import { installmentSummary, isInstallmentOverdue, PORTAL_INSTALLMENT_LABEL } from "@/lib/utils/client-portal";
 import { CREDIT_LETTER_DOC_TYPE_LABEL, TRANSFER_STATUS_FLOW_LABEL } from "@/lib/utils/credit-letter-documents";
 import { STATEMENT_SOURCE_LABEL, labelOf } from "@/lib/utils/credit-letter-labels";
@@ -24,7 +25,7 @@ export default async function ClienteCartaPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const letter = (await getPortalLetters()).find((l) => l.id === id);
   if (!letter) notFound();
-  const [installments, documents] = await Promise.all([getPortalInstallments(id), getPortalDocuments(id)]);
+  const [installments, documents, prefix] = await Promise.all([getPortalInstallments(id), getPortalDocuments(id), getPortalUploadPrefix()]);
   const today = todayInBrasilia();
   const summary = installmentSummary(installments, today);
 
@@ -135,6 +136,15 @@ export default async function ClienteCartaPage({ params }: { params: Promise<{ i
             ))}
           </ul>
         )}
+        {prefix ? (
+          <div className="border-t border-black/10 pt-4">
+            <p className="mb-2 text-sm font-bold text-foreground">Enviar um documento desta carta</p>
+            <PortalUpload prefix={prefix} contractId={letter.id} askTitle label="Escolher arquivo e enviar" />
+            <p className="mt-2 text-[11px] text-card-beige-muted-foreground">
+              Pedidos da equipe aparecem em <Link href="/cliente" className="font-semibold text-accent hover:underline">Minhas cartas → Pendências</Link>.
+            </p>
+          </div>
+        ) : null}
       </section>
     </>
   );

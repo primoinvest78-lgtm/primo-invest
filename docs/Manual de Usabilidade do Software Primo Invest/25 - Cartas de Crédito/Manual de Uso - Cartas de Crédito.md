@@ -266,6 +266,16 @@ O cliente entra com o próprio login e vê **só as cartas dele**, numa área se
 
 **O que o cliente vê:** administradora, grupo, cota e crédito; valores do último extrato **com a fonte e a data**; parcelas (pagas, em aberto, em atraso em vermelho e a próxima); as 8 etapas da contemplação com a origem; a etapa da transferência, quando houver; o crédito líquido, utilizado e saldo, quando houver; e **somente os documentos marcados "Liberar ao cliente"** (em Documentos), que abrem por link temporário.
 
+**Pendências e envio de documentos pelo cliente:** na entrada da Área do Cliente (**Minhas cartas**) aparece o quadro **Pendências e envio de documentos**, com as solicitações de documento abertas **para o cliente** (em **Documentos → Solicitações**, com responsável "Cliente"). Ele clica **Enviar este documento**, escolhe o arquivo (PDF, foto ou Word, até 20 MB) e pronto. Também pode usar **Enviar outro documento** (dizendo do que se trata) ou, dentro de uma carta, **Enviar um documento desta carta**. Em **Meus envios** ele acompanha cada envio: **Em conferência**, **Aceito** ou **Recusado** (com o motivo).
+
+**Conferência pela equipe:** cada envio avisa no sino o assessor do cliente (sem assessor, Administrador e Gestor). Em **Cartas de Crédito → Área do Cliente**, o quadro **Documentos enviados pelos clientes** mostra as abas **Para conferir** e **Conferidos**. Para cada envio:
+
+- **Abrir arquivo** — abre por link temporário;
+- **Aceitar** — o arquivo entra no **Cofre**, ligado ao cliente e à carta, **oculto ao cliente** até alguém marcar "Liberar ao cliente"; a solicitação fica **aprovada**;
+- **Recusar** — exige o motivo, que o cliente lê; a solicitação volta como **reprovada** e ele pode enviar de novo.
+
+O perfil **Visualizador** só consulta. Nada é apagado e tudo fica na auditoria. O cliente só grava na própria pasta de envio, não lê nem apaga arquivos da equipe, e um acesso suspenso não envia nada.
+
 **O que ele nunca vê:** outros clientes, observações internas, responsável, canal de origem, papel da Primo Invest, auditoria ou qualquer tela da equipe. O rodapé lembra que a administradora é a responsável pelo grupo e que nenhuma data de contemplação é garantida.
 
 ---

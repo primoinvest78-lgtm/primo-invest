@@ -1,12 +1,13 @@
 import { ClientAccessView } from "@/components/credit-letters/client-access/client-access-view";
+import { SubmissionsReview } from "@/components/credit-letters/client-access/submissions-review";
 import { BackLink } from "@/components/ui/back-link";
-import { getPortalAccessList } from "@/lib/data/client-portal";
+import { getClientSubmissions, getPortalAccessList } from "@/lib/data/client-portal";
 import { can, PERMISSION } from "@/lib/auth/permissions";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function AreaDoClientePage() {
-  const { organizationId, permissions } = await requireActiveMembership();
-  const rows = await getPortalAccessList(organizationId);
+  const { organizationId, permissions, role } = await requireActiveMembership();
+  const [rows, submissions] = await Promise.all([getPortalAccessList(organizationId), getClientSubmissions(organizationId)]);
   const canManage = can(permissions, PERMISSION.clientPortalWrite);
   const active = rows.filter((r) => r.access?.status === "ACTIVE").length;
 
@@ -26,6 +27,7 @@ export default async function AreaDoClientePage() {
       {!canManage ? (
         <p className="text-xs text-card-beige-muted-foreground">Só administrador ou gestor libera, suspende ou reativa o acesso.</p>
       ) : null}
+      <SubmissionsReview items={submissions} canReview={role !== "viewer"} />
       <ClientAccessView rows={rows} canManage={canManage} />
     </div>
   );
