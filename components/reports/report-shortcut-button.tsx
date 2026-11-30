@@ -22,7 +22,8 @@ export function ReportShortcutButton({
   institution = null,
   audience,
   label = "Gerar relatório",
-  variant = "outline",
+  // Verde-menta, como os demais botões de ação dos cabeçalhos (antes era contorno cinza sobre o azul-marinho).
+  variant = "default",
   size = "sm",
   className,
 }: {
@@ -39,7 +40,7 @@ export function ReportShortcutButton({
     <Button
       variant={variant}
       size={size}
-      className={className}
+      className={[variant === "default" ? "font-semibold shadow-md shadow-primary/30 transition-all hover:-translate-y-0.5" : "", className ?? ""].join(" ").trim() || undefined}
       nativeButton={false}
       render={
         <Link

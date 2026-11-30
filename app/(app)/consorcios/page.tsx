@@ -30,7 +30,6 @@ export default async function ConsorciosPage() {
           <ReportShortcutButton
             type="consorcios"
             label="Relatório de consórcios"
-            variant="secondary"
           />
           <Link
             href="/cartas-de-credito/carteira"
