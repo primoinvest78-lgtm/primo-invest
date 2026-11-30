@@ -1,4 +1,5 @@
-import { NewOperationWizard, type OpportunityOrigin } from "@/components/credit-letters/new-operation/new-operation-wizard";
+import { NewOperationWizard, type OpportunityOrigin, type ProposalOrigin } from "@/components/credit-letters/new-operation/new-operation-wizard";
+import { getProposal } from "@/lib/data/credit-proposals";
 import { BackLink } from "@/components/ui/back-link";
 import { getNewOperationOptions } from "@/lib/data/credit-letters";
 import { createClient } from "@/lib/supabase/server";
@@ -8,9 +9,9 @@ import { todayInBrasilia } from "@/lib/utils/date-br";
 export default async function NovaOperacaoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cliente?: string; oportunidade?: string }>;
+  searchParams: Promise<{ cliente?: string; oportunidade?: string; proposta?: string }>;
 }) {
-  const { cliente, oportunidade } = await searchParams;
+  const { cliente, oportunidade, proposta } = await searchParams;
   const { organizationId, role } = await requireActiveMembership();
 
   return (
@@ -32,7 +33,7 @@ export default async function NovaOperacaoPage({
           <p className="text-body-sm text-card-beige-muted-foreground">Seu perfil é somente leitura: não é possível cadastrar operações.</p>
         </div>
       ) : (
-        <NewOperationForm organizationId={organizationId} initialClientId={cliente ?? null} opportunityId={oportunidade ?? null} />
+        <NewOperationForm organizationId={organizationId} initialClientId={cliente ?? null} opportunityId={oportunidade ?? null} proposalId={proposta ?? null} />
       )}
     </div>
   );
@@ -63,15 +64,33 @@ async function NewOperationForm({
   organizationId,
   initialClientId,
   opportunityId,
+  proposalId,
 }: {
   organizationId: string;
   initialClientId: string | null;
   opportunityId: string | null;
+  proposalId: string | null;
 }) {
-  const [{ clients, administrators, team }, origin] = await Promise.all([
+  const [{ clients, administrators, team }, origin, proposal] = await Promise.all([
     getNewOperationOptions(organizationId),
     loadOpportunityOrigin(organizationId, opportunityId),
+    proposalId ? getProposal(organizationId, proposalId) : Promise.resolve(null),
   ]);
+  // Etapa 5a: só proposta ACEITA, sem operação, da mesma oportunidade.
+  const fromProposal: ProposalOrigin | null =
+    proposal && proposal.status === "accepted" && !proposal.contractId && (!origin || proposal.opportunityId === origin.id)
+      ? {
+          id: proposal.id,
+          number: proposal.number,
+          clientId: proposal.clientId,
+          administratorId: proposal.administratorId,
+          consortiumType: proposal.consortiumType,
+          creditAmount: proposal.creditAmount,
+          termMonths: proposal.termMonths,
+          installmentAmount: proposal.installmentAmount,
+          adjustmentIndex: proposal.adjustmentIndex,
+        }
+      : null;
   return (
     <NewOperationWizard
       clients={clients}
@@ -80,6 +99,7 @@ async function NewOperationForm({
       today={todayInBrasilia()}
       initialClientId={clients.some((c) => c.id === initialClientId) ? initialClientId : null}
       fromOpportunity={origin && clients.some((c) => c.id === origin.clientId) ? origin : null}
+      fromProposal={fromProposal}
     />
   );
 }

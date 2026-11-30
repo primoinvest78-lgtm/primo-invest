@@ -127,6 +127,32 @@ Uma faixa verde no topo da Nova Operação lembra de qual oportunidade a operaç
 
 Depois de criada, a ficha mostra o quadro **Operação criada a partir desta oportunidade**, com a administradora, o contrato, o crédito e a situação. Clique para abrir a carta. Uma mesma oportunidade pode gerar mais de uma operação (por exemplo, duas cotas).
 
+### 3.1.2 Propostas de carta de crédito (simulação)
+
+Logo abaixo do cabeçalho fica o quadro **Propostas de carta de crédito** (só aparece quando a oportunidade tem cliente).
+
+**Simular carta** (botão verde) abre o simulador: **tipo de consórcio**, **administradora** (ou *A definir*), **valor do crédito** (vem preenchido com o valor estimado da oportunidade), **prazo em meses**, **taxa de administração total (%)**, **fundo de reserva total (%)**, **seguro mensal (R$)**, **índice de reajuste**, **validade** e **observações**. Enquanto você digita, o quadro mostra:
+
+- a **parcela estimada** = crédito × (1 + taxa de administração % + fundo de reserva %) ÷ prazo + seguro mensal;
+- a divisão da parcela (fundo comum, taxa de administração, fundo de reserva e seguro);
+- o **total a pagar** e o **custo além do crédito** (em R$ e %).
+
+**Salvar como proposta** grava um **rascunho** com número próprio (**PRO-AAAA-NNNN**). A parcela e o total são recalculados pelo banco com a mesma conta.
+
+**Situações e botões de cada proposta:**
+
+| Situação | Botões |
+|---|---|
+| **Rascunho** | **Editar** (refaz a simulação), **Marcar como enviada**, **Cancelar** (com motivo), **Compartilhar** |
+| **Enviada** | **Cliente aceitou**, **Cliente recusou** (com motivo), **Cancelar** (com motivo), **Compartilhar** |
+| **Aceita** | **Criar operação de carta** (abre a Nova Operação já preenchida), **Compartilhar** — depois de criada, **Ver a operação criada** |
+| **Recusada / Cancelada** | só consulta, com o motivo |
+
+- **Compartilhar** manda a proposta por WhatsApp, Telegram, Gmail, Outlook ou PDF, já com o cliente como destinatário, e avisa que *os valores são estimados e prevalecem as condições da administradora*.
+- Depois de **enviada**, os valores não mudam: para mudar, cancele e faça outra simulação.
+- Uma proposta aceita vira **uma** operação só; a ficha da proposta passa a apontar para a carta.
+- **Nada é apagado.** Oportunidade que tem proposta não pode ser excluída — marque como perdida, se for o caso.
+
 ### 3.2 Botões de resultado
 
 Enquanto a oportunidade está aberta:
@@ -143,7 +169,7 @@ Mostra **Categoria**, **Produto**, **Origem**, **Prioridade**, **Probabilidade**
 Botões do quadro:
 
 - **Editar** (lápis) — abre **"Editar oportunidade"**, onde você altera produto, origem, prioridade, probabilidade (%), valor estimado, data prevista de fechamento e descrição. Clique em **Salvar**.
-- **Excluir** — pede confirmação na própria tela: **"Confirmar exclusão"** apaga a oportunidade e volta para a lista; **"Cancelar"** desiste.
+- **Excluir** — pede confirmação na própria tela: **"Confirmar exclusão"** apaga a oportunidade e volta para a lista; **"Cancelar"** desiste. Se a oportunidade tiver **propostas**, a exclusão é recusada com aviso (proposta faz parte do histórico).
 
 ### 3.4 Resumo do cliente
 

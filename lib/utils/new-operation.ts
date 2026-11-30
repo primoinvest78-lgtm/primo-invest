@@ -11,6 +11,8 @@ export type NewOperationForm = {
   clientId: string;
   /** Etapa 3c: oportunidade que originou a operação ("" = nenhuma). */
   originOpportunityId: string;
+  /** Etapa 5a: proposta aceita que originou a operação ("" = nenhuma). */
+  originProposalId: string;
   operationType: OperationType | "";
   originChannel: string;
   originDetails: string;
@@ -65,7 +67,7 @@ export type NewOperationForm = {
 
 export function emptyNewOperationForm(today: string): NewOperationForm {
   return {
-    clientId: "", originOpportunityId: "", operationType: "", originChannel: "", originDetails: "", primoRole: "TO_CONFIRM", primoRoleDetails: "",
+    clientId: "", originOpportunityId: "", originProposalId: "", operationType: "", originChannel: "", originDetails: "", primoRole: "TO_CONFIRM", primoRoleDetails: "",
     responsibleId: "", administratorId: "", contractNumber: "", consortiumType: "", category: "", assetDescription: "",
     regulationReference: "", informationSource: "", informationCheckedAt: today, groupNumber: "", quotaNumber: "",
     quotaIdentifier: "", creditAmount: "", installmentAmount: "", totalInstallments: "", paidInstallments: "0",
@@ -189,6 +191,7 @@ export function buildPayload(f: NewOperationForm) {
     primoRoleDetails: f.primoRoleDetails,
     responsibleId: f.responsibleId || null,
     originOpportunityId: f.originOpportunityId || null,
+    originProposalId: f.originProposalId || null,
     administratorId: f.administratorId,
     contractNumber: f.contractNumber,
     consortiumType: f.consortiumType,

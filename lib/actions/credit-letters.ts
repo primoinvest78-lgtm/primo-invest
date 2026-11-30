@@ -223,6 +223,8 @@ export type NewOperationPayload = {
   responsibleId: string | null;
   /** Etapa 3c: oportunidade de origem (a função marca como ganha se estiver aberta). */
   originOpportunityId?: string | null;
+  /** Etapa 5a: proposta aceita de origem (a função liga a proposta à operação). */
+  originProposalId?: string | null;
   administratorId: string;
   contractNumber: string;
   consortiumType: string;
@@ -300,6 +302,7 @@ export async function createCreditLetterOperation(input: NewOperationPayload): P
     primo_role_details: input.primoRoleDetails,
     responsible_id: input.responsibleId,
     origin_opportunity_id: input.originOpportunityId ?? null,
+    origin_proposal_id: input.originProposalId ?? null,
     administrator_id: input.administratorId,
     contract_number: input.contractNumber,
     consortium_type: input.consortiumType,

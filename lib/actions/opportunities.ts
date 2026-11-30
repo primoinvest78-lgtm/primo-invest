@@ -19,6 +19,7 @@ export async function updateOpportunityStage(opportunityId: string, stageId: str
   if (error) throw error;
 
   revalidatePath("/oportunidades");
+  return { ok: true };
 }
 
 export async function createOpportunityForClient(
@@ -142,9 +143,19 @@ export async function markOpportunityWonLost(
   revalidatePath(`/oportunidades/${opportunityId}`);
 }
 
-export async function deleteOpportunity(opportunityId: string) {
+export async function deleteOpportunity(opportunityId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const { organizationId } = await requireActiveMembership();
   const supabase = await createClient();
+
+  // Etapa 5a: proposta não se apaga — oportunidade com proposta também não.
+  const { count } = await supabase
+    .from("credit_proposals")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", organizationId)
+    .eq("opportunity_id", opportunityId);
+  if (count && count > 0) {
+    return { ok: false, error: "Esta oportunidade tem propostas registradas e não pode ser excluída. Marque-a como perdida, se for o caso." };
+  }
 
   const { error } = await expectRows(supabase
     .from("opportunities")
@@ -155,4 +166,5 @@ export async function deleteOpportunity(opportunityId: string) {
   if (error) throw error;
 
   revalidatePath("/oportunidades");
+  return { ok: true };
 }

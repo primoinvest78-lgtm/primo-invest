@@ -38,6 +38,19 @@ export type OpportunityOrigin = {
   status: string;
 };
 
+/** Etapa 5a: proposta aceita que preenche a carta. */
+export type ProposalOrigin = {
+  id: string;
+  number: string;
+  clientId: string | null;
+  administratorId: string | null;
+  consortiumType: string | null;
+  creditAmount: number;
+  termMonths: number;
+  installmentAmount: number;
+  adjustmentIndex: string | null;
+};
+
 export function NewOperationWizard({
   clients,
   administrators,
@@ -45,6 +58,7 @@ export function NewOperationWizard({
   today,
   initialClientId,
   fromOpportunity = null,
+  fromProposal = null,
 }: {
   clients: ClientOption[];
   administrators: Administrator[];
@@ -53,19 +67,35 @@ export function NewOperationWizard({
   initialClientId: string | null;
   /** Etapa 3c: a operação nasce desta oportunidade (cliente, valor e responsável já preenchidos). */
   fromOpportunity?: OpportunityOrigin | null;
+  fromProposal?: ProposalOrigin | null;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<NewOperationForm>(() => {
     const base = { ...emptyNewOperationForm(today), clientId: initialClientId ?? "" };
-    if (!fromOpportunity) return base;
+    // Etapa 5a: a proposta aceita traz crédito, prazo, parcela, administradora e tipo.
+    const withProposal = fromProposal
+      ? {
+          ...base,
+          clientId: fromProposal.clientId ?? base.clientId,
+          originProposalId: fromProposal.id,
+          operationType: "NEW_ADHESION" as const,
+          administratorId: fromProposal.administratorId ?? "",
+          consortiumType: fromProposal.consortiumType ?? "",
+          creditAmount: String(fromProposal.creditAmount),
+          totalInstallments: String(fromProposal.termMonths),
+          installmentAmount: String(fromProposal.installmentAmount),
+          adjustmentIndex: fromProposal.adjustmentIndex ?? "",
+        }
+      : base;
+    if (!fromOpportunity) return withProposal;
     return {
-      ...base,
+      ...withProposal,
       clientId: fromOpportunity.clientId,
       originOpportunityId: fromOpportunity.id,
-      creditAmount: fromOpportunity.estimatedValue ? String(fromOpportunity.estimatedValue) : "",
+      creditAmount: fromProposal ? withProposal.creditAmount : fromOpportunity.estimatedValue ? String(fromOpportunity.estimatedValue) : "",
       responsibleId: fromOpportunity.responsibleId ?? "",
       originChannel: "DIRECT",
-      originDetails: `Oportunidade: ${fromOpportunity.title}`,
+      originDetails: fromProposal ? `Oportunidade: ${fromOpportunity.title} · proposta ${fromProposal.number}` : `Oportunidade: ${fromOpportunity.title}`,
     };
   });
   const [index, setIndex] = useState(0);
@@ -152,6 +182,12 @@ export function NewOperationWizard({
           Criando a partir da oportunidade <strong>{fromOpportunity.title}</strong>
           {fromOpportunity.status === "open" ? " — ao concluir, ela será marcada como ganha." : "."} Cliente, valor e
           responsável já vieram preenchidos; confira e complete os dados da carta.
+        </div>
+      ) : null}
+      {fromProposal ? (
+        <div className="rounded-2xl border-2 border-primary/40 bg-primary/10 px-4 py-3 text-body-sm text-foreground">
+          Usando a proposta aceita <strong>{fromProposal.number}</strong>: crédito, prazo, parcela estimada, administradora e tipo já vieram
+          preenchidos. Confira com o contrato da administradora — os números dela prevalecem. Ao concluir, a proposta fica ligada à operação.
         </div>
       ) : null}
       {/* Todas as etapas são clicáveis: dá para ir e voltar livremente. A conferência

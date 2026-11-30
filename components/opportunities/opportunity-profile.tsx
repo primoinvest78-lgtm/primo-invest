@@ -372,7 +372,11 @@ export function OpportunityProfileView({
   async function handleDeleteOpportunity() {
     setDeleting(true);
     try {
-      await deleteOpportunity(opportunity.id);
+      const r = await deleteOpportunity(opportunity.id);
+      if (!r.ok) {
+        reportActionError(null, r.error);
+        return;
+      }
       router.push("/oportunidades");
     } finally {
       setDeleting(false);

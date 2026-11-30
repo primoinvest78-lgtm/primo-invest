@@ -156,6 +156,8 @@ Botão verde **Nova operação** na Visão geral e na Carteira, ou o item **Nova
 
 **Atualizar lista** (na etapa Cliente) e **Atualizar** (na etapa Administradora) recarregam a lista e mostram *"Lista atualizada · N clientes"* (ou administradoras) — use depois de cadastrar algo em outra aba.
 
+**Vindo de uma proposta aceita:** pelo botão **Criar operação de carta** de uma proposta aceita (manual **05 - Oportunidades**, seção 3.1.2), a Nova Operação abre com **crédito, prazo, parcela estimada, administradora e tipo** da proposta, e uma faixa verde com o número da proposta. Confira com o contrato da administradora — os números dela prevalecem. Ao concluir, a proposta fica ligada à operação e não gera uma segunda.
+
 **Vindo de uma oportunidade:** pelo botão **Criar operação de carta** na ficha da oportunidade, a Nova Operação abre com cliente, valor do crédito, responsável e origem já preenchidos, e uma faixa verde mostra de qual oportunidade veio. Ao concluir, a oportunidade aberta vira **Ganha** e a carta guarda o vínculo (veja o manual **05 - Oportunidades**, seção 3.1.1).
 
 1. **Cliente** — no alto da etapa fica o quadro **"O cliente ainda não tem cadastro?"** com o botão verde grande **Cadastrar cliente novo** (abre o **Cadastro de Cliente** deste módulo — veja a seção 6.1); ao concluir o cadastro, o botão **Criar a operação de carta** volta para cá com o cliente já escolhido. Se o cliente já existe, busque abaixo por nome, CPF ou CNPJ e clique nele. **Abrir cadastro** abre a ficha do cliente em outra aba.

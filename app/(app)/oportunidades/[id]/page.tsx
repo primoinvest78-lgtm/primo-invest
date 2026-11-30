@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { OpportunityProfileView } from "@/components/opportunities/opportunity-profile";
+import { ProposalsSection } from "@/components/opportunities/proposals-section";
+import { getAdministrators } from "@/lib/data/credit-letters";
+import { getOpportunityProposals } from "@/lib/data/credit-proposals";
 import { BackLink } from "@/components/ui/back-link";
 import { getClientSummaryForOpportunity, getOpportunityProfile } from "@/lib/data/opportunities";
 import { createClient } from "@/lib/supabase/server";
@@ -16,7 +19,7 @@ export default async function OpportunityProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, role, fullName } = await requireActiveMembership();
   const opportunity = await getOpportunityProfile(organizationId, id);
 
   if (!opportunity) {
@@ -40,6 +43,15 @@ export default async function OpportunityProfilePage({
     .eq("origin_opportunity_id", id)
     .order("created_at", { ascending: false });
   const canCreateOperation = role !== "viewer" && Boolean(opportunity.client) && opportunity.status !== "lost";
+
+  // Etapa 5a: propostas da oportunidade, administradoras ativas e contato do cliente (para o Compartilhar).
+  const [proposals, administrators, clientContact] = await Promise.all([
+    getOpportunityProposals(organizationId, id),
+    getAdministrators(organizationId),
+    opportunity.client
+      ? supabase.from("clients").select("id, full_name, email, phone").eq("id", opportunity.client.id).maybeSingle().then((r) => r.data)
+      : Promise.resolve(null),
+  ]);
 
   const clientSummary = opportunity.client
     ? await getClientSummaryForOpportunity(organizationId, opportunity.client.id, opportunity.id)
@@ -100,6 +112,24 @@ export default async function OpportunityProfilePage({
           </ul>
         </section>
       ) : null}
+
+      {opportunity.client ? (
+        <ProposalsSection
+          opportunityId={opportunity.id}
+          opportunityTitle={opportunity.title}
+          proposals={proposals}
+          administrators={administrators.filter((a) => a.status === "ACTIVE").map((a) => ({ id: a.id, name: a.name }))}
+          defaultCredit={opportunity.estimated_value}
+          canEdit={role !== "viewer" && opportunity.status !== "lost"}
+          canCreateOperation={canCreateOperation}
+          recipient={clientContact ? { kind: "cliente", clientId: clientContact.id, name: clientContact.full_name, phone: clientContact.phone, email: clientContact.email } : null}
+          senderName={fullName}
+        />
+      ) : (
+        <p className="rounded-xl border border-border bg-card px-4 py-3 text-body-sm text-card-beige-muted-foreground">
+          Para simular e gerar proposta de carta, vincule um cliente a esta oportunidade.
+        </p>
+      )}
 
       <OpportunityProfileView
         opportunity={opportunity}
