@@ -291,7 +291,7 @@ export function AccountsView({
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 font-bold text-foreground"><Landmark className="h-4 w-4 text-primary" /> {a.name}</p>
                     <p className="mt-0.5 text-xs text-card-beige-muted-foreground">
-                      {ACCOUNT_KIND_LABEL[a.kind]}{a.bankName ? ` · ${a.bankName}` : ""}{a.isActive ? "" : " · inativa"}
+                      {ACCOUNT_KIND_LABEL[a.kind]}{a.bankName ? ` · ${a.bankName}` : ""}{a.isActive ? "" : " · inativa"}{a.isSample ? " · exemplo" : ""}
                     </p>
                   </div>
                   {canWrite ? <AccountDialog account={a} today={today} /> : null}

@@ -324,7 +324,7 @@ export function FinanceDashboard({
           <p className="mt-1 text-body-sm text-card-beige-muted-foreground">
             Comece cadastrando uma <Link href="/financeiro/contas" className="font-semibold text-accent hover:underline">conta</Link> (banco ou caixa, com o saldo inicial) e depois as{" "}
             <Link href="/financeiro/receitas" className="font-semibold text-accent hover:underline">receitas</Link> e{" "}
-            <Link href="/financeiro/despesas" className="font-semibold text-accent hover:underline">despesas</Link>.
+            <Link href="/financeiro/despesas" className="font-semibold text-accent hover:underline">despesas</Link>. Para ver tudo funcionando antes, use “Carregar exemplos” acima.
           </p>
         </section>
       ) : null}

@@ -22,7 +22,7 @@ export async function getFinanceAccounts(organizationId: string): Promise<Financ
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("finance_accounts")
-    .select("id, name, kind, bank_name, opening_balance, opening_date, is_active")
+    .select("id, name, kind, bank_name, opening_balance, opening_date, is_active, is_sample")
     .eq("organization_id", organizationId)
     .order("name");
   if (error) throw error;
@@ -34,6 +34,7 @@ export async function getFinanceAccounts(organizationId: string): Promise<Financ
     openingBalance: Number(a.opening_balance),
     openingDate: a.opening_date,
     isActive: a.is_active,
+    isSample: Boolean(a.is_sample),
   }));
 }
 
@@ -91,6 +92,7 @@ type RawEntry = {
   notes: string | null;
   cancel_reason: string | null;
   created_at: string;
+  is_sample: boolean | null;
   category: { name: string } | null;
   account: { name: string } | null;
   allocations: { cost_center_id: string; share: number | string }[] | null;
@@ -122,7 +124,7 @@ async function fetchEntries(organizationId: string): Promise<RawEntry[]> {
     .select(
       `id, kind, description, category_id, account_id, amount, due_date, competence_date, nature, payment_method,
        status, settled_on, settled_amount, counterparty, client_id, contract_id, document_id, recurrence_group_id,
-       recurrence_index, notes, cancel_reason, created_at,
+       recurrence_index, notes, cancel_reason, created_at, is_sample,
        category:finance_categories!finance_entries_category_id_fkey(name),
        account:finance_accounts!finance_entries_account_id_fkey(name),
        allocations:finance_entry_allocations!finance_entry_allocations_entry_id_fkey(cost_center_id, share)`,
@@ -188,6 +190,7 @@ export async function getFinanceLedger(organizationId: string): Promise<{ entrie
     notes: e.notes,
     cancelReason: e.cancel_reason,
     createdAt: e.created_at,
+    isSample: Boolean(e.is_sample),
   }));
 
   const byId = new Map(entries.map((e) => [e.id, e]));

@@ -242,6 +242,7 @@ export function EntriesView({
                     <p className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
                       {e.description}
                       <StageBadge entry={e} today={today} />
+                      {e.isSample ? <span className="rounded-full border border-primary/50 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Exemplo</span> : null}
                     </p>
                     <p className="mt-0.5 text-xs text-card-beige-muted-foreground">
                       {KIND_LABEL[e.kind]} · {e.categoryName}

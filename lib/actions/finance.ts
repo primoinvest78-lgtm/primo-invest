@@ -343,6 +343,31 @@ export async function cancelFinanceEntry(input: { id: string; reason: string }):
   });
 }
 
+// ── Dados de exemplo ────────────────────────────────────────────────
+/** Cria contas, receitas, despesas, pagamentos e uma transferência de EXEMPLO, com datas relativas a hoje. */
+export async function loadFinanceSamples(): Promise<Result> {
+  return run(async () => {
+    const { organizationId } = await guard();
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("finance_load_samples", { p_org: organizationId });
+    if (error) return { ok: false, error: friendly(error, "Não foi possível carregar os exemplos.") };
+    revalidateFinance();
+    return { ok: true };
+  });
+}
+
+/** Apaga só o que é exemplo. Dados reais nunca são tocados. */
+export async function removeFinanceSamples(): Promise<Result> {
+  return run(async () => {
+    const { organizationId } = await guard();
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("finance_remove_samples", { p_org: organizationId });
+    if (error) return { ok: false, error: friendly(error, "Não foi possível remover os exemplos.") };
+    revalidateFinance();
+    return { ok: true };
+  });
+}
+
 // ── Transferências entre contas próprias ────────────────────────────
 export async function createFinanceTransfer(input: {
   fromAccountId: string;

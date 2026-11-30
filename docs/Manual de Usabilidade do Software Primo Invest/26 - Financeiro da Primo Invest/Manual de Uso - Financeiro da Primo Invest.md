@@ -33,6 +33,13 @@ As duas começam com **Administrador**, **Gestor** e **Financeiro**. Quem não t
 
 ## 2. Visão geral (painel estilo Power BI)
 
+### Dados de exemplo
+
+Para ver o módulo funcionando antes de lançar dados reais, quem pode lançar no financeiro vê no topo da Visão geral o quadro **Dados de exemplo**:
+
+- **Carregar exemplos** — cria duas contas (*Conta movimento (exemplo)* e *Caixa interno (exemplo)*) e um cenário de três meses: aluguel e sistema mensais (o sistema dividido entre Tecnologia e Comercial), comissões recebidas, campanha de anúncios, contabilidade, compra de um notebook (*Compra de bens*), uma conta de energia paga com multa, uma receita recebida em parte e já atrasada, uma conta vencida, uma que vence hoje, outras nos próximos dias e uma transferência do banco para o caixa. As datas acompanham o dia de hoje. Tudo leva *(exemplo)* no nome e a etiqueta **Exemplo** na lista.
+- **Remover exemplos** → **Sim, remover** — apaga **só** os exemplos. É a única exclusão do módulo. Os dados reais não são tocados: se um lançamento real só *previa* uma conta de exemplo, a conta prevista fica em branco; se um pagamento real ativo foi registrado numa conta de exemplo, a remoção é recusada até ele ser estornado e registrado numa conta real. Depois de remover, dá para carregar de novo.
+
 ### 2.1 Segmentações (faixa azul-marinho no topo)
 
 - **Período** — *Este mês*, *Últimos 3 meses*, *Últimos 12 meses* ou *Este ano*;
@@ -315,6 +322,7 @@ Não. Parcela de cliente é em **Pagamentos**. Aqui entra só o dinheiro da Prim
 
 - Pronto: painel, lançamentos (com repetição mensal, pagamento e recebimento inteiro ou parcial, quitação com juros ou desconto, histórico de pagamentos, estorno de cada pagamento, cancelamento com estorno automático e comprovante), situação calculada (prevista, a vencer, vencida, parcial, paga, cancelada), tipo da despesa, data de competência, forma de pagamento, centros de custo com divisão entre áreas, transferências entre contas próprias, resultado gerencial nos regimes de caixa e de competência, fluxo de caixa, planilhas para o contador, comissões da equipe, contas e categorias.
 - Pronto (Etapa 4d): **Centro de comando** do Dashboard com os cartões *Saldo em conta*, *A pagar em 7 dias*, *A receber atrasado* e *Comissões a aprovar* (valores em aberto contam só o que falta), e os alertas da Gestão Financeira na lista *Atenção agora* (manual 01, seção 4.4.1); **Relatório Financeiro** na Central de Relatórios (manual 19), visível só para quem vê o financeiro.
+- Pronto: **Dados de exemplo** (carregar e remover com um clique na Visão geral).
 - Pronto: telas de Receitas, Despesas, Contas a pagar e Contas a receber (com faixas de vencimento clicáveis), Fluxo de caixa dia a dia (realizado, previsto ou os dois), atalhos clicáveis em todos os cartões e gráficos do painel e do Dashboard.
 - Em construção (próximas fases da Gestão Financeira): repetição semanal, trimestral, semestral e anual com pausar e encerrar; conferência com o extrato do banco; orçamento previsto × realizado; novo painel com mais filtros de período; relatórios gerenciais com exportação.
 - Comissões: ainda não há pagamento parcelado da mesma comissão, nem tela para a própria pessoa da equipe ver só as suas comissões.

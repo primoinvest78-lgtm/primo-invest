@@ -33,6 +33,8 @@ export type FinanceAccount = {
   openingBalance: number;
   openingDate: string;
   isActive: boolean;
+  /** Criada por "Carregar exemplos" (some com "Remover exemplos"). */
+  isSample?: boolean;
 };
 
 export type FinanceCategory = {
@@ -81,6 +83,8 @@ export type FinanceEntry = {
   notes: string | null;
   cancelReason: string | null;
   createdAt: string;
+  /** Criado por "Carregar exemplos". */
+  isSample?: boolean;
 };
 
 export type FinanceMovement = {
