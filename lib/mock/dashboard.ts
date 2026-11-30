@@ -113,6 +113,7 @@ export const navigationGroups: SidebarGroup[] = [
       { label: "Clientes", icon: Users, href: "/clientes" },
       { label: "Leads", icon: MessageSquareText, href: "/leads" },
       { label: "Oportunidades", icon: TrendingUp, href: "/oportunidades" },
+      { label: "Desempenho comercial", icon: Trophy, href: "/desempenho" },
       { label: "Tarefas", icon: FolderKanban, href: "/tarefas" },
     ],
   },

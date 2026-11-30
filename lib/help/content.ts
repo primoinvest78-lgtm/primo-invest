@@ -45,6 +45,7 @@ export const HELP_GROUPS: HelpGroup[] = [
       a("clientes", "Clientes", "03 - Clientes"),
       a("leads", "Leads", "04 - Leads"),
       a("oportunidades", "Oportunidades", "05 - Oportunidades"),
+      a("desempenho-comercial", "Desempenho comercial e metas", "27 - Desempenho Comercial"),
       a("tarefas", "Tarefas", "06 - Tarefas"),
     ],
   },

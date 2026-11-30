@@ -22,6 +22,7 @@ export const PERMISSION = {
   clientsCorrectDocument: "clients.correct_document",
   financeRead: "finance.read",
   financeWrite: "finance.write",
+  commercialTargets: "commercial.targets",
 } as const;
 
 export type PermissionCode = (typeof PERMISSION)[keyof typeof PERMISSION];
