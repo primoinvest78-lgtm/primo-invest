@@ -66,7 +66,9 @@ export async function getMyDay(organizationId: string, userId: string, role: str
           .select("id, consortium_contract_id, installment_number, due_date, amount, status")
           .in("consortium_contract_id", contracts.map((k) => k.id))
           .lte("due_date", today)
-          .gte("due_date", new Date(Date.parse(`${today}T12:00:00Z`) - 90 * 86_400_000).toISOString().slice(0, 10))
+          .not("status", "in", `(${UNPAID.join(",")})`)
+          .order("due_date", { ascending: true })
+          .limit(300)
       : Promise.resolve({ data: [] }),
     opps.length
       ? supabase
