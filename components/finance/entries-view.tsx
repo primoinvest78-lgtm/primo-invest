@@ -24,6 +24,8 @@ import {
   NATURE_LABEL,
   remaining,
   SITUATION_LABEL,
+  monthLabel,
+  touchesMonth,
   type FinanceKind,
   type FinanceNature,
   type Situation,
@@ -66,7 +68,7 @@ export function EntriesView({
   /** Telas de Receitas/Despesas/Contas a pagar/a receber: um tipo só. */
   lockKind?: FinanceKind;
   /** Filtros iniciais vindos do link (?situacao=, ?categoria=, ?area=, ?tipo=, ?natureza=, ?id=). */
-  initial?: { situation?: Situation; kind?: FinanceKind; categoryId?: string; centerId?: string; nature?: FinanceNature; focusId?: string };
+  initial?: { situation?: Situation; kind?: FinanceKind; categoryId?: string; centerId?: string | "none"; nature?: FinanceNature | "none"; focusId?: string; month?: string; noReceipt?: boolean };
   situations?: Situation[];
   /** Faixa de vencimentos clicável no topo (Contas a pagar / a receber). */
   dueSummary?: boolean;
@@ -80,6 +82,8 @@ export function EntriesView({
   const [expanded, setExpanded] = useState<string | null>(initial.focusId ?? null);
   const centerName = useMemo(() => new Map(costCenters.map((c) => [c.id, c.name])), [costCenters]);
   const focusId = initial.focusId;
+  const [month, setMonth] = useState<string | null>(initial.month ?? null);
+  const [noReceipt, setNoReceipt] = useState(Boolean(initial.noReceipt));
   const pathname = usePathname();
 
   // Link para um lançamento específico (?id=): rola até ele e abre o histórico.
@@ -96,14 +100,16 @@ export function EntriesView({
         if (focusId && e.id !== focusId) return false;
         if (!matchesSituation(e, status as Situation, today)) return false;
         if (kind !== ALL && e.kind !== kind) return false;
-        if (nature !== ALL && e.nature !== nature) return false;
+        if (nature === "none" ? e.nature !== null : nature !== ALL && e.nature !== nature) return false;
+        if (month && !touchesMonth(e, movements, month)) return false;
+        if (noReceipt && (e.documentId || !(e.paidAmount > 0))) return false;
         if (category !== ALL && e.categoryId !== category) return false;
-        if (center !== ALL && !e.allocations.some((a) => a.costCenterId === center)) return false;
+        if (center === "none" ? e.allocations.length > 0 : center !== ALL && !e.allocations.some((a) => a.costCenterId === center)) return false;
         if (term && !`${e.description} ${e.counterparty ?? ""} ${e.categoryName}`.toLowerCase().includes(term)) return false;
         return true;
       })
       .sort((a, b) => (status === "settled" ? (b.settledOn ?? "").localeCompare(a.settledOn ?? "") : a.dueDate.localeCompare(b.dueDate)));
-  }, [entries, status, kind, category, center, nature, q, today, focusId]);
+  }, [entries, movements, status, kind, category, center, nature, q, today, focusId, month, noReceipt]);
 
   // Em aberto conta o que falta; quitado conta o que foi pago; cancelado não conta.
   const shown = (e: FinanceEntry) => (e.status === "cancelled" ? 0 : e.status === "settled" ? e.paidAmount : remaining(e));
@@ -173,9 +179,9 @@ export function EntriesView({
             options: [[ALL, "Todas"], ...categories.filter((c) => !lockKind || c.kind === lockKind).map((c) => [c.id, lockKind ? c.name : `${c.name} (${KIND_LABEL[c.kind].toLowerCase()})`])],
           },
           ...(lockKind !== "income"
-            ? [{ label: "Tipo da despesa", value: nature, set: setNature, options: [[ALL, "Todos"], ...(Object.keys(NATURE_LABEL) as FinanceNature[]).map((n) => [n, NATURE_LABEL[n]])] }]
+            ? [{ label: "Tipo da despesa", value: nature, set: setNature, options: [[ALL, "Todos"], ...(Object.keys(NATURE_LABEL) as FinanceNature[]).map((n) => [n, NATURE_LABEL[n]]), ["none", "Sem tipo"]] }]
             : []),
-          { label: "Área", value: center, set: setCenter, options: [[ALL, "Todas"], ...costCenters.map((c) => [c.id, c.name])] },
+          { label: "Área", value: center, set: setCenter, options: [[ALL, "Todas"], ...costCenters.map((c) => [c.id, c.name]), ["none", "Sem área"]] },
         ].map((f) => (
           <div key={f.label} className="w-full sm:w-44">
             <label className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">{f.label}</label>
@@ -199,6 +205,22 @@ export function EntriesView({
           />
         ) : null}
       </div>
+      {month || noReceipt ? (
+        <div className="flex flex-wrap items-center gap-2 px-1 text-xs">
+          <span className="font-semibold text-card-beige-muted-foreground">Filtro do fechamento:</span>
+          {month ? (
+            <button type="button" onClick={() => setMonth(null)} className="rounded-full border border-primary/50 bg-primary/10 px-2.5 py-1 font-semibold text-foreground">
+              Mês {monthLabel(month)} ✕
+            </button>
+          ) : null}
+          {noReceipt ? (
+            <button type="button" onClick={() => setNoReceipt(false)} className="rounded-full border border-primary/50 bg-primary/10 px-2.5 py-1 font-semibold text-foreground">
+              Pagos sem comprovante ✕
+            </button>
+          ) : null}
+          <Link href="/financeiro/fechamento" className="font-semibold text-accent hover:underline">Voltar ao fechamento</Link>
+        </div>
+      ) : null}
       {focusId ? (
         <p className="px-1 text-xs text-card-beige-muted-foreground">
           Mostrando um lançamento específico.{" "}

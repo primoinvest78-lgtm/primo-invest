@@ -6,19 +6,21 @@ import { requireActiveMembership } from "@/lib/supabase/session";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 import { isSituation, NATURE_LABEL, type FinanceKind, type FinanceNature, type Situation } from "@/lib/utils/finance";
 
-export type EntryFilterParams = { situacao?: string; tipo?: string; categoria?: string; area?: string; natureza?: string; id?: string };
+export type EntryFilterParams = { situacao?: string; tipo?: string; categoria?: string; area?: string; natureza?: string; id?: string; mes?: string; comprovante?: string };
 
 /** Lê os filtros dos links (?situacao=vencidos…) — tudo o que não é reconhecido é ignorado. */
 function parseFilters(sp: EntryFilterParams) {
   const kind: FinanceKind | undefined = sp.tipo === "receita" || sp.tipo === "income" ? "income" : sp.tipo === "despesa" || sp.tipo === "expense" ? "expense" : undefined;
-  const nature = sp.natureza && sp.natureza in NATURE_LABEL ? (sp.natureza as FinanceNature) : undefined;
+  const nature: FinanceNature | "none" | undefined = sp.natureza === "sem" ? "none" : sp.natureza && sp.natureza in NATURE_LABEL ? (sp.natureza as FinanceNature) : undefined;
   return {
     situation: isSituation(sp.situacao) ? sp.situacao : undefined,
     kind,
     categoryId: sp.categoria || undefined,
-    centerId: sp.area || undefined,
+    centerId: sp.area === "sem" ? ("none" as const) : sp.area || undefined,
     nature,
     focusId: sp.id || undefined,
+    month: sp.mes && /^\d{4}-\d{2}$/.test(sp.mes) ? sp.mes : undefined,
+    noReceipt: sp.comprovante === "sem",
   };
 }
 

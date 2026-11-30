@@ -11,6 +11,10 @@ import {
   cashFlow,
   cashFlowRows,
   matchesSituation,
+  closingChecklist,
+  monthSnapshot,
+  pendingCount,
+  touchesMonth,
   natureSeries,
   dueWithin,
   entryStage,
@@ -324,5 +328,39 @@ describe("Gestão Financeira — custos fixos × variáveis", () => {
     const [oct, nov] = natureSeries(moves, ["2026-10", "2026-11"]);
     assert.deepEqual([oct.fixed, oct.variable], [50, 0]);
     assert.deepEqual([nov.fixed, nov.variable, nov.none], [300, 80, 20]);
+  });
+});
+
+describe("Gestão Financeira — fechamento do mês", () => {
+  it("lista as pendências do mês e conta só as de atenção", () => {
+    const items = closingChecklist({ accounts: [acc], entries, movements, month: "2026-11", today: "2026-12-05" });
+    const get = (k: string) => items.find((i) => i.key === k)!;
+    // pagos/recebidos em novembro sem comprovante: serviço e aluguel
+    assert.equal(get("comprovante").count, 2);
+    assert.equal(get("comprovante").amount, 800);
+    // despesas de novembro sem tipo: as duas de aluguel em aberto (aluguelPago tem tipo)
+    assert.equal(get("sem-tipo").count, 2);
+    // sem área: as três despesas de novembro + tecnologia (competência 10/11)
+    assert.equal(get("sem-area").count, 4);
+    // em aberto da competência, com o mês já encerrado: conta como atenção
+    assert.equal(get("em-aberto").count, 3);
+    assert.equal(get("em-aberto").severity, "atencao");
+    // tecnologia foi paga em outubro → não aparece em novembro como "outra competência"
+    assert.equal(get("competencia").count, 0);
+    assert.equal(pendingCount(items), 2 + 2 + 4 + 3);
+    assert.ok(get("sem-tipo").href.includes("natureza=sem") && get("sem-tipo").href.includes("mes=2026-11"));
+  });
+  it("o retrato bate com os cálculos das telas", () => {
+    const s = monthSnapshot({ accounts: [acc], entries, movements, month: "2026-11" });
+    assert.deepEqual([s.receitasCaixa, s.despesasCaixa, s.resultadoCaixa], [500, 300, 200]);
+    assert.deepEqual([s.receitasCompetencia, s.despesasCompetencia], [1300, 950]);
+    assert.equal(s.custosFixos, 300);
+    assert.equal(s.saldoFinal, 1200);
+    assert.deepEqual([s.aPagarEmAberto, s.aReceberEmAberto], [600, 800]);
+  });
+  it("filtro ?mes= pega competência do mês ou dinheiro mexido no mês", () => {
+    assert.equal(touchesMonth(tecnologia, movements, "2026-10"), true);
+    assert.equal(touchesMonth(tecnologia, movements, "2026-11"), true);
+    assert.equal(touchesMonth(receber, movements, "2026-10"), false);
   });
 });

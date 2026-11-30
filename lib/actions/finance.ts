@@ -5,7 +5,15 @@ import { revalidatePath } from "next/cache";
 import { can, PERMISSION } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
-import { addMonths, type FinanceAllocation, type FinanceNature, type PaymentMethod } from "@/lib/utils/finance";
+import {
+  addMonths,
+  closingChecklist,
+  monthSnapshot,
+  pendingCount,
+  type FinanceAllocation,
+  type FinanceNature,
+  type PaymentMethod,
+} from "@/lib/utils/finance";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -338,6 +346,48 @@ export async function cancelFinanceEntry(input: { id: string; reason: string }):
     const supabase = await createClient();
     const { error } = await supabase.rpc("finance_cancel_entry", { p_entry_id: input.id, p_reason: input.reason.trim() });
     if (error) return { ok: false, error: friendly(error, "Não foi possível cancelar.") };
+    revalidateFinance();
+    return { ok: true };
+  });
+}
+
+// ── Fechamento do mês (Etapa A1) ────────────────────────────────────
+/**
+ * Fecha o mês: o retrato e a contagem de pendências são calculados AQUI, no
+ * servidor, com os dados do banco (a tela não manda números).
+ */
+export async function closeFinanceMonth(input: { month: string }): Promise<Result> {
+  return run(async () => {
+    const m = await requireActiveMembership();
+    if (!can(m.permissions, PERMISSION.financeClose)) return { ok: false, error: "Seu perfil não pode fechar o mês." };
+    if (!/^\d{4}-\d{2}$/.test(input.month)) return { ok: false, error: "Mês inválido." };
+    const { getFinanceData } = await import("@/lib/data/finance");
+    const { todayInBrasilia } = await import("@/lib/utils/date-br");
+    const data = await getFinanceData(m.organizationId);
+    const today = todayInBrasilia();
+    const snapshot = monthSnapshot({ ...data, month: input.month });
+    const pending = pendingCount(closingChecklist({ ...data, month: input.month, today }));
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("finance_close_month", {
+      p_org: m.organizationId,
+      p_month: `${input.month}-01`,
+      p_snapshot: { ...snapshot, fechadoEm: today },
+      p_pending: pending,
+    });
+    if (error) return { ok: false, error: friendly(error, "Não foi possível fechar o mês.") };
+    revalidateFinance();
+    return { ok: true };
+  });
+}
+
+export async function reopenFinanceMonth(input: { month: string; reason: string }): Promise<Result> {
+  return run(async () => {
+    const m = await requireActiveMembership();
+    if (!can(m.permissions, PERMISSION.financeClose)) return { ok: false, error: "Seu perfil não pode reabrir o mês." };
+    if (input.reason.trim().length < 10) return { ok: false, error: "Explique o motivo (pelo menos 10 caracteres)." };
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("finance_reopen_month", { p_org: m.organizationId, p_month: `${input.month}-01`, p_reason: input.reason.trim() });
+    if (error) return { ok: false, error: friendly(error, "Não foi possível reabrir o mês.") };
     revalidateFinance();
     return { ok: true };
   });

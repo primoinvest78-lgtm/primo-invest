@@ -8,6 +8,7 @@ const TABS = [
   { href: "/financeiro/contas-a-receber", label: "Contas a receber" },
   { href: "/financeiro/fluxo-de-caixa", label: "Fluxo de caixa" },
   { href: "/financeiro/resultado", label: "Resultado e relatórios" },
+  { href: "/financeiro/fechamento", label: "Fechamento do mês" },
   { href: "/financeiro/lancamentos", label: "Todos os lançamentos" },
   { href: "/financeiro/comissoes", label: "Comissões" },
   { href: "/financeiro/comissoes/regras", label: "Regras de comissão" },

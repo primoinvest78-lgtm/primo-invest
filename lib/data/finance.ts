@@ -233,3 +233,50 @@ export async function getFinanceData(organizationId: string) {
   ]);
   return { accounts, categories, costCenters, entries: ledger.entries, movements: ledger.movements };
 }
+
+export type FinanceClosure = {
+  month: string; // "AAAA-MM"
+  status: "closed" | "reopened";
+  snapshot: Record<string, number | string>;
+  pendingCount: number;
+  closedAt: string;
+  closedByName: string | null;
+  reopenedAt: string | null;
+  reopenedByName: string | null;
+  reopenReason: string | null;
+};
+
+/** Fechamentos de mês (Etapa A1). Sem a tabela ainda (SQL não aplicado), volta vazio. */
+export async function getFinanceClosures(organizationId: string): Promise<FinanceClosure[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("finance_period_closures")
+    .select("month, status, snapshot, pending_count, closed_at, closed_by, reopened_at, reopened_by, reopen_reason")
+    .eq("organization_id", organizationId)
+    .order("month", { ascending: false });
+  if (error) {
+    console.error("[fechamento] leitura falhou:", error.code, error.message);
+    return [];
+  }
+  const rows = (data ?? []) as {
+    month: string; status: "closed" | "reopened"; snapshot: Record<string, number | string> | null; pending_count: number;
+    closed_at: string; closed_by: string | null; reopened_at: string | null; reopened_by: string | null; reopen_reason: string | null;
+  }[];
+  const ids = [...new Set(rows.flatMap((r) => [r.closed_by, r.reopened_by]).filter((x): x is string => Boolean(x)))];
+  const names = new Map<string, string>();
+  if (ids.length) {
+    const { data: people } = await supabase.from("profiles").select("id, full_name, email").in("id", ids);
+    for (const p of (people ?? []) as { id: string; full_name: string | null; email: string | null }[]) names.set(p.id, p.full_name || p.email || "—");
+  }
+  return rows.map((r) => ({
+    month: r.month.slice(0, 7),
+    status: r.status,
+    snapshot: r.snapshot ?? {},
+    pendingCount: r.pending_count,
+    closedAt: r.closed_at,
+    closedByName: r.closed_by ? names.get(r.closed_by) ?? null : null,
+    reopenedAt: r.reopened_at,
+    reopenedByName: r.reopened_by ? names.get(r.reopened_by) ?? null : null,
+    reopenReason: r.reopen_reason,
+  }));
+}

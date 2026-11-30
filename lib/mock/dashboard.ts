@@ -169,6 +169,7 @@ export const navigationGroups: SidebarGroup[] = [
       { label: "Contas a receber", icon: CalendarCheck, href: "/financeiro/contas-a-receber" },
       { label: "Fluxo de caixa", icon: TrendingUp, href: "/financeiro/fluxo-de-caixa" },
       { label: "Resultado e relatórios", icon: BarChart3, href: "/financeiro/resultado" },
+      { label: "Fechamento do mês", icon: Lock, href: "/financeiro/fechamento" },
       { label: "Todos os lançamentos", icon: ReceiptText, href: "/financeiro/lancamentos" },
       { label: "Comissões", icon: HandCoins, href: "/financeiro/comissoes" },
       { label: "Contas", icon: Landmark, href: "/financeiro/contas" },

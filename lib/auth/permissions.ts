@@ -22,6 +22,7 @@ export const PERMISSION = {
   clientsCorrectDocument: "clients.correct_document",
   financeRead: "finance.read",
   financeWrite: "finance.write",
+  financeClose: "finance.close",
   commercialTargets: "commercial.targets",
 } as const;
 

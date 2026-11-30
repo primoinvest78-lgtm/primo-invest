@@ -798,3 +798,184 @@ export function movementsIn(movements: FinanceMovement[], from: string, to: stri
 export function round(n: number): number {
   return Math.round(n * 100) / 100;
 }
+
+/* ---------- Fechamento do mês (Etapa A1) ---------- */
+
+export type ClosingItem = {
+  key: string;
+  label: string;
+  hint: string;
+  count: number;
+  amount: number | null;
+  /** "atencao" conta como pendência; "info" só informa. */
+  severity: "atencao" | "info";
+  href: string;
+};
+
+function monthRange(month: string): { first: string; last: string } {
+  const first = `${month}-01`;
+  return { first, last: addDays(addMonths(first, 1), -1) };
+}
+
+/**
+ * Pendências contábeis de um mês ("AAAA-MM"): o que conferir antes de
+ * fechar. Cada item leva à lista já filtrada (?mes=…).
+ */
+export function closingChecklist(input: {
+  accounts: FinanceAccount[];
+  entries: FinanceEntry[];
+  movements: FinanceMovement[];
+  month: string;
+  today: string;
+}): ClosingItem[] {
+  const { accounts, entries, movements, month, today } = input;
+  const { first, last } = monthRange(month);
+  const inComp = (e: FinanceEntry) => e.status !== "cancelled" && monthKey(e.competenceDate || e.dueDate) === month;
+  const paysInMonth = movements.filter((m) => isRealizedPayment(m) && m.movedOn >= first && m.movedOn <= last);
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const q = `mes=${month}`;
+  const sum = (list: number[]) => round(list.reduce((a, b) => a + b, 0));
+  const items: ClosingItem[] = [];
+
+  const paidEntries = [...new Set(paysInMonth.map((m) => m.entryId!))].map((id) => byId.get(id)).filter((e): e is FinanceEntry => Boolean(e));
+  const noReceipt = paidEntries.filter((e) => !e.documentId);
+  items.push({
+    key: "comprovante",
+    label: "Pagamentos e recebimentos sem comprovante",
+    hint: "Anexe o comprovante em cada lançamento (botão Comprovante).",
+    count: noReceipt.length,
+    amount: sum(paysInMonth.filter((m) => noReceipt.some((e) => e.id === m.entryId)).map((m) => m.amount)),
+    severity: "atencao",
+    href: `/financeiro/lancamentos?situacao=all&comprovante=sem&${q}`,
+  });
+
+  const expenses = entries.filter((e) => inComp(e) && e.kind === "expense");
+  const noNature = expenses.filter((e) => !e.nature);
+  items.push({
+    key: "sem-tipo",
+    label: "Despesas sem tipo (fixa, variável…)",
+    hint: "Sem o tipo, a despesa não entra em custos fixos nem variáveis.",
+    count: noNature.length,
+    amount: sum(noNature.map((e) => e.amount)),
+    severity: "atencao",
+    href: `/financeiro/despesas?situacao=all&natureza=sem&${q}`,
+  });
+  const noArea = expenses.filter((e) => e.allocations.length === 0);
+  items.push({
+    key: "sem-area",
+    label: "Despesas sem área (centro de custo)",
+    hint: "Sem a área, não dá para saber qual parte da empresa gastou.",
+    count: noArea.length,
+    amount: sum(noArea.map((e) => e.amount)),
+    severity: "atencao",
+    href: `/financeiro/despesas?situacao=all&area=sem&${q}`,
+  });
+
+  const open = entries.filter((e) => inComp(e) && e.status === "planned");
+  const monthEnded = last < today;
+  items.push({
+    key: "em-aberto",
+    label: "Lançamentos do mês ainda em aberto",
+    hint: monthEnded ? "O mês acabou e eles não foram pagos nem recebidos. Confira se foram pagos e não registrados." : "O mês ainda não acabou.",
+    count: open.length,
+    amount: sum(open.map((e) => remaining(e))),
+    severity: monthEnded ? "atencao" : "info",
+    href: `/financeiro/lancamentos?situacao=open&${q}`,
+  });
+  const partial = open.filter((e) => e.paidAmount > 0);
+  items.push({
+    key: "parciais",
+    label: "Pagos ou recebidos só em parte",
+    hint: "Ainda falta uma parte; confira se o restante tem previsão.",
+    count: partial.length,
+    amount: sum(partial.map((e) => remaining(e))),
+    severity: "info",
+    href: `/financeiro/lancamentos?situacao=partial&${q}`,
+  });
+
+  const otherComp = paysInMonth.filter((m) => {
+    const e = byId.get(m.entryId!);
+    return e && monthKey(e.competenceDate || e.dueDate) !== month;
+  });
+  items.push({
+    key: "competencia",
+    label: "Pagos neste mês, mas de outra competência",
+    hint: "Normal (ex.: aluguel de outubro pago em novembro). No regime de competência eles contam no mês a que pertencem.",
+    count: otherComp.length,
+    amount: sum(otherComp.map((m) => m.amount)),
+    severity: "info",
+    href: `/financeiro/lancamentos?situacao=all&${q}`,
+  });
+
+  const negative = accounts.filter((a) => a.openingDate <= last && accountBalance(a, movements, last) < 0);
+  items.push({
+    key: "saldo-negativo",
+    label: "Contas com saldo negativo no fim do mês",
+    hint: "Confira se falta registrar alguma entrada ou se a data de algum pagamento está errada.",
+    count: negative.length,
+    amount: negative.length ? sum(negative.map((a) => accountBalance(a, movements, last))) : null,
+    severity: "atencao",
+    href: "/financeiro/contas",
+  });
+
+  const samples = entries.filter((e) => e.isSample && (monthKey(e.competenceDate || e.dueDate) === month || paysInMonth.some((m) => m.entryId === e.id)));
+  items.push({
+    key: "exemplos",
+    label: "Dados de exemplo no mês",
+    hint: "Remova os exemplos (Visão geral → Remover exemplos) antes de fechar um mês real.",
+    count: samples.length,
+    amount: null,
+    severity: "atencao",
+    href: "/financeiro",
+  });
+  return items;
+}
+
+export function pendingCount(items: ClosingItem[]): number {
+  return items.filter((i) => i.severity === "atencao").reduce((s, i) => s + i.count, 0);
+}
+
+export type MonthSnapshot = {
+  month: string;
+  receitasCaixa: number;
+  despesasCaixa: number;
+  resultadoCaixa: number;
+  receitasCompetencia: number;
+  despesasCompetencia: number;
+  resultadoCompetencia: number;
+  custosFixos: number;
+  custosVariaveis: number;
+  saldoFinal: number;
+  aPagarEmAberto: number;
+  aReceberEmAberto: number;
+};
+
+/** Retrato dos números de um mês (o mesmo que fica guardado ao fechar). */
+export function monthSnapshot(input: { accounts: FinanceAccount[]; entries: FinanceEntry[]; movements: FinanceMovement[]; month: string }): MonthSnapshot {
+  const { accounts, entries, movements, month } = input;
+  const { first, last } = monthRange(month);
+  const cash = periodTotals(movements, first, last);
+  const accr = resultStatement(entries, movements, [month], "accrual");
+  const nat = byNature(movements.filter((m) => m.movedOn >= first && m.movedOn <= last));
+  const openComp = entries.filter((e) => e.status === "planned" && monthKey(e.competenceDate || e.dueDate) === month);
+  return {
+    month,
+    receitasCaixa: cash.income,
+    despesasCaixa: cash.expense,
+    resultadoCaixa: cash.result,
+    receitasCompetencia: accr.sumIncome,
+    despesasCompetencia: accr.sumExpense,
+    resultadoCompetencia: accr.sumResult,
+    custosFixos: nat.find((n) => n.nature === "fixed")?.total ?? 0,
+    custosVariaveis: nat.find((n) => n.nature === "variable")?.total ?? 0,
+    saldoFinal: balanceAt(accounts, movements, last),
+    aPagarEmAberto: round(openComp.filter((e) => e.kind === "expense").reduce((s, e) => s + remaining(e), 0)),
+    aReceberEmAberto: round(openComp.filter((e) => e.kind === "income").reduce((s, e) => s + remaining(e), 0)),
+  };
+}
+
+/** Filtro "?mes=AAAA-MM" das listas: competência no mês OU dinheiro mexido no mês. */
+export function touchesMonth(e: FinanceEntry, movements: FinanceMovement[], month: string): boolean {
+  if (monthKey(e.competenceDate || e.dueDate) === month) return true;
+  return movements.some((m) => m.entryId === e.id && m.status === "active" && monthKey(m.movedOn) === month);
+}
