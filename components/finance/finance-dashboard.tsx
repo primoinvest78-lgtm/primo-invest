@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownCircle, ArrowUpCircle, CalendarClock, Landmark, Scale, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { ArrowDownCircle, ArrowUpCircle, CalendarClock, Landmark, Lock, Scale, Shuffle, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -35,6 +35,8 @@ import {
   lastMonths,
   monthKey,
   monthlySeries,
+  natureSeries,
+  byNature,
   periodTotals,
   projection,
   remaining,
@@ -54,6 +56,8 @@ export const EXPENSE = "var(--destructive)";
 const SERIES = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-5)", "var(--warning)", "var(--success)", "var(--info)", "var(--destructive)", "var(--accent)", "var(--chart-4)"];
 export const TICK = { fill: "var(--card-beige-muted-foreground)", fontSize: 11 };
 export const TOOLTIP = { borderRadius: 12, border: "1px solid var(--border)", background: "var(--card)", color: "var(--foreground)", fontSize: 12 };
+
+const NATURE_NAME: Record<string, string> = { fixed: "Fixas", variable: "Variáveis", extraordinary: "Extraordinárias", asset: "Compra de bens", none: "Sem tipo" };
 
 type Period = "mes" | "3m" | "12m" | "ano";
 const PERIOD_LABEL: Record<Period, string> = { mes: "Este mês", "3m": "Últimos 3 meses", "12m": "Últimos 12 meses", ano: "Este ano" };
@@ -265,6 +269,14 @@ export function FinanceDashboard({
   const proj = projection(scopeAccounts, base, movements, today, 13);
   const upcoming = dueWithin(filtered, today, 30).slice(0, 8);
   const biggest = [...inPeriodMov].sort((a, b) => b.amount - a.amount).slice(0, 8);
+  const natures = byNature(inPeriodMov);
+  const fixedTotal = natures.find((n) => n.nature === "fixed")?.total ?? 0;
+  const variableTotal = natures.find((n) => n.nature === "variable")?.total ?? 0;
+  const prevNatures = byNature(baseMov.filter((m) => m.movedOn >= prevFrom && m.movedOn <= prevTo));
+  const prevFixed = prevNatures.find((n) => n.nature === "fixed")?.total ?? 0;
+  const prevVariable = prevNatures.find((n) => n.nature === "variable")?.total ?? 0;
+  const natureByMonth = natureSeries(category ? baseMov.filter((m) => m.categoryName === category) : baseMov, months);
+  const otherNature = natures.filter((n) => n.nature !== "fixed" && n.nature !== "variable").reduce((s, n) => s + n.total, 0);
 
   const hasData = entries.length > 0;
 
@@ -330,13 +342,15 @@ export function FinanceDashboard({
       ) : null}
 
       {/* Cartões */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard index={0} label="Saldo em conta hoje" value={balance} icon={Landmark} sub={`${scopeAccounts.filter((a) => a.isActive).length} conta(s)`} href="/financeiro/contas" />
         <KpiCard index={1} label="Entradas no período" value={cur.income} delta={month || category ? undefined : variation(cur.income, prev.income)} icon={ArrowUpCircle} tone="income" href="/financeiro/receitas?situacao=settled" />
         <KpiCard index={2} label="Saídas no período" value={cur.expense} delta={month || category ? undefined : variation(cur.expense, prev.expense)} deltaGoodWhenUp={false} icon={ArrowDownCircle} tone="expense" href="/financeiro/despesas?situacao=settled" />
         <KpiCard index={3} label="Resultado do período" value={cur.result} delta={month || category ? undefined : variation(cur.result, prev.result)} icon={Scale} tone={cur.result >= 0 ? "income" : "expense"} href="/financeiro/resultado" />
         <KpiCard index={4} label="A pagar em 7 dias" value={due7} icon={CalendarClock} tone="warning" sub={overduePay ? `${formatCurrencyBRL(overduePay)} atrasado` : "nada atrasado"} href="/financeiro/contas-a-pagar?situacao=7d" />
         <KpiCard index={5} label="A receber atrasado" value={overdueRec} icon={TriangleAlert} tone={overdueRec ? "expense" : undefined} href="/financeiro/contas-a-receber?situacao=overdue" />
+        <KpiCard index={6} label="Custos fixos no período" value={fixedTotal} delta={month || category ? undefined : variation(fixedTotal, prevFixed)} deltaGoodWhenUp={false} icon={Lock} tone="expense" sub="existem todo mês" href="/financeiro/despesas?natureza=fixed&situacao=settled" />
+        <KpiCard index={7} label="Custos variáveis no período" value={variableTotal} delta={month || category ? undefined : variation(variableTotal, prevVariable)} deltaGoodWhenUp={false} icon={Shuffle} tone="expense" sub={otherNature ? `+ ${formatCurrencyBRL(otherNature)} extraordinários/bens/sem tipo` : "acompanham o movimento"} href="/financeiro/despesas?natureza=variable&situacao=settled" />
       </div>
 
       {/* Visuais */}
@@ -392,7 +406,26 @@ export function FinanceDashboard({
           )}
         </Visual>
 
-        <Visual index={2} title="Resultado acumulado" subtitle="Soma mês a mês do resultado realizado" href="/financeiro/resultado" hrefLabel="Resultado →">
+        <Visual index={2} className="xl:col-span-3" title="Custos fixos × variáveis por mês" subtitle="Despesas pagas, separadas pelo tipo · fixas existem todo mês; variáveis acompanham o movimento" href="/financeiro/despesas?situacao=settled" hrefLabel="Despesas →">
+          <div className="h-[260px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={natureByMonth} margin={{ left: 0, right: 8, top: 8 }}>
+                <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={TICK} />
+                <YAxis tickLine={false} axisLine={false} tick={TICK} width={48} tickFormatter={kfmt} />
+                <Tooltip contentStyle={TOOLTIP} formatter={(v, n) => [formatCurrencyBRL(Number(v)), NATURE_NAME[String(n)] ?? String(n)]} />
+                <Legend formatter={(v) => NATURE_NAME[String(v)] ?? String(v)} wrapperStyle={{ fontSize: 11 }} />
+                <Bar dataKey="fixed" stackId="n" fill={NAVY} maxBarSize={34} />
+                <Bar dataKey="variable" stackId="n" fill="var(--chart-2)" maxBarSize={34} />
+                <Bar dataKey="extraordinary" stackId="n" fill="var(--warning)" maxBarSize={34} />
+                <Bar dataKey="asset" stackId="n" fill="var(--chart-5)" maxBarSize={34} />
+                <Bar dataKey="none" stackId="n" fill="var(--border)" radius={[4, 4, 0, 0]} maxBarSize={34} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Visual>
+
+        <Visual index={3} title="Resultado acumulado" subtitle="Soma mês a mês do resultado realizado" href="/financeiro/resultado" hrefLabel="Resultado →">
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={cumulative} margin={{ left: 0, right: 8, top: 8 }}>

@@ -53,6 +53,7 @@ Para ver o módulo funcionando antes de lançar dados reais, quem pode lançar n
 - **Saldo em conta hoje** → Contas;
 - **Entradas no período** → Receitas quitadas; **Saídas no período** → Despesas quitadas; **Resultado do período** → Resultado e relatórios;
 - **A pagar em 7 dias** → Contas a pagar já filtradas em *Vencem em 7 dias*; **A receber atrasado** → Contas a receber filtradas em *Vencidos/atrasados*.
+- **Custos fixos no período** e **Custos variáveis no período** → Despesas pagas daquele tipo. Mostram quanto foi pago em despesas *Fixas* (existem todo mês) e *Variáveis* (acompanham o movimento), com a variação em relação ao período anterior; o cartão dos variáveis também mostra quanto foi para extraordinárias, compra de bens ou despesas sem tipo.
 
 O que cada cartão mostra:
 
@@ -65,6 +66,7 @@ O que cada cartão mostra:
 
 - **Entradas × Saídas por mês** — colunas verdes (entradas) e vermelhas (saídas) do realizado, e a linha azul-marinho do resultado;
 - **Despesas por categoria** — rosca com o que foi efetivamente pago no período;
+- **Custos fixos × variáveis por mês** — colunas empilhadas com as despesas pagas em cada mês, separadas em Fixas, Variáveis, Extraordinárias, Compra de bens e Sem tipo. Mostra se o custo que existe todo mês está crescendo;
 - **Resultado acumulado** — a soma, mês a mês, do resultado;
 - **Receitas por categoria** — barras com o que foi efetivamente recebido no período;
 - **Previsto × Realizado** — por mês, o resultado do que ainda está em aberto (cinza) e do que já foi pago e recebido (verde);

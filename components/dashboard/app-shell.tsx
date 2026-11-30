@@ -129,7 +129,7 @@ export function AppShell({
 }: {
   children: ReactNode;
   user: AppShellUser;
-  notifications: { items: AppNotification[]; unread: number };
+  notifications: { items: AppNotification[]; unread: number; total?: number };
 }) {
   const { theme, mounted, toggleTheme } = useTheme();
   const [mobileMenu, setMobileMenu] = useState(false);

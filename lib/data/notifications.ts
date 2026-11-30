@@ -49,14 +49,17 @@ function map(r: Raw): AppNotification {
   };
 }
 
-export async function getNotificationSummary(userId: string, limit = 12): Promise<{ items: AppNotification[]; unread: number }> {
+export type NotificationSummary = { items: AppNotification[]; unread: number; total: number };
+
+export async function getNotificationSummary(userId: string, limit = 12): Promise<NotificationSummary> {
   const supabase = await createClient();
-  const [list, count] = await Promise.all([
+  const [list, count, total] = await Promise.all([
     supabase.from("notifications").select(SELECT).eq("user_id", userId).order("created_at", { ascending: false }).limit(limit),
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId),
   ]);
   if (list.error) throw list.error;
-  return { items: ((list.data ?? []) as Raw[]).map(map), unread: count.count ?? 0 };
+  return { items: ((list.data ?? []) as Raw[]).map(map), unread: count.count ?? 0, total: total.count ?? 0 };
 }
 
 export async function listNotifications(userId: string, filter: "todas" | "nao-lidas", limit = 200): Promise<AppNotification[]> {

@@ -114,6 +114,9 @@ As notificações avisam **o que depende de você**. Clique num aviso para ir di
 - pagamento **aguardando revisão** ou com **exceção** (financeiro e operações);
 - consórcios: regra aguardando aprovação, resultado oficial a verificar, assembleia a conferir, retificação, crédito em análise e anomalias críticas (governança);
 - **Resumo do dia** — suas tarefas atrasadas e as que vencem hoje.
+- **Avisos gerais da Primo Invest** (uma vez por dia, junto com os lembretes), conforme o que o seu perfil pode ver:
+  - quem vê a **Gestão Financeira**: contas a pagar **vencidas** e as que **vencem hoje**, **recebimentos atrasados**, **caixa previsto negativo** nas próximas 4 semanas e **comissões a aprovar** — cada aviso abre a lista já filtrada;
+  - **Administrador** e **Gestor**: **clientes novos** e **leads novos** desde ontem e **documentos enviados pelos clientes** esperando revisão.
 
 ### 5.2 O sino
 
@@ -121,7 +124,12 @@ O **sino** na barra superior mostra quantas notificações não foram lidas. Ao 
 
 - a lista das mais recentes (ou *"Nenhuma notificação por enquanto."*);
 - **Ler todas** — marca todas como lidas;
+- **Atualizar avisos** — busca na hora os avisos gerais da Primo Invest de hoje (sem esperar o dia seguinte);
+- **Apagar lidas** — apaga as notificações que você já leu;
+- **Limpar tudo** → **Sim, apagar** — apaga todas as suas notificações, lidas e não lidas (pergunta antes). Os registros dos módulos não são afetados;
 - **Ver todas as notificações** — abre a tela completa.
+
+Quando o sino passa de **50 notificações guardadas**, aparece o aviso **Sino cheio**, sugerindo apagar as lidas. Além disso, uma vez por dia o sistema guarda as **100 mais recentes** e apaga sozinho as **lidas** mais antigas que passarem disso (as não lidas nunca são apagadas sozinhas).
 
 ### 5.3 Tela de notificações
 

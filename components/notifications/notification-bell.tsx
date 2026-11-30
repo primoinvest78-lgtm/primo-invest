@@ -1,12 +1,19 @@
 "use client";
 
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, RefreshCw, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
 
-import { fetchNotificationSummary, markAllNotificationsRead, markNotificationRead } from "@/lib/actions/notifications";
+import {
+  clearAllNotifications,
+  deleteReadNotifications,
+  fetchNotificationSummary,
+  markAllNotificationsRead,
+  markNotificationRead,
+  refreshInstitutionNotices,
+} from "@/lib/actions/notifications";
 import type { AppNotification } from "@/lib/data/notifications";
 import { createClient } from "@/lib/supabase/client";
 import { formatRelativeTime } from "@/lib/utils/format";
@@ -27,25 +34,52 @@ export function NotificationBell({
   initial,
 }: {
   userId: string;
-  initial: { items: AppNotification[]; unread: number };
+  initial: { items: AppNotification[]; unread: number; total?: number };
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState(initial.items);
   const [unread, setUnread] = useState(initial.unread);
+  const [total, setTotal] = useState(initial.total ?? initial.items.length);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [busy, setBusy] = useState<null | "refresh" | "clear" | "read">(null);
   const [, startTransition] = useTransition();
+  // Sino "cheio": a partir daqui aparece o aviso para apagar as lidas.
+  const FULL = 50;
+
+  function apply(s: { items: AppNotification[]; unread: number; total?: number }) {
+    setItems(s.items);
+    setUnread(s.unread);
+    setTotal(s.total ?? s.items.length);
+  }
 
   function refresh() {
     startTransition(async () => {
       try {
-        const s = await fetchNotificationSummary();
-        setItems(s.items);
-        setUnread(s.unread);
+        apply(await fetchNotificationSummary());
       } catch {
         // Sem sessão/rede: mantém o que já está na tela.
       }
     });
   }
+
+  async function run(kind: "refresh" | "clear" | "read", fn: () => Promise<unknown>) {
+    setBusy(kind);
+    try {
+      const r = await fn();
+      if (r && typeof r === "object" && "items" in r) apply(r as { items: AppNotification[]; unread: number; total?: number });
+      else apply(await fetchNotificationSummary());
+    } catch {
+      // Mantém a lista; a página de notificações mostra o detalhe.
+    } finally {
+      setBusy(null);
+      setConfirmClear(false);
+      router.refresh();
+    }
+  }
+
+  // Aviso novo em tempo real: recarrega a lista sem reabrir a assinatura.
+  const onRealtimeInsert = useEffectEvent(() => refresh());
 
   useEffect(() => {
     let supabase: ReturnType<typeof createClient> | null = null;
@@ -56,7 +90,7 @@ export function NotificationBell({
     }
     const channel = supabase
       .channel(`notificacoes-${userId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => refresh())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => onRealtimeInsert())
       .subscribe();
     return () => {
       supabase?.removeChannel(channel);
@@ -110,18 +144,67 @@ export function NotificationBell({
               transition={{ duration: 0.15 }}
               className="card-premium absolute right-0 top-[calc(100%+8px)] z-50 w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-xl shadow-card-lg"
             >
-              <div className="flex items-center justify-between gap-2 border-b border-black/10 px-4 py-3">
-                <p className="text-sm font-bold text-foreground">
-                  Notificações{unread > 0 ? <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground">{unread}</span> : null}
-                </p>
-                <button
-                  type="button"
-                  onClick={readAll}
-                  disabled={unread === 0}
-                  className="inline-flex items-center gap-1 rounded-lg border border-primary bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 disabled:cursor-default disabled:border-white/10 disabled:bg-secondary disabled:text-secondary-foreground disabled:opacity-70"
-                >
-                  <CheckCheck className="h-3.5 w-3.5" /> Ler todas
-                </button>
+              <div className="space-y-2 border-b border-black/10 px-4 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-foreground">
+                    Notificações{unread > 0 ? <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground">{unread}</span> : null}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={readAll}
+                    disabled={unread === 0}
+                    className="inline-flex items-center gap-1 rounded-lg border border-primary bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 disabled:cursor-default disabled:border-white/10 disabled:bg-secondary disabled:text-secondary-foreground disabled:opacity-70"
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" /> Ler todas
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => run("refresh", refreshInstitutionNotices)}
+                    disabled={busy !== null}
+                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 font-semibold text-foreground transition-colors hover:border-primary/60 disabled:opacity-60"
+                    title="Busca agora os avisos gerais da Primo Invest de hoje"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${busy === "refresh" ? "animate-spin" : ""}`} /> Atualizar avisos
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => run("read", deleteReadNotifications)}
+                    disabled={busy !== null || items.every((n) => !n.readAt)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 font-semibold text-foreground transition-colors hover:border-primary/60 disabled:opacity-60"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Apagar lidas
+                  </button>
+                  {confirmClear ? (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="font-semibold text-foreground">Apagar todas?</span>
+                      <button type="button" onClick={() => setConfirmClear(false)} className="rounded-lg px-2 py-1 font-semibold text-card-beige-muted-foreground hover:bg-black/5">Não</button>
+                      <button
+                        type="button"
+                        onClick={() => run("clear", clearAllNotifications)}
+                        disabled={busy !== null}
+                        className="rounded-lg bg-destructive px-2 py-1 font-semibold text-destructive-foreground disabled:opacity-60"
+                      >
+                        Sim, apagar
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(true)}
+                      disabled={busy !== null || total === 0}
+                      className="inline-flex items-center gap-1 rounded-lg border border-destructive/40 px-2 py-1 font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-60"
+                    >
+                      Limpar tudo
+                    </button>
+                  )}
+                </div>
+                {total >= FULL ? (
+                  <p className="rounded-lg bg-warning/20 px-2.5 py-1.5 text-[11px] font-semibold text-foreground">
+                    Sino cheio: {total} notificações guardadas. Use “Apagar lidas” para liberar espaço — as lidas mais antigas também são apagadas sozinhas quando passam de 100.
+                  </p>
+                ) : null}
               </div>
               <div className="max-h-[420px] overflow-y-auto">
                 {items.length === 0 ? (

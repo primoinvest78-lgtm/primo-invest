@@ -11,6 +11,7 @@ import {
   cashFlow,
   cashFlowRows,
   matchesSituation,
+  natureSeries,
   dueWithin,
   entryStage,
   isOverdue,
@@ -312,5 +313,16 @@ describe("Gestão Financeira — fluxo de caixa dia a dia", () => {
     const f = cashFlowRows({ ...base, from: "2026-11-01", to: "2026-11-30", mode: "combined" });
     assert.equal(f.closing, 1400);
     assert.equal(f.rows.filter((r) => r.nature === "planned").length, 3);
+  });
+});
+
+describe("Gestão Financeira — custos fixos × variáveis", () => {
+  it("separa a despesa paga por tipo e por mês (receita não entra)", () => {
+    const anuncio = entry({ kind: "expense", nature: "variable", amount: 80 });
+    const semTipo = entry({ kind: "expense", nature: null, amount: 20 });
+    const moves = [...movements, pay(anuncio, 80, "2026-11-12"), pay(semTipo, 20, "2026-11-13")];
+    const [oct, nov] = natureSeries(moves, ["2026-10", "2026-11"]);
+    assert.deepEqual([oct.fixed, oct.variable], [50, 0]);
+    assert.deepEqual([nov.fixed, nov.variable, nov.none], [300, 80, 20]);
   });
 });

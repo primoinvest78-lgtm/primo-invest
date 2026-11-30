@@ -35,7 +35,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
 
   // Notificações internas: resumo pessoal do dia + contagem real pro sino.
   // Falha aqui nunca derruba a navegação — o sino só aparece vazio.
-  let notifications: { items: AppNotification[]; unread: number } = { items: [], unread: 0 };
+  let notifications: { items: AppNotification[]; unread: number; total?: number } = { items: [], unread: 0, total: 0 };
   try {
     await syncPersonalDigest(organizationId, userId);
     // Etapa 6a: lembretes automáticos (uma vez por dia por pessoa).
@@ -43,7 +43,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
     notifications = await getNotificationSummary(userId);
   } catch (error) {
     console.error("[notificações] falha ao montar o sino:", error);
-    notifications = { items: [], unread: 0 };
+    notifications = { items: [], unread: 0, total: 0 };
   }
 
   return (

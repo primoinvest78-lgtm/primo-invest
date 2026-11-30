@@ -27,7 +27,7 @@ export function DashboardHeader({
   onToggleTheme: () => void;
   onOpenMenu: () => void;
   user: AppShellUser;
-  notifications: { items: AppNotification[]; unread: number };
+  notifications: { items: AppNotification[]; unread: number; total?: number };
 }) {
   const isLight = theme === "light";
   const router = useRouter();

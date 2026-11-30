@@ -557,6 +557,23 @@ export function byNature(movements: FinanceMovement[]): { nature: FinanceNature 
   return [...map.entries()].map(([nature, total]) => ({ nature, total: round(total) })).sort((a, b) => b.total - a.total);
 }
 
+export type NaturePoint = { key: string; label: string; fixed: number; variable: number; extraordinary: number; asset: number; none: number };
+
+/** Despesa realizada por mês e por tipo (fixa, variável, extraordinária, compra de bens, sem tipo). */
+export function natureSeries(movements: FinanceMovement[], months: string[]): NaturePoint[] {
+  const map = new Map(months.map((k) => [k, { key: k, label: monthLabel(k), fixed: 0, variable: 0, extraordinary: 0, asset: 0, none: 0 }]));
+  for (const m of movements) {
+    if (!isRealizedPayment(m) || m.entryKind !== "expense") continue;
+    const p = map.get(monthKey(m.movedOn));
+    if (!p) continue;
+    p[m.nature ?? "none"] += Number(m.amount);
+  }
+  return months.map((k) => {
+    const p = map.get(k)!;
+    return { ...p, fixed: round(p.fixed), variable: round(p.variable), extraordinary: round(p.extraordinary), asset: round(p.asset), none: round(p.none) };
+  });
+}
+
 export function isOverdue(e: Pick<FinanceEntry, "status" | "dueDate">, today: string): boolean {
   return e.status === "planned" && e.dueDate < today;
 }

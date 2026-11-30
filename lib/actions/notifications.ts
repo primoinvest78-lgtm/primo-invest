@@ -39,6 +39,15 @@ export async function deleteReadNotifications() {
   revalidatePath("/notificacoes");
 }
 
+/** Botão "Atualizar avisos" do sino: busca agora os avisos gerais da Primo Invest de hoje. */
+export async function refreshInstitutionNotices() {
+  const { organizationId, userId, role, permissions } = await requireActiveMembership();
+  const { syncInstitutionDigest } = await import("@/lib/data/institution-digest");
+  await syncInstitutionDigest(organizationId, userId, role, permissions);
+  const { getNotificationSummary } = await import("@/lib/data/notifications");
+  return getNotificationSummary(userId);
+}
+
 /** Usado pelo sino ao abrir e ao receber aviso em tempo real. */
 export async function fetchNotificationSummary() {
   const { userId } = await requireActiveMembership();

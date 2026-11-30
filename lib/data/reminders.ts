@@ -1,4 +1,5 @@
 import { can, PERMISSION, type PermissionList } from "@/lib/auth/permissions";
+import { pruneNotifications, syncInstitutionDigest } from "@/lib/data/institution-digest";
 import { createClient } from "@/lib/supabase/server";
 import { bestEffort } from "@/lib/supabase/expect-rows";
 import { todayInBrasilia } from "@/lib/utils/date-br";
@@ -35,6 +36,10 @@ export async function syncReminders(organizationId: string, userId: string, role
   // Uma vez por dia: a marca é única por pessoa e data.
   const { error: runError } = await supabase.from("reminder_runs").insert({ organization_id: organizationId, run_date: today });
   if (runError) return; // já rodou hoje (ou a tabela ainda não existe)
+
+  // Avisos gerais da Primo Invest e limpeza do sino cheio (também uma vez por dia).
+  await syncInstitutionDigest(organizationId, userId, role, permissions).catch((e) => console.error("[avisos gerais] falhou:", e));
+  await pruneNotifications(userId).catch((e) => console.error("[sino] limpeza falhou:", e));
 
   const settings = await getReminderSettings(organizationId);
   if (!settings.some((s) => s.enabled)) return;
