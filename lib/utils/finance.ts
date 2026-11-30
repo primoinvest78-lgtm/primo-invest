@@ -245,6 +245,192 @@ export function stageLabel(stage: EntryStage, kind: FinanceKind): string {
   }
 }
 
+/* ---------- Filtro "Situação" das listas (também usado nos links ?situacao=) ---------- */
+
+export type Situation = "open" | "overdue" | "today" | "7d" | "30d" | "partial" | "settled" | "cancelled" | "all";
+
+export const SITUATION_LABEL: Record<Situation, string> = {
+  open: "Em aberto",
+  overdue: "Vencidos/atrasados",
+  today: "Vencem hoje",
+  "7d": "Vencem em 7 dias",
+  "30d": "Vencem em 30 dias",
+  partial: "Parcialmente pagos",
+  settled: "Quitados",
+  cancelled: "Cancelados",
+  all: "Todos",
+};
+
+export function isSituation(v: string | undefined | null): v is Situation {
+  return Boolean(v && v in SITUATION_LABEL);
+}
+
+/** "Vencem em 7/30 dias" inclui hoje e não inclui os já vencidos. */
+export function matchesSituation(e: Pick<FinanceEntry, "status" | "dueDate" | "paidAmount">, s: Situation, today: string): boolean {
+  switch (s) {
+    case "open":
+      return e.status === "planned";
+    case "overdue":
+      return e.status === "planned" && e.dueDate < today;
+    case "today":
+      return e.status === "planned" && e.dueDate === today;
+    case "7d":
+      return e.status === "planned" && e.dueDate >= today && e.dueDate <= addDays(today, 7);
+    case "30d":
+      return e.status === "planned" && e.dueDate >= today && e.dueDate <= addDays(today, 30);
+    case "partial":
+      return e.status === "planned" && (Number(e.paidAmount) || 0) > 0;
+    case "settled":
+      return e.status === "settled";
+    case "cancelled":
+      return e.status === "cancelled";
+    default:
+      return true;
+  }
+}
+
+/* ---------- Fluxo de caixa cronológico (Data · Descrição · Entrada · Saída · Saldo) ---------- */
+
+export type FlowMode = "realized" | "planned" | "combined";
+
+export const FLOW_MODE_LABEL: Record<FlowMode, string> = {
+  realized: "Realizado",
+  planned: "Previsto",
+  combined: "Realizado + previsto",
+};
+
+export type FlowRow = {
+  key: string;
+  date: string;
+  description: string;
+  detail: string;
+  inflow: number;
+  outflow: number;
+  balance: number;
+  /** "realized" = dinheiro que já mexeu; "planned" = o que falta de um lançamento em aberto. */
+  nature: "opening" | "realized" | "planned" | "transfer";
+  entryId: string | null;
+  overdue: boolean;
+};
+
+/**
+ * Linhas do fluxo de caixa em ordem de data, com saldo acumulado.
+ * - Realizado: saldo no dia anterior a `from` + movimentações ativas no período
+ *   (transferências só aparecem quando se olha uma conta; no total elas se anulam).
+ * - Previsto: parte do saldo de hoje e soma o que falta dos lançamentos em aberto
+ *   (os vencidos entram na data de hoje).
+ * - Combinado: realizado até hoje e previsto depois.
+ */
+export function cashFlowRows(input: {
+  accounts: FinanceAccount[];
+  entries: FinanceEntry[];
+  movements: FinanceMovement[];
+  from: string;
+  to: string;
+  today: string;
+  mode: FlowMode;
+  /** Uma conta só (null = todas as contas). */
+  accountId: string | null;
+  /** Só uma categoria (pelo nome; null = todas). */
+  category: string | null;
+}): { opening: number; rows: FlowRow[]; closing: number; inflow: number; outflow: number } {
+  const { entries, movements, from, to, today, mode, accountId, category } = input;
+  const accounts = input.accounts.filter((a) => (accountId ? a.id === accountId : true));
+  const accIds = new Set(accounts.map((a) => a.id));
+  const rows: Omit<FlowRow, "balance">[] = [];
+
+  const realizedFrom = from;
+  const realizedTo = mode === "realized" ? to : mode === "combined" ? (to < today ? to : today) : addDays(from, -1);
+  const plannedOn = mode !== "realized";
+
+  // Saldo de partida
+  let opening: number;
+  if (mode === "planned") {
+    opening = round(accounts.filter((a) => a.openingDate <= today).reduce((s, a) => s + accountBalance(a, movements, today), 0));
+  } else {
+    opening = balanceAt(accounts, movements, addDays(from, -1));
+    // Contas abertas dentro do período entram como uma linha de saldo inicial.
+    for (const a of accounts) {
+      if (a.openingDate >= from && a.openingDate <= realizedTo && Number(a.openingBalance) !== 0 && !category) {
+        const v = Number(a.openingBalance);
+        rows.push({
+          key: `open-${a.id}`,
+          date: a.openingDate,
+          description: `Saldo inicial — ${a.name}`,
+          detail: "Abertura da conta",
+          inflow: v > 0 ? v : 0,
+          outflow: v < 0 ? -v : 0,
+          nature: "opening",
+          entryId: null,
+          overdue: false,
+        });
+      }
+    }
+  }
+
+  if (mode !== "planned") {
+    for (const m of movements) {
+      if (m.status !== "active" || !accIds.has(m.accountId)) continue;
+      if (m.movedOn < realizedFrom || m.movedOn > realizedTo) continue;
+      const acc = accounts.find((a) => a.id === m.accountId);
+      if (acc && m.movedOn < acc.openingDate) continue;
+      if (m.kind === "transfer" && !accountId) continue;
+      if (category && m.categoryName !== category) continue;
+      rows.push({
+        key: m.id,
+        date: m.movedOn,
+        description: m.kind === "transfer" ? `Transferência ${m.direction === "in" ? "recebida" : "enviada"}` : m.description,
+        detail: m.kind === "transfer" ? m.accountName : `${m.categoryName ?? ""} · ${m.accountName}`,
+        inflow: m.direction === "in" ? Number(m.amount) : 0,
+        outflow: m.direction === "out" ? Number(m.amount) : 0,
+        nature: m.kind === "transfer" ? "transfer" : "realized",
+        entryId: m.entryId,
+        overdue: false,
+      });
+    }
+  }
+
+  if (plannedOn) {
+    const start = mode === "planned" ? (from > today ? from : today) : addDays(today, 1);
+    for (const e of entries) {
+      const left = remaining(e);
+      if (!left) continue;
+      if (accountId && e.accountId !== accountId) continue;
+      if (category && e.categoryName !== category) continue;
+      const overdue = e.dueDate < today;
+      // Vencidos e os de hoje entram na data de hoje; o resto, no vencimento.
+      const date = e.dueDate <= today ? (mode === "planned" ? today : addDays(today, 1)) : e.dueDate;
+      if (date < start || date > to) continue;
+      rows.push({
+        key: `plan-${e.id}`,
+        date,
+        description: e.description,
+        detail: `${e.categoryName}${overdue ? ` · venceu em ${e.dueDate.split("-").reverse().join("/")}` : ""}${e.paidAmount > 0 ? " · parcial" : ""}`,
+        inflow: e.kind === "income" ? left : 0,
+        outflow: e.kind === "expense" ? left : 0,
+        nature: "planned",
+        entryId: e.id,
+        overdue,
+      });
+    }
+  }
+
+  const order = { opening: 0, transfer: 1, realized: 1, planned: 2 } as const;
+  rows.sort((a, b) => a.date.localeCompare(b.date) || order[a.nature] - order[b.nature] || a.description.localeCompare(b.description, "pt-BR"));
+  // Com uma categoria escolhida, o "saldo" é só o acumulado daquela categoria.
+  if (category) opening = 0;
+  let balance = opening;
+  let inflow = 0;
+  let outflow = 0;
+  const out: FlowRow[] = rows.map((r) => {
+    balance = round(balance + r.inflow - r.outflow);
+    inflow += r.inflow;
+    outflow += r.outflow;
+    return { ...r, balance };
+  });
+  return { opening, rows: out, closing: round(balance), inflow: round(inflow), outflow: round(outflow) };
+}
+
 /* ---------- Divisão por centro de custo ---------- */
 
 /**

@@ -197,7 +197,7 @@ export async function getCommandCenterData(
         source: "financeiro",
         title: plural(finance.payOverdueCount, "conta a pagar atrasada", "contas a pagar atrasadas"),
         detail: `${brl(finance.payOverdue)} da Primo Invest com vencimento passado`,
-        href: "/financeiro/lancamentos",
+        href: "/financeiro/contas-a-pagar?situacao=overdue",
         severity: "critical",
       });
     }
@@ -206,7 +206,7 @@ export async function getCommandCenterData(
         source: "financeiro",
         title: plural(finance.receiveOverdueCount, "recebimento atrasado", "recebimentos atrasados"),
         detail: `${brl(finance.receiveOverdue)} a receber com vencimento passado`,
-        href: "/financeiro/lancamentos",
+        href: "/financeiro/contas-a-receber?situacao=overdue",
         severity: "warning",
       });
     }
@@ -215,7 +215,7 @@ export async function getCommandCenterData(
         source: "financeiro",
         title: plural(finance.payIn7Count, "conta vence em 7 dias", "contas vencem em 7 dias"),
         detail: `${brl(finance.payIn7)} a pagar na próxima semana`,
-        href: "/financeiro/lancamentos",
+        href: "/financeiro/contas-a-pagar?situacao=7d",
         severity: "warning",
       });
     }

@@ -91,8 +91,10 @@ export function Slicer<T extends string>({ label, value, options, onChange }: { 
   );
 }
 
-export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Icon, tone, index, sub }: {
+export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Icon, tone, index, sub, href }: {
   label: string;
+  /** Leva aos lançamentos que formam o número. */
+  href?: string;
   value: number;
   delta?: number | null;
   deltaGoodWhenUp?: boolean;
@@ -103,7 +105,7 @@ export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Ico
 }) {
   const color = tone === "income" ? "text-success" : tone === "expense" ? "text-destructive" : tone === "warning" ? "text-warning" : "text-foreground";
   const good = delta === null || delta === undefined ? null : deltaGoodWhenUp ? delta >= 0 : delta <= 0;
-  return (
+  const card = (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
@@ -129,12 +131,20 @@ export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Ico
           )
         ) : null}
         {sub ? <span className="text-card-beige-muted-foreground">{sub}</span> : null}
+        {href ? <span className="ml-auto font-semibold text-accent">Ver lançamentos →</span> : null}
       </div>
     </motion.div>
   );
+  return href ? (
+    <Link href={href} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`${label}: ver lançamentos`}>
+      {card}
+    </Link>
+  ) : (
+    card
+  );
 }
 
-export function Visual({ title, subtitle, children, index, className = "" }: { title: string; subtitle?: string; children: React.ReactNode; index: number; className?: string }) {
+export function Visual({ title, subtitle, children, index, className = "", href, hrefLabel = "Ver tudo →" }: { title: string; subtitle?: string; children: React.ReactNode; index: number; className?: string; href?: string; hrefLabel?: string }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 12 }}
@@ -142,9 +152,16 @@ export function Visual({ title, subtitle, children, index, className = "" }: { t
       transition={{ duration: 0.4, delay: 0.1 + index * 0.05 }}
       className={`card-premium min-w-0 rounded-2xl p-4 md:p-5 ${className}`}
     >
-      <div className="mb-2">
-        <h3 className="text-sm font-bold text-foreground">{title}</h3>
-        {subtitle ? <p className="text-[11px] text-card-beige-muted-foreground">{subtitle}</p> : null}
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="text-sm font-bold text-foreground">{title}</h3>
+          {subtitle ? <p className="text-[11px] text-card-beige-muted-foreground">{subtitle}</p> : null}
+        </div>
+        {href ? (
+          <Link href={href} className="shrink-0 text-xs font-semibold text-accent hover:underline">
+            {hrefLabel}
+          </Link>
+        ) : null}
       </div>
       {children}
     </motion.section>
@@ -305,25 +322,26 @@ export function FinanceDashboard({
         <section className="card-premium rounded-2xl p-6 text-center">
           <p className="text-body font-semibold text-foreground">O painel aparece assim que houver lançamentos.</p>
           <p className="mt-1 text-body-sm text-card-beige-muted-foreground">
-            Comece cadastrando uma <Link href="/financeiro/contas" className="font-semibold text-accent hover:underline">conta</Link> (banco ou caixa, com o saldo inicial) e depois os{" "}
-            <Link href="/financeiro/lancamentos" className="font-semibold text-accent hover:underline">lançamentos</Link> a pagar e a receber.
+            Comece cadastrando uma <Link href="/financeiro/contas" className="font-semibold text-accent hover:underline">conta</Link> (banco ou caixa, com o saldo inicial) e depois as{" "}
+            <Link href="/financeiro/receitas" className="font-semibold text-accent hover:underline">receitas</Link> e{" "}
+            <Link href="/financeiro/despesas" className="font-semibold text-accent hover:underline">despesas</Link>.
           </p>
         </section>
       ) : null}
 
       {/* Cartões */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        <KpiCard index={0} label="Saldo em conta hoje" value={balance} icon={Landmark} sub={`${scopeAccounts.filter((a) => a.isActive).length} conta(s)`} />
-        <KpiCard index={1} label="Entradas no período" value={cur.income} delta={month || category ? undefined : variation(cur.income, prev.income)} icon={ArrowUpCircle} tone="income" />
-        <KpiCard index={2} label="Saídas no período" value={cur.expense} delta={month || category ? undefined : variation(cur.expense, prev.expense)} deltaGoodWhenUp={false} icon={ArrowDownCircle} tone="expense" />
-        <KpiCard index={3} label="Resultado do período" value={cur.result} delta={month || category ? undefined : variation(cur.result, prev.result)} icon={Scale} tone={cur.result >= 0 ? "income" : "expense"} />
-        <KpiCard index={4} label="A pagar em 7 dias" value={due7} icon={CalendarClock} tone="warning" sub={overduePay ? `${formatCurrencyBRL(overduePay)} atrasado` : "nada atrasado"} />
-        <KpiCard index={5} label="A receber atrasado" value={overdueRec} icon={TriangleAlert} tone={overdueRec ? "expense" : undefined} />
+        <KpiCard index={0} label="Saldo em conta hoje" value={balance} icon={Landmark} sub={`${scopeAccounts.filter((a) => a.isActive).length} conta(s)`} href="/financeiro/contas" />
+        <KpiCard index={1} label="Entradas no período" value={cur.income} delta={month || category ? undefined : variation(cur.income, prev.income)} icon={ArrowUpCircle} tone="income" href="/financeiro/receitas?situacao=settled" />
+        <KpiCard index={2} label="Saídas no período" value={cur.expense} delta={month || category ? undefined : variation(cur.expense, prev.expense)} deltaGoodWhenUp={false} icon={ArrowDownCircle} tone="expense" href="/financeiro/despesas?situacao=settled" />
+        <KpiCard index={3} label="Resultado do período" value={cur.result} delta={month || category ? undefined : variation(cur.result, prev.result)} icon={Scale} tone={cur.result >= 0 ? "income" : "expense"} href="/financeiro/resultado" />
+        <KpiCard index={4} label="A pagar em 7 dias" value={due7} icon={CalendarClock} tone="warning" sub={overduePay ? `${formatCurrencyBRL(overduePay)} atrasado` : "nada atrasado"} href="/financeiro/contas-a-pagar?situacao=7d" />
+        <KpiCard index={5} label="A receber atrasado" value={overdueRec} icon={TriangleAlert} tone={overdueRec ? "expense" : undefined} href="/financeiro/contas-a-receber?situacao=overdue" />
       </div>
 
       {/* Visuais */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <Visual index={0} className="xl:col-span-2" title="Entradas × Saídas por mês" subtitle="Realizado (pela data da baixa) · linha = resultado · clique num mês para filtrar">
+        <Visual index={0} className="xl:col-span-2" title="Entradas × Saídas por mês" subtitle="Realizado (pagamentos e recebimentos) · linha = resultado · clique num mês para filtrar" href="/financeiro/fluxo-de-caixa" hrefLabel="Fluxo de caixa →">
           <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={series} margin={{ left: 0, right: 8, top: 8 }} onClick={(s) => { const k = (s as { activePayload?: { payload: { key: string } }[] })?.activePayload?.[0]?.payload.key; if (k) setMonth(month === k ? null : k); }}>
@@ -345,7 +363,7 @@ export function FinanceDashboard({
           </div>
         </Visual>
 
-        <Visual index={1} title="Despesas por categoria" subtitle="Realizado no período · clique para filtrar">
+        <Visual index={1} title="Despesas por categoria" subtitle="Realizado no período · clique para filtrar" href="/financeiro/despesas?situacao=settled">
           {expenseCats.length === 0 ? (
             <Empty text="Nenhuma despesa paga no período." />
           ) : (
@@ -374,7 +392,7 @@ export function FinanceDashboard({
           )}
         </Visual>
 
-        <Visual index={2} title="Resultado acumulado" subtitle="Soma mês a mês do resultado realizado">
+        <Visual index={2} title="Resultado acumulado" subtitle="Soma mês a mês do resultado realizado" href="/financeiro/resultado" hrefLabel="Resultado →">
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={cumulative} margin={{ left: 0, right: 8, top: 8 }}>
@@ -395,7 +413,7 @@ export function FinanceDashboard({
           </div>
         </Visual>
 
-        <Visual index={3} title="Receitas por categoria" subtitle="Realizado no período · clique para filtrar">
+        <Visual index={3} title="Receitas por categoria" subtitle="Realizado no período · clique para filtrar" href="/financeiro/receitas?situacao=settled">
           {incomeCats.length === 0 ? (
             <Empty text="Nenhuma receita recebida no período." />
           ) : (
@@ -415,7 +433,7 @@ export function FinanceDashboard({
           )}
         </Visual>
 
-        <Visual index={4} title="Previsto × Realizado" subtitle="Resultado por mês: o que estava em aberto × o que foi baixado">
+        <Visual index={4} title="Previsto × Realizado" subtitle="Resultado por mês: o que ainda está em aberto × o que já foi pago e recebido" href="/financeiro/fluxo-de-caixa" hrefLabel="Fluxo de caixa →">
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={planVsReal} margin={{ left: 0, right: 8, top: 8 }}>
@@ -432,7 +450,7 @@ export function FinanceDashboard({
           </div>
         </Visual>
 
-        <Visual index={5} className="xl:col-span-2" title="Saldo projetado — próximas 13 semanas" subtitle="Saldo de hoje + lançamentos em aberto (os atrasados entram na 1ª semana)">
+        <Visual index={5} className="xl:col-span-2" title="Saldo projetado — próximas 13 semanas" subtitle="Saldo de hoje + o que falta dos lançamentos em aberto (os atrasados entram na 1ª semana)" href="/financeiro/fluxo-de-caixa" hrefLabel="Ver previsto →">
           <div className="h-[230px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={proj} margin={{ left: 0, right: 8, top: 8 }}>
@@ -453,7 +471,7 @@ export function FinanceDashboard({
           </div>
         </Visual>
 
-        <Visual index={6} title="Saldo por conta" subtitle="Hoje, contas ativas">
+        <Visual index={6} title="Saldo por conta" subtitle="Hoje, contas ativas" href="/financeiro/contas" hrefLabel="Contas →">
           {balances.length === 0 ? (
             <Empty text="Nenhuma conta cadastrada." />
           ) : (
@@ -476,18 +494,18 @@ export function FinanceDashboard({
 
       {/* Tabelas */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Visual index={7} title="Próximos vencimentos (30 dias)" subtitle="Em aberto, do mais próximo ao mais distante">
-          <Table rows={upcoming.map((e) => ({ id: e.id, date: e.dueDate, kind: e.kind, text: e.description, sub: e.categoryName, value: e.amount }))} empty="Nada vence nos próximos 30 dias." />
+        <Visual index={7} title="Próximos vencimentos (30 dias)" subtitle="Em aberto, pelo que falta, do mais próximo ao mais distante" href="/financeiro/contas-a-pagar?situacao=30d" hrefLabel="Contas a pagar →">
+          <Table rows={upcoming.map((e) => ({ id: e.id, entryId: e.id, date: e.dueDate, kind: e.kind, text: e.description, sub: e.categoryName, value: remaining(e) }))} empty="Nada vence nos próximos 30 dias." />
         </Visual>
-        <Visual index={8} title="Maiores lançamentos do período" subtitle="Baixados, do maior ao menor">
-          <Table rows={biggest.map((m) => ({ id: m.id, date: m.movedOn, kind: m.entryKind ?? "expense", text: m.description, sub: m.categoryName ?? "", value: m.amount }))} empty="Nenhum pagamento ou recebimento no período." />
+        <Visual index={8} title="Maiores lançamentos do período" subtitle="Pagamentos e recebimentos, do maior ao menor" href="/financeiro/lancamentos?situacao=settled">
+          <Table rows={biggest.map((m) => ({ id: m.id, entryId: m.entryId, date: m.movedOn, kind: m.entryKind ?? "expense", text: m.description, sub: m.categoryName ?? "", value: m.amount }))} empty="Nenhum pagamento ou recebimento no período." />
         </Visual>
       </div>
     </div>
   );
 }
 
-function Table({ rows, empty }: { rows: { id: string; date: string; kind: FinanceKind; text: string; sub: string; value: number }[]; empty: string }) {
+function Table({ rows, empty }: { rows: { id: string; entryId: string | null; date: string; kind: FinanceKind; text: string; sub: string; value: number }[]; empty: string }) {
   if (rows.length === 0) return <p className="py-6 text-center text-body-sm text-card-beige-muted-foreground">{empty}</p>;
   return (
     <div className="overflow-x-auto">
@@ -505,7 +523,11 @@ function Table({ rows, empty }: { rows: { id: string; date: string; kind: Financ
             <tr key={r.id} className="border-b border-border/60 transition-colors hover:bg-primary/5">
               <td className="py-2 pr-3 tabular-nums text-card-beige-muted-foreground">{formatDate(r.date)}</td>
               <td className="py-2 pr-3">
-                <span className="block font-semibold text-foreground">{r.text}</span>
+                {r.entryId ? (
+                  <Link href={`/financeiro/lancamentos?id=${r.entryId}`} className="block font-semibold text-foreground hover:text-accent hover:underline">{r.text}</Link>
+                ) : (
+                  <span className="block font-semibold text-foreground">{r.text}</span>
+                )}
                 <span className="block text-[11px] text-card-beige-muted-foreground">{r.sub}</span>
               </td>
               <td className="py-2 pr-3 text-xs">{KIND_LABEL[r.kind]}</td>

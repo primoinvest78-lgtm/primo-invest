@@ -1,0 +1,76 @@
+import { EntriesView } from "@/components/finance/entries-view";
+import { FinanceShell } from "@/components/finance/finance-shell";
+import { can, PERMISSION } from "@/lib/auth/permissions";
+import { getFinanceData } from "@/lib/data/finance";
+import { requireActiveMembership } from "@/lib/supabase/session";
+import { todayInBrasilia } from "@/lib/utils/date-br";
+import { isSituation, NATURE_LABEL, type FinanceKind, type FinanceNature, type Situation } from "@/lib/utils/finance";
+
+export type EntryFilterParams = { situacao?: string; tipo?: string; categoria?: string; area?: string; natureza?: string; id?: string };
+
+/** Lê os filtros dos links (?situacao=vencidos…) — tudo o que não é reconhecido é ignorado. */
+function parseFilters(sp: EntryFilterParams) {
+  const kind: FinanceKind | undefined = sp.tipo === "receita" || sp.tipo === "income" ? "income" : sp.tipo === "despesa" || sp.tipo === "expense" ? "expense" : undefined;
+  const nature = sp.natureza && sp.natureza in NATURE_LABEL ? (sp.natureza as FinanceNature) : undefined;
+  return {
+    situation: isSituation(sp.situacao) ? sp.situacao : undefined,
+    kind,
+    categoryId: sp.categoria || undefined,
+    centerId: sp.area || undefined,
+    nature,
+    focusId: sp.id || undefined,
+  };
+}
+
+/**
+ * Página de lista da Gestão Financeira. Lançamentos (todos), Receitas,
+ * Despesas, Contas a pagar e Contas a receber usam a mesma lista, com o tipo
+ * travado e a situação inicial de cada tela.
+ */
+export async function EntriesPage({
+  active,
+  title,
+  description,
+  searchParams,
+  lockKind,
+  defaultSituation = "open",
+  situations,
+  dueSummary,
+}: {
+  active: string;
+  title: string;
+  description: string;
+  searchParams: Promise<EntryFilterParams>;
+  lockKind?: FinanceKind;
+  defaultSituation?: Situation;
+  situations?: Situation[];
+  dueSummary?: boolean;
+}) {
+  const [{ organizationId, permissions }, sp] = await Promise.all([requireActiveMembership(), searchParams]);
+  const canRead = can(permissions, PERMISSION.financeRead);
+  const data = canRead ? await getFinanceData(organizationId) : null;
+  const initial = parseFilters(sp);
+  if (!initial.situation) initial.situation = defaultSituation;
+  return (
+    <FinanceShell active={active} title={title} description={description} canRead={canRead}>
+      {data ? (
+        <EntriesView
+          // Um link novo (outros filtros) recomeça a lista com os filtros dele.
+          key={JSON.stringify(initial)}
+          entries={data.entries}
+          movements={data.movements}
+          categories={data.categories}
+          accounts={data.accounts}
+          costCenters={data.costCenters}
+          today={todayInBrasilia()}
+          canWrite={can(permissions, PERMISSION.financeWrite)}
+          organizationId={organizationId}
+          lockKind={lockKind}
+          initial={initial}
+          situations={situations}
+          dueSummary={dueSummary}
+        />
+      ) : null}
+    </FinanceShell>
+  );
+}

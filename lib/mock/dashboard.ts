@@ -1,6 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  ArrowDownCircle,
+  ArrowUpCircle,
   ArrowUpRight,
+  CalendarCheck,
   BookOpen,
   BriefcaseBusiness,
   Cable,
@@ -160,8 +163,13 @@ export const navigationGroups: SidebarGroup[] = [
     title: "Gestão Financeira",
     items: [
       { label: "Visão geral", icon: Gauge, href: "/financeiro" },
-      { label: "Lançamentos", icon: ReceiptText, href: "/financeiro/lancamentos" },
-      { label: "Resultado e caixa", icon: BarChart3, href: "/financeiro/resultado" },
+      { label: "Receitas", icon: ArrowUpCircle, href: "/financeiro/receitas" },
+      { label: "Despesas", icon: ArrowDownCircle, href: "/financeiro/despesas" },
+      { label: "Contas a pagar", icon: CalendarClock, href: "/financeiro/contas-a-pagar" },
+      { label: "Contas a receber", icon: CalendarCheck, href: "/financeiro/contas-a-receber" },
+      { label: "Fluxo de caixa", icon: TrendingUp, href: "/financeiro/fluxo-de-caixa" },
+      { label: "Resultado e relatórios", icon: BarChart3, href: "/financeiro/resultado" },
+      { label: "Todos os lançamentos", icon: ReceiptText, href: "/financeiro/lancamentos" },
       { label: "Comissões", icon: HandCoins, href: "/financeiro/comissoes" },
       { label: "Contas", icon: Landmark, href: "/financeiro/contas" },
       { label: "Categorias e centros de custo", icon: Layers, href: "/financeiro/categorias" },

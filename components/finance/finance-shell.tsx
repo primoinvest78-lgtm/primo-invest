@@ -2,8 +2,13 @@ import Link from "next/link";
 
 const TABS = [
   { href: "/financeiro", label: "Visão geral" },
-  { href: "/financeiro/lancamentos", label: "Lançamentos" },
-  { href: "/financeiro/resultado", label: "Resultado e caixa" },
+  { href: "/financeiro/receitas", label: "Receitas" },
+  { href: "/financeiro/despesas", label: "Despesas" },
+  { href: "/financeiro/contas-a-pagar", label: "Contas a pagar" },
+  { href: "/financeiro/contas-a-receber", label: "Contas a receber" },
+  { href: "/financeiro/fluxo-de-caixa", label: "Fluxo de caixa" },
+  { href: "/financeiro/resultado", label: "Resultado e relatórios" },
+  { href: "/financeiro/lancamentos", label: "Todos os lançamentos" },
   { href: "/financeiro/comissoes", label: "Comissões" },
   { href: "/financeiro/comissoes/regras", label: "Regras de comissão" },
   { href: "/financeiro/contas", label: "Contas" },

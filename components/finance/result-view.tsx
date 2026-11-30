@@ -165,8 +165,8 @@ export function ResultView({
 
       <p className="text-body-sm text-card-beige-muted-foreground">
         {basis === "cash"
-          ? "Pelo pagamento: conta só o que foi baixado, no mês da baixa e pelo valor pago ou recebido."
-          : "Pelo vencimento: conta tudo que não foi cancelado, no mês do vencimento — o que já foi baixado pelo valor da baixa e o que está em aberto pelo valor previsto. É uma aproximação gerencial; a apuração contábil oficial é do contador."}
+          ? "Regime de caixa: conta só o dinheiro que efetivamente entrou ou saiu, no mês do pagamento/recebimento e pelo valor pago."
+          : "Regime de competência: conta tudo que não foi cancelado, no mês a que pertence (competência) — o que já foi quitado pelo valor pago e o que está em aberto pelo valor previsto. Visão gerencial; a apuração contábil oficial é do contador."}
       </p>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -194,7 +194,7 @@ export function ResultView({
         <section className="card-premium rounded-2xl p-6 text-center">
           <p className="text-body font-semibold text-foreground">Nenhum valor em {y} nesta base.</p>
           <p className="mt-1 text-body-sm text-card-beige-muted-foreground">
-            O resultado aparece conforme os <Link href="/financeiro/lancamentos" className="font-semibold text-accent hover:underline">lançamentos</Link> são cadastrados e baixados.
+            O resultado aparece conforme as <Link href="/financeiro/receitas" className="font-semibold text-accent hover:underline">receitas</Link> e <Link href="/financeiro/despesas" className="font-semibold text-accent hover:underline">despesas</Link> são cadastradas e pagas.
           </p>
         </section>
       ) : null}

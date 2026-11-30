@@ -71,7 +71,7 @@ function ApproveDialog({ c, accounts, today }: { c: Commission; accounts: Financ
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <p className="text-body-sm text-card-beige-muted-foreground">
-            Ao aprovar, entra no Financeiro uma <b>despesa “Comissões” em aberto</b>. O pagamento é a baixa desse lançamento, em Financeiro → Lançamentos.
+            Ao aprovar, entra no Financeiro uma <b>despesa “Comissões” em aberto</b>. O pagamento é registrado nesse lançamento, em Gestão Financeira → Contas a pagar.
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
@@ -349,7 +349,7 @@ export function CommissionsView({
                         <div className="flex flex-wrap justify-end gap-1">
                           {canWrite && (v === "pending" || v === "reversed") ? <ApproveDialog c={c} accounts={accounts} today={today} /> : null}
                           {v === "approved" || v === "paid" ? (
-                            <Link href="/financeiro/lancamentos" className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-semibold text-accent hover:underline">
+                            <Link href={c.financeEntryId ? `/financeiro/lancamentos?id=${c.financeEntryId}` : "/financeiro/contas-a-pagar"} className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-semibold text-accent hover:underline">
                               <ExternalLink className="h-3.5 w-3.5" /> {v === "approved" ? "Pagar no Financeiro" : "Ver lançamento"}
                             </Link>
                           ) : null}

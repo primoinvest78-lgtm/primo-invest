@@ -2,7 +2,9 @@
 
 import { ChevronDown, Paperclip, Search } from "lucide-react";
 import { motion } from "motion/react";
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   CancelEntryDialog,
@@ -17,10 +19,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 import {
   allocationAmounts,
-  isOverdue,
   KIND_LABEL,
+  matchesSituation,
   NATURE_LABEL,
   remaining,
+  SITUATION_LABEL,
+  type FinanceKind,
+  type FinanceNature,
+  type Situation,
   type FinanceAccount,
   type FinanceCategory,
   type FinanceCostCenter,
@@ -44,6 +50,10 @@ export function EntriesView({
   today,
   canWrite,
   organizationId,
+  lockKind,
+  initial = {},
+  situations = ["open", "overdue", "today", "7d", "30d", "partial", "settled", "cancelled", "all"],
+  dueSummary = false,
 }: {
   entries: FinanceEntry[];
   movements: FinanceMovement[];
@@ -53,39 +63,93 @@ export function EntriesView({
   today: string;
   canWrite: boolean;
   organizationId: string;
+  /** Telas de Receitas/Despesas/Contas a pagar/a receber: um tipo só. */
+  lockKind?: FinanceKind;
+  /** Filtros iniciais vindos do link (?situacao=, ?categoria=, ?area=, ?tipo=, ?natureza=, ?id=). */
+  initial?: { situation?: Situation; kind?: FinanceKind; categoryId?: string; centerId?: string; nature?: FinanceNature; focusId?: string };
+  situations?: Situation[];
+  /** Faixa de vencimentos clicável no topo (Contas a pagar / a receber). */
+  dueSummary?: boolean;
 }) {
-  const [status, setStatus] = useState<string>("open");
-  const [kind, setKind] = useState<string>(ALL);
-  const [category, setCategory] = useState<string>(ALL);
-  const [center, setCenter] = useState<string>(ALL);
+  const [status, setStatus] = useState<string>(initial.focusId ? "all" : (initial.situation ?? "open"));
+  const [kind, setKind] = useState<string>(lockKind ?? initial.kind ?? ALL);
+  const [category, setCategory] = useState<string>(initial.categoryId ?? ALL);
+  const [center, setCenter] = useState<string>(initial.centerId ?? ALL);
+  const [nature, setNature] = useState<string>(initial.nature ?? ALL);
   const [q, setQ] = useState("");
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(initial.focusId ?? null);
   const centerName = useMemo(() => new Map(costCenters.map((c) => [c.id, c.name])), [costCenters]);
+  const focusId = initial.focusId;
+  const pathname = usePathname();
+
+  // Link para um lançamento específico (?id=): rola até ele e abre o histórico.
+  useEffect(() => {
+    if (!focusId) return;
+    const t = setTimeout(() => document.getElementById(`entry-${focusId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+    return () => clearTimeout(t);
+  }, [focusId]);
 
   const rows = useMemo(() => {
     const term = q.trim().toLowerCase();
     return entries
       .filter((e) => {
-        if (status === "open" && e.status !== "planned") return false;
-        if (status === "overdue" && !isOverdue(e, today)) return false;
-        if (status === "partial" && !(e.status === "planned" && e.paidAmount > 0)) return false;
-        if (status === "settled" && e.status !== "settled") return false;
-        if (status === "cancelled" && e.status !== "cancelled") return false;
+        if (focusId && e.id !== focusId) return false;
+        if (!matchesSituation(e, status as Situation, today)) return false;
         if (kind !== ALL && e.kind !== kind) return false;
+        if (nature !== ALL && e.nature !== nature) return false;
         if (category !== ALL && e.categoryId !== category) return false;
         if (center !== ALL && !e.allocations.some((a) => a.costCenterId === center)) return false;
         if (term && !`${e.description} ${e.counterparty ?? ""} ${e.categoryName}`.toLowerCase().includes(term)) return false;
         return true;
       })
       .sort((a, b) => (status === "settled" ? (b.settledOn ?? "").localeCompare(a.settledOn ?? "") : a.dueDate.localeCompare(b.dueDate)));
-  }, [entries, status, kind, category, center, q, today]);
+  }, [entries, status, kind, category, center, nature, q, today, focusId]);
 
   // Em aberto conta o que falta; quitado conta o que foi pago; cancelado não conta.
   const shown = (e: FinanceEntry) => (e.status === "cancelled" ? 0 : e.status === "settled" ? e.paidAmount : remaining(e));
   const total = rows.reduce((s, e) => s + (e.kind === "income" ? 1 : -1) * shown(e), 0);
 
+  const buckets = dueSummary
+    ? (["overdue", "today", "7d", "30d", "open"] as Situation[]).map((sit) => {
+        const list = entries.filter((e) => (!lockKind || e.kind === lockKind) && matchesSituation(e, sit, today));
+        return { sit, count: list.length, total: list.reduce((acc, e) => acc + remaining(e), 0) };
+      })
+    : [];
+  const BUCKET_LABEL: Partial<Record<Situation, string>> = {
+    overdue: lockKind === "income" ? "Em atraso" : "Vencidas",
+    today: "Vencem hoje",
+    "7d": "Próximos 7 dias",
+    "30d": "Próximos 30 dias",
+    open: "Total em aberto",
+  };
+
   return (
     <div className="space-y-4">
+      {dueSummary ? (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          {buckets.map((b, i) => (
+            <motion.button
+              key={b.sit}
+              type="button"
+              onClick={() => setStatus(b.sit)}
+              aria-pressed={status === b.sit}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: i * 0.04 }}
+              className={[
+                "card-premium rounded-2xl p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg",
+                status === b.sit ? "ring-2 ring-primary" : "",
+              ].join(" ")}
+            >
+              <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-card-beige-muted-foreground">{BUCKET_LABEL[b.sit]}</span>
+              <span className={`mt-1 block text-xl font-bold tabular-nums ${b.sit === "overdue" && b.count ? "text-destructive" : "text-foreground"}`}>
+                {formatCurrencyBRL(b.total)}
+              </span>
+              <span className="block text-[11px] text-card-beige-muted-foreground">{b.count} {b.count === 1 ? "lançamento" : "lançamentos"} · ver lista</span>
+            </motion.button>
+          ))}
+        </div>
+      ) : null}
       <div className="card-premium flex flex-wrap items-end gap-3 rounded-2xl p-4">
         <div className="min-w-[200px] flex-1">
           <label className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">Buscar</label>
@@ -99,10 +163,18 @@ export function EntriesView({
             label: "Situação",
             value: status,
             set: setStatus,
-            options: [["open", "Em aberto"], ["overdue", "Vencidos/atrasados"], ["partial", "Parcialmente pagos"], ["settled", "Quitados"], ["cancelled", "Cancelados"], [ALL, "Todos"]],
+            options: situations.map((s) => [s, SITUATION_LABEL[s]]),
           },
-          { label: "Tipo", value: kind, set: setKind, options: [[ALL, "Receitas e despesas"], ["income", "Receitas"], ["expense", "Despesas"]] },
-          { label: "Categoria", value: category, set: setCategory, options: [[ALL, "Todas"], ...categories.map((c) => [c.id, `${c.name} (${KIND_LABEL[c.kind].toLowerCase()})`])] },
+          ...(lockKind ? [] : [{ label: "Tipo", value: kind, set: setKind, options: [[ALL, "Receitas e despesas"], ["income", "Receitas"], ["expense", "Despesas"]] }]),
+          {
+            label: "Categoria",
+            value: category,
+            set: setCategory,
+            options: [[ALL, "Todas"], ...categories.filter((c) => !lockKind || c.kind === lockKind).map((c) => [c.id, lockKind ? c.name : `${c.name} (${KIND_LABEL[c.kind].toLowerCase()})`])],
+          },
+          ...(lockKind !== "income"
+            ? [{ label: "Tipo da despesa", value: nature, set: setNature, options: [[ALL, "Todos"], ...(Object.keys(NATURE_LABEL) as FinanceNature[]).map((n) => [n, NATURE_LABEL[n]])] }]
+            : []),
           { label: "Área", value: center, set: setCenter, options: [[ALL, "Todas"], ...costCenters.map((c) => [c.id, c.name])] },
         ].map((f) => (
           <div key={f.label} className="w-full sm:w-44">
@@ -115,8 +187,24 @@ export function EntriesView({
             </Select>
           </div>
         ))}
-        {canWrite ? <EntryFormDialog categories={categories} accounts={accounts} costCenters={costCenters} today={today} /> : null}
+        {canWrite ? (
+          <EntryFormDialog
+            categories={categories}
+            accounts={accounts}
+            costCenters={costCenters}
+            today={today}
+            defaultKind={lockKind ?? "expense"}
+            lockKind={Boolean(lockKind)}
+            triggerLabel={lockKind === "income" ? "Nova receita" : lockKind === "expense" ? "Nova despesa" : undefined}
+          />
+        ) : null}
       </div>
+      {focusId ? (
+        <p className="px-1 text-xs text-card-beige-muted-foreground">
+          Mostrando um lançamento específico.{" "}
+          <Link href={pathname} className="font-semibold text-accent hover:underline">Ver a lista completa</Link>
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
         <p className="text-sm text-card-beige-muted-foreground">
@@ -139,12 +227,14 @@ export function EntriesView({
             return (
               <motion.div
                 key={e.id}
+                id={`entry-${e.id}`}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25, delay: Math.min(i * 0.02, 0.3) }}
                 className={[
                   "card-premium rounded-2xl border-l-4 p-4 transition-all duration-200 hover:-translate-y-0.5",
                   e.status === "cancelled" ? "border-l-border opacity-70" : e.kind === "income" ? "border-l-success" : "border-l-destructive",
+                  focusId === e.id ? "ring-2 ring-primary" : "",
                 ].join(" ")}
               >
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

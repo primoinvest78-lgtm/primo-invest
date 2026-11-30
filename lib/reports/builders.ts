@@ -1538,7 +1538,7 @@ async function buildFinanceiro(
   const st = resultStatement(live, movements, months, "cash", categories.map((c) => c.name));
   const totals = periodTotals(movements, from, to);
   const sections: ReportSection[] = [];
-  const src = source("Financeiro", FINANCE_ROUTE);
+  const src = source("Gestão Financeira", FINANCE_ROUTE);
 
   if (wanted.has("kpis")) {
     const open = live.filter((e) => e.status === "planned");
@@ -1568,7 +1568,7 @@ async function buildFinanceiro(
         ? {
             id: "resultado",
             title: "Resultado gerencial por categoria",
-            source: source("Financeiro → Resultado e caixa", `${FINANCE_ROUTE}/resultado`),
+            source: source("Gestão Financeira → Resultado e relatórios", `${FINANCE_ROUTE}/resultado`),
             note: "Regime de caixa — só o dinheiro que efetivamente entrou ou saiu, no mês do pagamento/recebimento. Visão gerencial; a apuração contábil oficial é do contador.",
             charts: [
               {
@@ -1605,7 +1605,7 @@ async function buildFinanceiro(
         ? {
             id: "fluxo",
             title: "Fluxo de caixa",
-            source: source("Financeiro → Resultado e caixa", `${FINANCE_ROUTE}/resultado`),
+            source: source("Gestão Financeira → Fluxo de caixa", `${FINANCE_ROUTE}/fluxo-de-caixa`),
             charts: [
               {
                 id: "fluxo-saldo",
@@ -1657,7 +1657,7 @@ async function buildFinanceiro(
         ? {
             id: "vencimentos",
             title: "Vencimentos e atrasos",
-            source: source("Financeiro → Lançamentos", `${FINANCE_ROUTE}/lancamentos`),
+            source: source("Gestão Financeira → Contas a pagar e a receber", `${FINANCE_ROUTE}/contas-a-pagar`),
             tables: [
               tableFrom(
                 "vencimentos-tabela",
@@ -1683,7 +1683,7 @@ async function buildFinanceiro(
         ? {
             id: "comissoes",
             title: "Comissões da equipe",
-            source: source("Financeiro → Comissões", `${FINANCE_ROUTE}/comissoes`),
+            source: source("Gestão Financeira → Comissões", `${FINANCE_ROUTE}/comissoes`),
             kpis: [
               { label: "A aprovar", value: formatCurrencyBRL(t.pending) },
               { label: "Aprovadas — a pagar", value: formatCurrencyBRL(t.approved) },

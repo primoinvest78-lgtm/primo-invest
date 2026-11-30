@@ -9,6 +9,8 @@ import {
   byCategory,
   byNature,
   cashFlow,
+  cashFlowRows,
+  matchesSituation,
   dueWithin,
   entryStage,
   isOverdue,
@@ -262,5 +264,53 @@ describe("Gestão Financeira — vencimentos e projeção", () => {
     const p = projection([acc], [conta], [pay(conta, 400, "2026-11-12")], "2026-11-18", 1);
     assert.equal(p[0].balance, 600);
     assert.equal(p[1].balance, 0);
+  });
+});
+
+describe("Gestão Financeira — filtros de situação (links ?situacao=)", () => {
+  it("vencidos, hoje, 7 e 30 dias, parciais", () => {
+    const today = "2026-11-18";
+    const hoje = entry({ dueDate: today });
+    const parcial = entry({ dueDate: "2026-12-10", paidAmount: 30 });
+    assert.equal(matchesSituation(atrasado, "overdue", today), true);
+    assert.equal(matchesSituation(atrasado, "7d", today), false);
+    assert.equal(matchesSituation(hoje, "today", today), true);
+    assert.equal(matchesSituation(hoje, "7d", today), true);
+    assert.equal(matchesSituation(receber, "7d", today), true);
+    assert.equal(matchesSituation(parcial, "30d", today), true);
+    assert.equal(matchesSituation(parcial, "partial", today), true);
+    assert.equal(matchesSituation(aluguelPago, "open", today), false);
+    assert.equal(matchesSituation(aluguelPago, "settled", today), true);
+    assert.equal(matchesSituation(cancelado, "all", today), true);
+  });
+});
+
+describe("Gestão Financeira — fluxo de caixa dia a dia", () => {
+  const base = { accounts: [acc, cash], entries, movements: [...movements, ...transfer("a1", "a2", 200, "2026-11-20")], today: "2026-11-18", accountId: null, category: null };
+  it("realizado: saldo inicial da conta, pagamentos em ordem, transferência some no total", () => {
+    const f = cashFlowRows({ ...base, from: "2026-11-01", to: "2026-11-30", mode: "realized" });
+    assert.equal(f.opening, 0);
+    assert.deepEqual(f.rows.map((r) => [r.date, r.inflow, r.outflow, r.balance]), [
+      ["2026-11-01", 1000, 0, 1000],
+      ["2026-11-05", 500, 0, 1500],
+      ["2026-11-08", 0, 300, 1200],
+    ]);
+    assert.equal(f.closing, 1200);
+  });
+  it("uma conta só: a transferência aparece como saída", () => {
+    const f = cashFlowRows({ ...base, from: "2026-11-01", to: "2026-11-30", mode: "realized", accountId: "a1" });
+    assert.equal(f.rows.at(-1)?.description, "Transferência enviada");
+    assert.equal(f.closing, 1000);
+  });
+  it("previsto: parte do saldo de hoje; o vencido entra hoje; o resto no vencimento", () => {
+    const f = cashFlowRows({ ...base, from: "2026-11-18", to: "2026-11-30", mode: "planned" });
+    assert.equal(f.opening, 1200);
+    assert.deepEqual(f.rows.map((r) => [r.date, r.overdue]), [["2026-11-18", true], ["2026-11-20", false], ["2026-11-25", false]]);
+    assert.equal(f.closing, 1400);
+  });
+  it("combinado: realizado até hoje + previsto depois, sem contar duas vezes", () => {
+    const f = cashFlowRows({ ...base, from: "2026-11-01", to: "2026-11-30", mode: "combined" });
+    assert.equal(f.closing, 1400);
+    assert.equal(f.rows.filter((r) => r.nature === "planned").length, 3);
   });
 });

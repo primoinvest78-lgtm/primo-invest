@@ -158,9 +158,9 @@ Logo abaixo do cartão do treinamento fica o **Centro de comando**, com o títul
 | **Transferências em aberto** | Transferências de cota ainda não confirmadas | Cartas de Crédito → Transferências |
 | **Documentos vencidos** | Documentos e solicitações com prazo vencido, e quantos estão pendentes ou vencendo | Documentos |
 | **Comprovantes para revisar** | Comprovantes aguardando revisão mais as exceções. **Só aparece para quem tem a permissão de Pagamentos.** | Pagamentos |
-| **Saldo em conta (Primo Invest)** | Soma das contas ativas da Primo Invest hoje (vermelho se negativo) | Financeiro → Visão geral |
-| **A pagar em 7 dias** | Despesas em aberto que vencem na próxima semana; embaixo, quanto já está atrasado | Financeiro → Lançamentos |
-| **A receber atrasado** | Receitas em aberto com vencimento passado | Financeiro → Lançamentos |
+| **Saldo em conta (Primo Invest)** | Soma das contas ativas da Primo Invest hoje (vermelho se negativo) | Gestão Financeira → Contas |
+| **A pagar em 7 dias** | Despesas em aberto que vencem na próxima semana; embaixo, quanto já está atrasado | Gestão Financeira → Contas a pagar (filtrada nos atrasados ou nos próximos 7 dias) |
+| **A receber atrasado** | Receitas em aberto com vencimento passado | Gestão Financeira → Contas a receber (filtrada nos atrasados) |
 | **Comissões a aprovar** | Comissões calculadas esperando aprovação | Financeiro → Comissões |
 
 Os quatro cartões do **Financeiro** só aparecem para quem tem a permissão **"Ver o financeiro da Primo Invest"** (Administrador, Gestor e Financeiro, pela matriz). Os números são os mesmos das telas do Financeiro.
