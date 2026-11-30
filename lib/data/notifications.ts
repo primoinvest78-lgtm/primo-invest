@@ -71,6 +71,47 @@ export async function listNotifications(userId: string, filter: "todas" | "nao-l
   return ((data ?? []) as Raw[]).map(map);
 }
 
+/**
+ * Grava avisos sem repetir (mesma pessoa + mesma chave). Não dá para usar
+ * "upsert … on conflict" aqui: o índice único de dedupe_key é PARCIAL
+ * (where dedupe_key is not null) e o banco recusa esse on conflict — era
+ * isso que fazia resumo do dia, lembretes e avisos gerais falharem em
+ * silêncio. Então: lê as chaves que já existem e insere só as novas.
+ */
+export async function insertNotificationsOnce(rows: Record<string, unknown>[], context: string): Promise<number> {
+  if (!rows.length) return 0;
+  const supabase = await createClient();
+  const byUser = new Map<string, Record<string, unknown>[]>();
+  for (const r of rows) {
+    const u = String(r.user_id);
+    if (!byUser.has(u)) byUser.set(u, []);
+    byUser.get(u)!.push(r);
+  }
+  let inserted = 0;
+  for (const [userId, list] of byUser) {
+    const keys = list.map((r) => r.dedupe_key).filter((k): k is string => typeof k === "string");
+    let existing = new Set<string>();
+    if (keys.length) {
+      const { data, error } = await supabase.from("notifications").select("dedupe_key").eq("user_id", userId).in("dedupe_key", keys);
+      if (error) {
+        console.error(`[notificações] ${context}: não foi possível ler as chaves`, error.code, error.message);
+        continue;
+      }
+      existing = new Set(((data ?? []) as { dedupe_key: string }[]).map((d) => d.dedupe_key));
+    }
+    const fresh = list.filter((r) => typeof r.dedupe_key !== "string" || !existing.has(r.dedupe_key as string));
+    if (!fresh.length) continue;
+    const { error } = await supabase.from("notifications").insert(fresh);
+    if (error) {
+      // 23505 = outra aba gravou a mesma chave ao mesmo tempo; não é falha.
+      if (error.code !== "23505") console.error(`[notificações] ${context}:`, error.code, error.message);
+      continue;
+    }
+    inserted += fresh.length;
+  }
+  return inserted;
+}
+
 /** Data de hoje no fuso de Brasília (AAAA-MM-DD). */
 export { todayInBrasilia };
 
@@ -138,10 +179,5 @@ export async function syncPersonalDigest(organizationId: string, userId: string)
       dedupe_key: `resumo:hoje:${today}`,
     });
   }
-  if (inserts.length) {
-    await bestEffort(
-      supabase.from("notifications").upsert(inserts, { onConflict: "user_id,dedupe_key", ignoreDuplicates: true }),
-      "resumo pessoal do dia",
-    );
-  }
+  if (inserts.length) await insertNotificationsOnce(inserts, "resumo pessoal do dia");
 }

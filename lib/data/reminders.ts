@@ -1,5 +1,6 @@
 import { can, PERMISSION, type PermissionList } from "@/lib/auth/permissions";
 import { pruneNotifications, syncInstitutionDigest } from "@/lib/data/institution-digest";
+import { insertNotificationsOnce } from "@/lib/data/notifications";
 import { createClient } from "@/lib/supabase/server";
 import { bestEffort } from "@/lib/supabase/expect-rows";
 import { todayInBrasilia } from "@/lib/utils/date-br";
@@ -157,9 +158,8 @@ export async function syncReminders(organizationId: string, userId: string, role
   const reminders = buildReminders(input, settings);
   if (!reminders.length) return;
 
-  await bestEffort(
-    supabase.from("notifications").upsert(
-      reminders.map((r) => ({
+  await insertNotificationsOnce(
+    reminders.map((r) => ({
         organization_id: organizationId,
         user_id: userId,
         title: r.title,
@@ -170,8 +170,6 @@ export async function syncReminders(organizationId: string, userId: string, role
         source_module: "Lembretes",
         dedupe_key: r.dedupeKey,
       })),
-      { onConflict: "user_id,dedupe_key", ignoreDuplicates: true },
-    ),
     "lembretes do dia",
   );
 

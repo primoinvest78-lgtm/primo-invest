@@ -1,5 +1,6 @@
 import { can, PERMISSION, type PermissionList } from "@/lib/auth/permissions";
 import { getFinanceAccounts, getFinanceLedger } from "@/lib/data/finance";
+import { insertNotificationsOnce } from "@/lib/data/notifications";
 import { createClient } from "@/lib/supabase/server";
 import { bestEffort } from "@/lib/supabase/expect-rows";
 import { todayInBrasilia } from "@/lib/utils/date-br";
@@ -158,9 +159,8 @@ export async function syncInstitutionDigest(organizationId: string, userId: stri
   }
 
   if (!drafts.length) return;
-  await bestEffort(
-    supabase.from("notifications").upsert(
-      drafts.map((d) => ({
+  await insertNotificationsOnce(
+    drafts.map((d) => ({
         organization_id: organizationId,
         user_id: userId,
         title: d.title,
@@ -171,8 +171,6 @@ export async function syncInstitutionDigest(organizationId: string, userId: stri
         source_module: d.module,
         dedupe_key: `primo:${d.key}:${today}`,
       })),
-      { onConflict: "user_id,dedupe_key", ignoreDuplicates: true },
-    ),
     "avisos gerais da Primo Invest",
   );
 }
