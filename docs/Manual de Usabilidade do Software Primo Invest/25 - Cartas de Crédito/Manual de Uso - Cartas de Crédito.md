@@ -25,6 +25,10 @@ A Primo Invest **nunca é apresentado como administradora**. O papel da Primo In
 
 ---
 
+> **Compartilhar (desde 29/11/2026):** a ficha da carta de crédito tem o botão verde **Compartilhar** no topo — envia o resumo ou o detalhado por WhatsApp, Telegram, Gmail, Outlook ou PDF, com o cliente já sugerido como destinatário. Notas internas, tarefas e contatos nunca saem; CPF/CNPJ sai mascarado; cada envio fica registrado.
+
+---
+
 ## 1. Visão geral
 
 Todos os números vêm dos registros do sistema — nada é estimado ou fictício.

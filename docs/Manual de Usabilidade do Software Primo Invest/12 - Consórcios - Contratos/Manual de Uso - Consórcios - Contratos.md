@@ -8,6 +8,10 @@
 
 ---
 
+> **Compartilhar (desde 29/11/2026):** a ficha do contrato tem o botão verde **Compartilhar** no topo — envia o resumo ou o detalhado por WhatsApp, Telegram, Gmail, Outlook ou PDF, com o cliente já sugerido como destinatário. Notas internas, tarefas e contatos nunca saem; CPF/CNPJ sai mascarado; cada envio fica registrado.
+
+---
+
 ## 1. Para que serve
 
 Guarda **todas as cotas de consórcio dos clientes** e tudo o que acontece com cada uma: parcelas, lances, contemplação, documentos e observações.

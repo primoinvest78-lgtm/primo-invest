@@ -10,6 +10,9 @@ import { LetterDetailTabs } from "@/components/credit-letters/detail/letter-deta
 import { getContemplationTracking } from "@/lib/data/credit-letter-contemplations";
 import { ContractEditorDialog } from "@/components/credit-letters/contract-editor-dialog";
 import { BackLink } from "@/components/ui/back-link";
+import { ShareButton } from "@/components/shared/share-button";
+import { getClientRecipient } from "@/lib/data/client-messages";
+import { buildContractShareContent } from "@/lib/share/builders/records";
 import { Badge } from "@/components/ui/badge";
 import { getConsortiumContractDetail, getConsortiumInstallments, getContractEvents } from "@/lib/data/consortiums";
 import {
@@ -50,7 +53,7 @@ export default async function CartaDetailPage({
   searchParams: Promise<{ aba?: string }>;
 }) {
   const [{ id }, { aba }] = await Promise.all([params, searchParams]);
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, role, fullName } = await requireActiveMembership();
   const [contract, statements, team, contemplation, installments, documents, events, allTransfers, tracking] = await Promise.all([
     getConsortiumContractDetail(organizationId, id),
     getContractStatements(organizationId, id),
@@ -63,6 +66,7 @@ export default async function CartaDetailPage({
     getContemplationTracking(organizationId),
   ]);
   if (!contract) notFound();
+  const shareRecipient = await getClientRecipient(organizationId, contract.clientId);
 
   const transfers = allTransfers.filter((t) => t.contractId === id);
   const activeDocTypes = documents.filter((d) => d.status === "active" && d.docType).map((d) => d.docType as string);
@@ -129,6 +133,7 @@ export default async function CartaDetailPage({
 
         <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
           <BackLink href="/cartas-de-credito/carteira" label="Voltar à Carteira de Cartas" />
+          <ShareButton content={buildContractShareContent(contract, "cartas_de_credito", `/cartas-de-credito/carteira/${contract.id}`)} suggestedRecipient={shareRecipient} senderName={fullName} />
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={CONTRACT_STATUS_VARIANT[letter.status] ?? "outline"}>{contractStatusLabel(letter.status)}</Badge>
             {canEdit ? (

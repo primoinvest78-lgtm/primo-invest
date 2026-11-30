@@ -6,6 +6,10 @@
 
 ---
 
+> **Compartilhar (desde 29/11/2026):** a ficha da meta tem o botão verde **Compartilhar** no topo — envia o resumo ou o detalhado por WhatsApp, Telegram, Gmail, Outlook ou PDF, com o cliente já sugerido como destinatário. Notas internas, tarefas e contatos nunca saem; CPF/CNPJ sai mascarado; cada envio fica registrado.
+
+---
+
 ## 1. Para que serve
 
 Acompanha os **objetivos financeiros dos clientes** — aposentadoria, compra de imóvel, reserva de emergência, estudos dos filhos — e mostra se cada um está no ritmo certo para ser alcançado no prazo.

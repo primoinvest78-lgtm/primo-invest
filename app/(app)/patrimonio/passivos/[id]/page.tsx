@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { BackLink } from "@/components/ui/back-link";
+import { ShareButton } from "@/components/shared/share-button";
+import { getClientRecipient } from "@/lib/data/client-messages";
+import { buildLiabilityShareContent } from "@/lib/share/builders/records";
 import { Badge } from "@/components/ui/badge";
 import { LiabilityDeleteDialog } from "@/components/wealth/liability-delete-dialog";
 import { LiabilityEditDialog } from "@/components/wealth/liability-edit-dialog";
@@ -39,7 +42,7 @@ export default async function LiabilityDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, fullName } = await requireActiveMembership();
   const liability = await getLiabilityDetail(organizationId, id);
 
   if (!liability) {
@@ -74,6 +77,7 @@ export default async function LiabilityDetailPage({
 
         <div className="flex shrink-0 flex-col items-end gap-3">
           <BackLink href="/patrimonio/passivos" label="Voltar a Passivos" />
+          <ShareButton content={buildLiabilityShareContent(liability)} suggestedRecipient={await getClientRecipient(organizationId, liability.clientId)} senderName={fullName} />
           <div className="flex items-center gap-3">
             <Badge variant={liability.status === "active" ? "default" : "outline"}>
               {liability.status === "active" ? "Ativo" : liability.status === "paid" ? "Quitado" : liability.status === "cancelled" ? "Cancelado" : liability.status}

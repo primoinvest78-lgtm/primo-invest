@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { BackLink } from "@/components/ui/back-link";
+import { ShareButton } from "@/components/shared/share-button";
+import { getClientRecipient } from "@/lib/data/client-messages";
+import { buildGoalShareContent } from "@/lib/share/builders/records";
 import { GoalDeleteDialog } from "@/components/wealth/goal-delete-dialog";
 import { GoalEditDialog } from "@/components/wealth/goal-edit-dialog";
 import { GoalStatusBadge } from "@/components/wealth/goal-status-badge";
@@ -52,7 +55,7 @@ export default async function GoalDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, fullName } = await requireActiveMembership();
   const goal = await getGoalDetail(organizationId, id);
 
   if (!goal) {
@@ -93,6 +96,7 @@ export default async function GoalDetailPage({
 
         <div className="flex shrink-0 flex-col items-end gap-3">
           <BackLink href="/patrimonio/metas" label="Voltar a Metas" />
+          <ShareButton content={buildGoalShareContent(goal)} suggestedRecipient={await getClientRecipient(organizationId, goal.clientId)} senderName={fullName} />
           <div className="flex items-center gap-3">
             <GoalStatusBadge status={status} />
             <div className="flex items-center gap-2 rounded-lg bg-primary px-2 py-1 shadow-card [&_button]:text-primary-foreground [&_button:hover]:opacity-80">

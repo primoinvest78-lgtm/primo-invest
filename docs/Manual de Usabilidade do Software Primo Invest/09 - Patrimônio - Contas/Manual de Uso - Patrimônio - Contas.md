@@ -6,6 +6,10 @@
 
 ---
 
+> **Compartilhar (desde 29/11/2026):** a ficha da conta tem o botão verde **Compartilhar** no topo — envia o resumo ou o detalhado por WhatsApp, Telegram, Gmail, Outlook ou PDF, com o cliente já sugerido como destinatário. Notas internas, tarefas e contatos nunca saem; CPF/CNPJ sai mascarado; cada envio fica registrado.
+
+---
+
 ## 1. Para que serve
 
 Reúne **todas as contas dos clientes** — contas correntes, contas em corretoras, previdência e outras — em um só lugar, mostrando quanto há em cada uma, onde está custodiado e o que precisa de cuidado.

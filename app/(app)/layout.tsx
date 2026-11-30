@@ -5,6 +5,7 @@ import { AppShell } from "@/components/dashboard/app-shell";
 import { ActionErrorToaster } from "@/components/ui/action-error-toaster";
 import { getPortalIdentity } from "@/lib/data/client-portal";
 import { getNotificationSummary, syncPersonalDigest, type AppNotification } from "@/lib/data/notifications";
+import { syncReminders } from "@/lib/data/reminders";
 import { NO_ACTIVE_ORGANIZATION, requireActiveMembership, type ActiveMembership } from "@/lib/supabase/session";
 
 // Rotas autenticadas dependem de sessão/cookies por requisição e nunca devem
@@ -30,13 +31,15 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
     }
     throw e;
   }
-  const { fullName, email, role, userId, organizationId } = membership;
+  const { fullName, email, role, userId, organizationId, permissions } = membership;
 
   // Notificações internas: resumo pessoal do dia + contagem real pro sino.
   // Falha aqui nunca derruba a navegação — o sino só aparece vazio.
   let notifications: { items: AppNotification[]; unread: number } = { items: [], unread: 0 };
   try {
     await syncPersonalDigest(organizationId, userId);
+    // Etapa 6a: lembretes automáticos (uma vez por dia por pessoa).
+    await syncReminders(organizationId, userId, role, permissions).catch((e) => console.error("[lembretes] falhou:", e));
     notifications = await getNotificationSummary(userId);
   } catch (error) {
     console.error("[notificações] falha ao montar o sino:", error);

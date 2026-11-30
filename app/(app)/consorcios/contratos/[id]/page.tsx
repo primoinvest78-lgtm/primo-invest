@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 
 import { BackLink } from "@/components/ui/back-link";
+import { ShareButton } from "@/components/shared/share-button";
+import { getClientRecipient } from "@/lib/data/client-messages";
+import { buildContractShareContent } from "@/lib/share/builders/records";
 import { Badge } from "@/components/ui/badge";
 import { ContractDeleteDialog } from "@/components/consortiums/contract-delete-dialog";
 import { ContractDetailTabs } from "@/components/consortiums/contract-detail-tabs";
@@ -25,7 +28,7 @@ export default async function ContractDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, fullName } = await requireActiveMembership();
   const contract = await getConsortiumContractDetail(organizationId, id);
 
   if (!contract) {
@@ -65,6 +68,7 @@ export default async function ContractDetailPage({
 
         <div className="flex shrink-0 flex-col items-end gap-3">
           <BackLink href={`/cartas-de-credito/carteira/${contract.id}`} label="Voltar à ficha da carta" />
+          <ShareButton content={buildContractShareContent(contract, "consorcios", `/consorcios/contratos/${contract.id}`)} suggestedRecipient={await getClientRecipient(organizationId, contract.clientId)} senderName={fullName} />
           <div className="flex items-center gap-3">
             <Badge variant={CONTRACT_STATUS_VARIANT[contract.status] ?? "outline"}>
               {contractStatusLabel(contract.status)}

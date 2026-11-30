@@ -145,6 +145,25 @@ Quando uma ação não pode ser concluída — salvar, excluir, mover um cartão
 
 ---
 
+### 5.5 Lembretes automáticos
+
+Na **primeira vez que você abre o sistema no dia**, ele monta os seus lembretes e coloca no sino **um aviso por tipo** (com a contagem). Só entra o que é **seu**: clientes de que você é o assessor e operações de carta de que você é o responsável (operações sem responsável vão para Administrador e Gestor).
+
+| Lembrete | O que avisa | Antecedência padrão | Cria tarefa? |
+|---|---|---|---|
+| **Parcela do cliente vencendo** | Parcelas em aberto das suas operações | 3 dias | Sim (categoria *Cobrança*) |
+| **Documento vencendo** | Documentos com validade dos seus clientes | 15 dias | Sim (categoria *Documentação*) |
+| **Assembleia próxima** | Assembleias cadastradas na Conferência (para quem opera a conferência) | 5 dias | Não |
+| **Perfil de risco vencendo** | Suitability dos seus clientes vencida ou perto de vencer | 30 dias | Não |
+| **Cliente sem contato** | Seus clientes ativos sem contato registrado | 60 dias | Não |
+| **Aniversário do cliente** | Aniversários dos seus clientes | no dia | Não |
+
+As tarefas criadas **não se repetem** para a mesma parcela ou o mesmo documento. Clique no aviso para ir à tela certa.
+
+**Configurar:** em **Notificações**, botão verde **Lembretes automáticos**: ligue/desligue cada tipo, mude a antecedência em dias e marque se cria tarefa; **Salvar** em cada quadro. Quem altera é quem tem a permissão **"Editar dados da instituição"** (Administrador); os demais só veem.
+
+*Importante:* os lembretes são montados quando a pessoa entra no sistema — quem não abrir o sistema no dia não recebe naquele dia. O envio automático para o cliente (sem clique) depende de contratar um serviço de envio e ainda não existe; para avisar o cliente use a **Mensagem ao cliente** (manual 03).
+
 ## 6. Perguntas frequentes
 
 **Entrei pelo Google e caí na tela de conta sem acesso. O que faço?**

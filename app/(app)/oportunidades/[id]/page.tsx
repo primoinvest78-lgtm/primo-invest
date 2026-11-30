@@ -7,6 +7,8 @@ import { ProposalsSection } from "@/components/opportunities/proposals-section";
 import { getAdministrators } from "@/lib/data/credit-letters";
 import { getOpportunityProposals } from "@/lib/data/credit-proposals";
 import { BackLink } from "@/components/ui/back-link";
+import { ShareButton } from "@/components/shared/share-button";
+import { buildOpportunityShareContent } from "@/lib/share/builders/records";
 import { getClientSummaryForOpportunity, getOpportunityProfile } from "@/lib/data/opportunities";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
@@ -74,6 +76,11 @@ export default async function OpportunityProfilePage({
 
         <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
           <BackLink href="/oportunidades" label="Voltar a Oportunidades" />
+          <ShareButton
+            content={buildOpportunityShareContent(opportunity)}
+            suggestedRecipient={clientContact ? { kind: "cliente", clientId: clientContact.id, name: clientContact.full_name, phone: clientContact.phone, email: clientContact.email } : null}
+            senderName={fullName}
+          />
           {canCreateOperation ? (
             <Link
               href={`/cartas-de-credito/nova-operacao?oportunidade=${opportunity.id}`}

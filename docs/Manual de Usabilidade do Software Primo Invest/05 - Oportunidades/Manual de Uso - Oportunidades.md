@@ -6,6 +6,10 @@
 
 ---
 
+> **Compartilhar (desde 29/11/2026):** a ficha da oportunidade tem o botão verde **Compartilhar** no topo — envia o resumo ou o detalhado por WhatsApp, Telegram, Gmail, Outlook ou PDF, com o cliente já sugerido como destinatário. Notas internas, tarefas e contatos nunca saem; CPF/CNPJ sai mascarado; cada envio fica registrado.
+
+---
+
 ## 1. Para que serve o módulo Oportunidades
 
 Uma **oportunidade** é um negócio em andamento com um cliente: um novo investimento, um aporte, a venda de um consórcio, um planejamento financeiro.

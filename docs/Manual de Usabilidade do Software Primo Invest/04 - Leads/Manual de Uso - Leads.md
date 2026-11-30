@@ -6,6 +6,10 @@
 
 ---
 
+> **Compartilhar (desde 29/11/2026):** a ficha do lead tem o botão verde **Compartilhar** no topo — envia o resumo ou o detalhado por WhatsApp, Telegram, Gmail, Outlook ou PDF, com o cliente já sugerido como destinatário. Notas internas, tarefas e contatos nunca saem; CPF/CNPJ sai mascarado; cada envio fica registrado.
+
+---
+
 ## 1. Para que serve o módulo Leads
 
 Um **lead** é uma pessoa que demonstrou interesse nos produtos e serviços da Primo Invest, mas **ainda não é cliente**. Pode ser alguém que pediu informações, foi indicado por outro cliente ou chegou por uma campanha.

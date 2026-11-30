@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ClientProfileTabs } from "@/components/clients/client-profile-tabs";
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
 import { ClientEditDialog } from "@/components/clients/client-edit-dialog";
+import { ClientMessageButton } from "@/components/clients/client-message-button";
+import { getClientMessageContext } from "@/lib/data/client-messages";
 import { ClientQuickActions } from "@/components/clients/quick-actions";
 import { ShareButton } from "@/components/shared/share-button";
 import { BackLink } from "@/components/ui/back-link";
@@ -25,10 +27,12 @@ export default async function ClientProfilePage({
     notFound();
   }
 
-  const [wealthHistory, timeline, team] = await Promise.all([
+  const [wealthHistory, timeline, team, messages] = await Promise.all([
     getClientWealthHistory(organizationId, id),
     getClientTimeline(id),
     getTeamDirectory(organizationId),
+    // Etapa 6b: dados das mensagens prontas (próxima parcela, documentos a renovar).
+    getClientMessageContext(organizationId, id, fullName),
   ]);
 
   return (
@@ -57,6 +61,7 @@ export default async function ClientProfilePage({
               clientId={client.id}
               label="Relatório do cliente"
             />
+            {role !== "viewer" && messages ? <ClientMessageButton clientId={client.id} ctx={messages.ctx} phone={messages.phone} email={messages.email} /> : null}
             {role !== "viewer" ? (
               <ClientEditDialog
                 client={{

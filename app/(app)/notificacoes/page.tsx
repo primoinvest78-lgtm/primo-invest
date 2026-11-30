@@ -1,3 +1,6 @@
+import { BellRing } from "lucide-react";
+import Link from "next/link";
+
 import { NotificationCenter } from "@/components/notifications/notification-center";
 import { listNotifications } from "@/lib/data/notifications";
 import { requireActiveMembership } from "@/lib/supabase/session";
@@ -17,6 +20,12 @@ export default async function NotificacoesPage({ searchParams }: { searchParams:
           Avisos internos sobre o que depende de você: tarefas, leads e oportunidades atribuídos, documentos, pagamentos em
           revisão e as etapas de consórcio que aguardam aprovação. Clique em um aviso para ir direto ao que precisa ser feito.
         </p>
+        <Link
+          href="/notificacoes/lembretes"
+          className="inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-card transition-all hover:-translate-y-0.5 hover:bg-primary/90"
+        >
+          <BellRing className="h-4 w-4" /> Lembretes automáticos
+        </Link>
       </section>
       <NotificationCenter items={items} filter={filter} />
     </div>

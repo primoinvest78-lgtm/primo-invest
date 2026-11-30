@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BackLink } from "@/components/ui/back-link";
+import { ShareButton } from "@/components/shared/share-button";
+import { getClientRecipient } from "@/lib/data/client-messages";
+import { buildAccountShareContent } from "@/lib/share/builders/records";
 import { Badge } from "@/components/ui/badge";
 import { AccountDeleteDialog } from "@/components/wealth/account-delete-dialog";
 import { AccountEditDialog } from "@/components/wealth/account-edit-dialog";
@@ -47,7 +50,7 @@ export default async function AccountDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId, role } = await requireActiveMembership();
+  const { organizationId, role, fullName } = await requireActiveMembership();
   const account = await getAccountDetail(organizationId, id);
 
   if (!account) {
@@ -84,6 +87,7 @@ export default async function AccountDetailPage({
 
         <div className="flex shrink-0 flex-col items-end gap-3">
           <BackLink href="/patrimonio/contas" label="Voltar a Contas" />
+          <ShareButton content={buildAccountShareContent(account)} suggestedRecipient={await getClientRecipient(organizationId, account.clientId)} senderName={fullName} />
           <div className="flex items-center gap-3">
             <Badge variant={account.status === "active" ? "default" : "outline"}>
               {account.status === "active" ? "Ativa" : "Inativa"}

@@ -349,6 +349,17 @@ Lista as oportunidades de negócio do cliente, com tipo, etapa e data prevista d
 Para criar uma nova, use **"Nova oportunidade"** nas ações rápidas.
 
 
+### 4.3.1 Mensagem ao cliente
+
+Botão verde **Mensagem ao cliente**, no topo da ficha. Escolha um modelo pronto:
+
+- **Lembrete de vencimento** — com o número, a data e o valor da próxima parcela em aberto (só aparece se houver);
+- **Documento pendente** — com os documentos que vencem em até 60 dias (ou já vencidos);
+- **Parabéns pelo aniversário** — quando há data de nascimento no cadastro;
+- **Retomar o contato**.
+
+O texto vem com o primeiro nome do cliente e a sua assinatura; **você pode editar** antes de mandar. Os botões **WhatsApp**, **Gmail** e **Outlook** abrem o canal com a mensagem escrita, para o telefone ou e-mail do cadastro (sem telefone ou e-mail válido o botão fica desligado). **Nada é enviado sozinho**: você confere e envia no canal. Cada envio fica na **Linha do tempo** do cliente ("Enviado por WhatsApp · Mensagem pronta: …").
+
 ### 4.4 Compartilhar
 
 O botão verde **Compartilhar** fica no cabeçalho da ficha. Ele monta uma mensagem com a posição do cliente e abre o canal escolhido com o texto já preenchido. Você confere e envia por lá.

@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 
 import { LeadProfileView } from "@/components/leads/lead-profile";
 import { BackLink } from "@/components/ui/back-link";
+import { ShareButton } from "@/components/shared/share-button";
+import { buildLeadShareContent } from "@/lib/share/builders/records";
 import { getLeadProfile } from "@/lib/data/leads";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
@@ -11,7 +13,7 @@ export default async function LeadProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { organizationId } = await requireActiveMembership();
+  const { organizationId, fullName } = await requireActiveMembership();
   const lead = await getLeadProfile(organizationId, id);
 
   if (!lead) {
@@ -33,7 +35,10 @@ export default async function LeadProfilePage({
           </p>
         </div>
 
-        <BackLink href="/leads" label="Voltar a Leads" />
+        <div className="flex flex-col items-start gap-3 md:items-end">
+          <BackLink href="/leads" label="Voltar a Leads" />
+          <ShareButton content={buildLeadShareContent(lead)} senderName={fullName} />
+        </div>
       </section>
 
       <LeadProfileView lead={lead} />
