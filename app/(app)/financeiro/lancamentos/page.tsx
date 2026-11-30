@@ -13,14 +13,16 @@ export default async function LancamentosPage() {
     <FinanceShell
       active="/financeiro/lancamentos"
       title="Lançamentos"
-      description="Contas a pagar e a receber. Baixado não muda mais: para desfazer, estorne com motivo. Nada é apagado."
+      description="Tudo o que a Primo Invest tem a pagar e a receber. Pagamentos podem ser parciais; para desfazer, estorne com motivo. Nada é apagado."
       canRead={canRead}
     >
       {data ? (
         <EntriesView
           entries={data.entries}
+          movements={data.movements}
           categories={data.categories}
           accounts={data.accounts}
+          costCenters={data.costCenters}
           today={todayInBrasilia()}
           canWrite={can(permissions, PERMISSION.financeWrite)}
           organizationId={organizationId}

@@ -1,10 +1,21 @@
 import { createClient } from "@/lib/supabase/server";
-import type { FinanceAccount, FinanceCategory, FinanceEntry } from "@/lib/utils/finance";
+import type {
+  FinanceAccount,
+  FinanceCategory,
+  FinanceCostCenter,
+  FinanceEntry,
+  FinanceMovement,
+  FinanceNature,
+  PaymentMethod,
+} from "@/lib/utils/finance";
 
 /**
- * Leitura do Financeiro da Primo Invest (Etapa 4). As regras de acesso do
- * banco (finance.read) já filtram: quem não tem a permissão recebe listas
- * vazias.
+ * Leitura da Gestão Financeira da Primo Invest. As regras de acesso do banco
+ * (finance.read) já filtram: quem não tem a permissão recebe listas vazias.
+ *
+ * Os relacionamentos usam o nome da chave (!finance_..._fkey) de propósito:
+ * finance_movements liga contas e lançamentos, e sem o nome o PostgREST
+ * pode achar dois caminhos entre as mesmas tabelas.
  */
 
 export async function getFinanceAccounts(organizationId: string): Promise<FinanceAccount[]> {
@@ -30,12 +41,31 @@ export async function getFinanceCategories(organizationId: string): Promise<Fina
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("finance_categories")
-    .select("id, kind, name, is_active, suggested")
+    .select("id, kind, name, is_active, suggested, default_nature")
     .eq("organization_id", organizationId)
     .order("sort_order")
     .order("name");
   if (error) throw error;
-  return (data ?? []).map((c) => ({ id: c.id, kind: c.kind, name: c.name, isActive: c.is_active, suggested: c.suggested }));
+  return (data ?? []).map((c) => ({
+    id: c.id,
+    kind: c.kind,
+    name: c.name,
+    isActive: c.is_active,
+    suggested: c.suggested,
+    defaultNature: (c.default_nature ?? null) as FinanceNature | null,
+  }));
+}
+
+export async function getFinanceCostCenters(organizationId: string): Promise<FinanceCostCenter[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("finance_cost_centers")
+    .select("id, name, is_active, suggested")
+    .eq("organization_id", organizationId)
+    .order("sort_order")
+    .order("name");
+  if (error) throw error;
+  return (data ?? []).map((c) => ({ id: c.id, name: c.name, isActive: c.is_active, suggested: c.suggested }));
 }
 
 type RawEntry = {
@@ -46,6 +76,9 @@ type RawEntry = {
   account_id: string | null;
   amount: number | string;
   due_date: string;
+  competence_date: string | null;
+  nature: FinanceNature | null;
+  payment_method: PaymentMethod | null;
   status: "planned" | "settled" | "cancelled";
   settled_on: string | null;
   settled_amount: number | string | null;
@@ -60,23 +93,75 @@ type RawEntry = {
   created_at: string;
   category: { name: string } | null;
   account: { name: string } | null;
+  allocations: { cost_center_id: string; share: number | string }[] | null;
 };
 
-export async function getFinanceEntries(organizationId: string): Promise<FinanceEntry[]> {
+type RawMovement = {
+  id: string;
+  kind: "payment" | "transfer";
+  entry_id: string | null;
+  transfer_group_id: string | null;
+  account_id: string;
+  direction: "in" | "out";
+  amount: number | string;
+  moved_on: string;
+  settles_entry: boolean;
+  method: PaymentMethod | null;
+  status: "active" | "reversed";
+  reverse_reason: string | null;
+  document_id: string | null;
+  notes: string | null;
+  created_at: string;
+  account: { name: string } | null;
+};
+
+async function fetchEntries(organizationId: string): Promise<RawEntry[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("finance_entries")
     .select(
-      `id, kind, description, category_id, account_id, amount, due_date, status, settled_on, settled_amount,
-       counterparty, client_id, contract_id, document_id, recurrence_group_id, recurrence_index, notes,
-       cancel_reason, created_at,
-       category:finance_categories(name), account:finance_accounts(name)`,
+      `id, kind, description, category_id, account_id, amount, due_date, competence_date, nature, payment_method,
+       status, settled_on, settled_amount, counterparty, client_id, contract_id, document_id, recurrence_group_id,
+       recurrence_index, notes, cancel_reason, created_at,
+       category:finance_categories!finance_entries_category_id_fkey(name),
+       account:finance_accounts!finance_entries_account_id_fkey(name),
+       allocations:finance_entry_allocations!finance_entry_allocations_entry_id_fkey(cost_center_id, share)`,
     )
     .eq("organization_id", organizationId)
     .order("due_date", { ascending: false })
     .limit(5000);
   if (error) throw error;
-  return ((data ?? []) as unknown as RawEntry[]).map((e) => ({
+  return (data ?? []) as unknown as RawEntry[];
+}
+
+async function fetchMovements(organizationId: string): Promise<RawMovement[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("finance_movements")
+    .select(
+      `id, kind, entry_id, transfer_group_id, account_id, direction, amount, moved_on, settles_entry, method, status,
+       reverse_reason, document_id, notes, created_at,
+       account:finance_accounts!finance_movements_account_id_fkey(name)`,
+    )
+    .eq("organization_id", organizationId)
+    .order("moved_on", { ascending: false })
+    .limit(10000);
+  if (error) throw error;
+  return (data ?? []) as unknown as RawMovement[];
+}
+
+/** Lançamentos e movimentações lidos juntos (o "já pago" vem das movimentações). */
+export async function getFinanceLedger(organizationId: string): Promise<{ entries: FinanceEntry[]; movements: FinanceMovement[] }> {
+  const [rawEntries, rawMovements] = await Promise.all([fetchEntries(organizationId), fetchMovements(organizationId)]);
+
+  const paid = new Map<string, number>();
+  for (const m of rawMovements) {
+    if (m.status === "active" && m.kind === "payment" && m.entry_id) {
+      paid.set(m.entry_id, (paid.get(m.entry_id) ?? 0) + Number(m.amount));
+    }
+  }
+
+  const entries: FinanceEntry[] = rawEntries.map((e) => ({
     id: e.id,
     kind: e.kind,
     description: e.description,
@@ -86,26 +171,62 @@ export async function getFinanceEntries(organizationId: string): Promise<Finance
     accountName: e.account?.name ?? null,
     amount: Number(e.amount),
     dueDate: e.due_date,
+    competenceDate: e.competence_date ?? e.due_date,
+    nature: e.nature ?? null,
+    paymentMethod: e.payment_method ?? null,
     status: e.status,
     settledOn: e.settled_on,
     settledAmount: e.settled_amount === null ? null : Number(e.settled_amount),
+    paidAmount: Math.round((paid.get(e.id) ?? 0) * 100) / 100,
     counterparty: e.counterparty,
     clientId: e.client_id,
     contractId: e.contract_id,
     documentId: e.document_id,
     recurrenceGroupId: e.recurrence_group_id,
     recurrenceIndex: e.recurrence_index,
+    allocations: (e.allocations ?? []).map((a) => ({ costCenterId: a.cost_center_id, share: Number(a.share) })),
     notes: e.notes,
     cancelReason: e.cancel_reason,
     createdAt: e.created_at,
   }));
+
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const movements: FinanceMovement[] = rawMovements.map((m) => {
+    const entry = m.entry_id ? byId.get(m.entry_id) : undefined;
+    return {
+      id: m.id,
+      kind: m.kind,
+      entryId: m.entry_id,
+      transferGroupId: m.transfer_group_id,
+      accountId: m.account_id,
+      accountName: m.account?.name ?? "Conta",
+      direction: m.direction,
+      amount: Number(m.amount),
+      movedOn: m.moved_on,
+      settlesEntry: m.settles_entry,
+      method: m.method ?? null,
+      status: m.status,
+      reverseReason: m.reverse_reason,
+      documentId: m.document_id,
+      notes: m.notes,
+      createdAt: m.created_at,
+      entryKind: entry?.kind ?? null,
+      description: entry?.description ?? (m.kind === "transfer" ? "Transferência entre contas" : "Lançamento"),
+      categoryId: entry?.categoryId ?? null,
+      categoryName: entry?.categoryName ?? null,
+      nature: entry?.nature ?? null,
+    };
+  });
+
+  return { entries, movements };
 }
 
 export async function getFinanceData(organizationId: string) {
-  const [accounts, categories, entries] = await Promise.all([
+  const [accounts, categories, costCenters, ledger] = await Promise.all([
     getFinanceAccounts(organizationId),
     getFinanceCategories(organizationId),
-    getFinanceEntries(organizationId),
+    getFinanceCostCenters(organizationId),
+    getFinanceLedger(organizationId),
   ]);
-  return { accounts, categories, entries };
+  return { accounts, categories, costCenters, entries: ledger.entries, movements: ledger.movements };
 }

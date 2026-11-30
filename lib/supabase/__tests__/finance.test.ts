@@ -4,48 +4,88 @@ import { describe, it } from "node:test";
 import {
   accountBalance,
   addMonths,
+  allocationAmounts,
+  balanceAt,
   byCategory,
+  byNature,
+  cashFlow,
   dueWithin,
+  entryStage,
   isOverdue,
   lastMonths,
   monthlySeries,
+  monthsBetween,
   periodTotals,
   projection,
+  remaining,
+  resultStatement,
+  sharesFromAmounts,
+  stageLabel,
   totalBalance,
   variation,
-  balanceAt,
-  cashFlow,
-  monthsBetween,
-  resultStatement,
-  settledWithoutAccount,
   yearMonths,
   type FinanceAccount,
   type FinanceEntry,
+  type FinanceMovement,
 } from "../../utils/finance.ts";
 import { csvDate, toCsv } from "../../utils/csv.ts";
 
 const acc: FinanceAccount = { id: "a1", name: "Banco", kind: "bank", bankName: null, openingBalance: 1000, openingDate: "2026-11-01", isActive: true };
+const cash: FinanceAccount = { id: "a2", name: "Caixa", kind: "cash", bankName: null, openingBalance: 0, openingDate: "2026-11-01", isActive: true };
 
+let seq = 0;
 function entry(p: Partial<FinanceEntry>): FinanceEntry {
+  seq += 1;
+  const dueDate = p.dueDate ?? "2026-11-10";
   return {
-    id: Math.random().toString(36), kind: "expense", description: "x", categoryId: "c", categoryName: "Aluguel",
-    accountId: "a1", accountName: "Banco", amount: 100, dueDate: "2026-11-10", status: "planned", settledOn: null,
-    settledAmount: null, counterparty: null, clientId: null, contractId: null, documentId: null, recurrenceGroupId: null,
-    recurrenceIndex: null, notes: null, cancelReason: null, createdAt: "2026-11-01T00:00:00Z", ...p,
+    id: `e${seq}`, kind: "expense", description: "x", categoryId: "c", categoryName: "Aluguel",
+    accountId: "a1", accountName: "Banco", amount: 100, dueDate, competenceDate: p.competenceDate ?? dueDate, nature: null,
+    paymentMethod: null, status: "planned", settledOn: null, settledAmount: null, paidAmount: 0, counterparty: null,
+    clientId: null, contractId: null, documentId: null, recurrenceGroupId: null, recurrenceIndex: null, allocations: [],
+    notes: null, cancelReason: null, createdAt: "2026-11-01T00:00:00Z", ...p,
   };
 }
 
-const entries: FinanceEntry[] = [
-  entry({ kind: "income", categoryName: "Serviços", amount: 500, status: "settled", settledOn: "2026-11-05", settledAmount: 500 }),
-  entry({ kind: "expense", categoryName: "Aluguel", amount: 300, status: "settled", settledOn: "2026-11-08", settledAmount: 300 }),
-  entry({ kind: "expense", categoryName: "Tecnologia", amount: 50, status: "settled", settledOn: "2026-10-20", settledAmount: 50 }),
-  entry({ kind: "expense", categoryName: "Aluguel", amount: 300, status: "planned", dueDate: "2026-11-20" }),
-  entry({ kind: "income", categoryName: "Serviços", amount: 800, status: "planned", dueDate: "2026-11-25" }),
-  entry({ kind: "expense", categoryName: "Pessoal", amount: 999, status: "cancelled", cancelReason: "lançado em duplicidade" }),
-  entry({ kind: "expense", categoryName: "Aluguel", amount: 300, status: "planned", dueDate: "2026-11-15" }),
+/** Movimentação de pagamento ligada a um lançamento (como o banco grava). */
+function pay(e: FinanceEntry, amount: number, movedOn: string, p: Partial<FinanceMovement> = {}): FinanceMovement {
+  seq += 1;
+  return {
+    id: `m${seq}`, kind: "payment", entryId: e.id, transferGroupId: null, accountId: "a1", accountName: "Banco",
+    direction: e.kind === "income" ? "in" : "out", amount, movedOn, settlesEntry: false, method: null, status: "active",
+    reverseReason: null, documentId: null, notes: null, createdAt: `${movedOn}T12:00:00Z`, entryKind: e.kind,
+    description: e.description, categoryId: e.categoryId, categoryName: e.categoryName, nature: e.nature, ...p,
+  };
+}
+
+function transfer(from: string, to: string, amount: number, movedOn: string, status: "active" | "reversed" = "active"): FinanceMovement[] {
+  const base = { kind: "transfer" as const, entryId: null, transferGroupId: `g${movedOn}`, amount, movedOn, settlesEntry: false, method: null, status,
+    reverseReason: status === "reversed" ? "digitado errado" : null, documentId: null, notes: null, createdAt: `${movedOn}T12:00:00Z`,
+    entryKind: null, description: "Transferência", categoryId: null, categoryName: null, nature: null };
+  return [
+    { ...base, id: `t-out-${movedOn}`, accountId: from, accountName: from, direction: "out" },
+    { ...base, id: `t-in-${movedOn}`, accountId: to, accountName: to, direction: "in" },
+  ];
+}
+
+// Cenário: o que o banco teria depois de registrar os pagamentos.
+const servico = entry({ kind: "income", categoryName: "Serviços", amount: 500, status: "settled", settledOn: "2026-11-05", settledAmount: 500, paidAmount: 500 });
+const aluguelPago = entry({ kind: "expense", categoryName: "Aluguel", amount: 300, status: "settled", settledOn: "2026-11-08", settledAmount: 300, paidAmount: 300, nature: "fixed" });
+const tecnologia = entry({ kind: "expense", categoryName: "Tecnologia", amount: 50, status: "settled", settledOn: "2026-10-20", settledAmount: 50, paidAmount: 50, nature: "fixed" });
+const aluguelAberto = entry({ kind: "expense", categoryName: "Aluguel", amount: 300, dueDate: "2026-11-20" });
+const receber = entry({ kind: "income", categoryName: "Serviços", amount: 800, dueDate: "2026-11-25" });
+const cancelado = entry({ kind: "expense", categoryName: "Pessoal", amount: 999, status: "cancelled", cancelReason: "lançado em duplicidade" });
+const atrasado = entry({ kind: "expense", categoryName: "Aluguel", amount: 300, dueDate: "2026-11-15" });
+
+const entries: FinanceEntry[] = [servico, aluguelPago, tecnologia, aluguelAberto, receber, cancelado, atrasado];
+const movements: FinanceMovement[] = [
+  pay(servico, 500, "2026-11-05", { settlesEntry: true }),
+  pay(aluguelPago, 300, "2026-11-08", { settlesEntry: true }),
+  pay(tecnologia, 50, "2026-10-20", { settlesEntry: true }),
+  // pagamento estornado do cancelado: não conta em nada
+  pay(cancelado, 999, "2026-11-09", { status: "reversed", reverseReason: "lançado em duplicidade" }),
 ];
 
-describe("Financeiro — datas", () => {
+describe("Gestão Financeira — datas", () => {
   it("soma meses respeitando o fim do mês", () => {
     assert.equal(addMonths("2026-01-31", 1), "2026-02-28");
     assert.equal(addMonths("2026-12-15", 1), "2027-01-15");
@@ -56,14 +96,14 @@ describe("Financeiro — datas", () => {
   });
 });
 
-describe("Financeiro — saldos e séries", () => {
-  it("saldo da conta = inicial + baixas desde a data inicial (cancelado e previsto não contam)", () => {
-    // 1000 + 500 − 300; a baixa de outubro é anterior à data inicial
-    assert.equal(accountBalance(acc, entries), 1200);
-    assert.equal(totalBalance([acc], entries), 1200);
+describe("Gestão Financeira — saldos e séries", () => {
+  it("saldo da conta = inicial + movimentações ativas desde a data inicial (estornado e previsto não contam)", () => {
+    // 1000 + 500 − 300; o pagamento de outubro é anterior ao saldo inicial; o estornado não conta
+    assert.equal(accountBalance(acc, movements), 1200);
+    assert.equal(totalBalance([acc], movements), 1200);
   });
-  it("série mensal separa realizado (pela baixa) e previsto (pelo vencimento)", () => {
-    const [oct, nov] = monthlySeries(entries, ["2026-10", "2026-11"]);
+  it("série mensal separa realizado (pelas movimentações) e previsto (pelo que falta)", () => {
+    const [oct, nov] = monthlySeries(entries, movements, ["2026-10", "2026-11"]);
     assert.equal(oct.expense, 50);
     assert.equal(nov.income, 500);
     assert.equal(nov.expense, 300);
@@ -71,22 +111,91 @@ describe("Financeiro — saldos e séries", () => {
     assert.equal(nov.plannedExpense, 600);
     assert.equal(nov.plannedIncome, 800);
   });
-  it("categorias pelo realizado, maior primeiro", () => {
-    assert.deepEqual(byCategory(entries, "expense"), [
+  it("categorias e tipo da despesa pelo realizado, maior primeiro", () => {
+    assert.deepEqual(byCategory(movements, "expense"), [
       { name: "Aluguel", total: 300 },
       { name: "Tecnologia", total: 50 },
     ]);
+    assert.deepEqual(byNature(movements), [{ nature: "fixed", total: 350 }]);
   });
   it("totais do período e variação", () => {
-    assert.deepEqual(periodTotals(entries, "2026-11-01", "2026-11-30"), { income: 500, expense: 300, result: 200 });
+    assert.deepEqual(periodTotals(movements, "2026-11-01", "2026-11-30"), { income: 500, expense: 300, result: 200 });
     assert.equal(variation(150, 100), 50);
     assert.equal(variation(10, 0), null);
   });
 });
 
-describe("Financeiro — resultado gerencial (Etapa 4b)", () => {
-  it("pelo pagamento: só baixados, pela data da baixa, linhas por categoria", () => {
-    const r = resultStatement(entries, ["2026-10", "2026-11"], "cash", ["Serviços", "Aluguel", "Tecnologia"]);
+describe("Gestão Financeira — pagamento parcial", () => {
+  const conta = entry({ kind: "expense", categoryName: "Tecnologia", amount: 1000, dueDate: "2026-11-30", paidAmount: 400 });
+  const parcial = [pay(conta, 400, "2026-11-12")];
+
+  it("o que falta é o valor menos o já pago, e o lançamento fica parcialmente pago", () => {
+    assert.equal(remaining(conta), 600);
+    assert.equal(entryStage(conta, "2026-11-12"), "partial");
+    assert.equal(stageLabel("partial", "expense"), "Parcialmente paga");
+    assert.equal(stageLabel("partial", "income"), "Parcialmente recebida");
+  });
+  it("só o valor pago sai do saldo e entra no realizado; o restante continua previsto (sem duplicar)", () => {
+    assert.equal(accountBalance(acc, parcial), 600);
+    assert.deepEqual(periodTotals(parcial, "2026-11-01", "2026-11-30"), { income: 0, expense: 400, result: -400 });
+    const [nov] = monthlySeries([conta], parcial, ["2026-11"]);
+    assert.equal(nov.expense, 400);
+    assert.equal(nov.plannedExpense, 600);
+  });
+  it("quitado e cancelado não têm nada a pagar", () => {
+    assert.equal(remaining(aluguelPago), 0);
+    assert.equal(remaining(cancelado), 0);
+  });
+});
+
+describe("Gestão Financeira — situação calculada", () => {
+  it("prevista, a vencer, vencida, paga, cancelada", () => {
+    const today = "2026-11-18";
+    assert.equal(entryStage(entry({ dueDate: "2026-12-20" }), today), "planned");
+    assert.equal(entryStage(aluguelAberto, today), "due_soon");
+    assert.equal(entryStage(atrasado, today), "overdue");
+    assert.equal(stageLabel("overdue", "income"), "Atrasada");
+    assert.equal(entryStage(aluguelPago, today), "paid");
+    assert.equal(stageLabel("paid", "income"), "Recebida");
+    assert.equal(entryStage(cancelado, today), "cancelled");
+  });
+});
+
+describe("Gestão Financeira — transferências entre contas próprias", () => {
+  const moves = [...movements, ...transfer("a1", "a2", 200, "2026-11-20"), ...transfer("a1", "a2", 50, "2026-11-21", "reversed")];
+  it("mexem no saldo de cada conta, mas o total não muda", () => {
+    assert.equal(accountBalance(acc, moves), 1000);
+    assert.equal(accountBalance(cash, moves), 200);
+    assert.equal(totalBalance([acc, cash], moves), 1200);
+  });
+  it("não são receita nem despesa", () => {
+    assert.deepEqual(periodTotals(moves, "2026-11-01", "2026-11-30"), { income: 500, expense: 300, result: 200 });
+    const [nov] = cashFlow([acc, cash], moves, ["2026-11"]);
+    assert.equal(nov.income, 500);
+    assert.equal(nov.expense, 300);
+    assert.equal(nov.closing, 1200);
+  });
+});
+
+describe("Gestão Financeira — divisão por centro de custo", () => {
+  it("os valores das áreas somam exatamente o total", () => {
+    const parts = allocationAmounts(1000, [{ costCenterId: "tec", share: 60 }, { costCenterId: "com", share: 40 }]);
+    assert.deepEqual(parts, [{ costCenterId: "tec", amount: 600 }, { costCenterId: "com", amount: 400 }]);
+    const thirds = allocationAmounts(100, sharesFromAmounts(100, [
+      { costCenterId: "a", amount: 33.33 }, { costCenterId: "b", amount: 33.33 }, { costCenterId: "c", amount: 33.34 },
+    ]));
+    assert.equal(Math.round(thirds.reduce((s, p) => s + p.amount, 0) * 100) / 100, 100);
+    assert.deepEqual(thirds.map((p) => p.amount), [33.33, 33.33, 33.34]);
+  });
+  it("percentuais somam 100", () => {
+    const shares = sharesFromAmounts(999.99, [{ costCenterId: "a", amount: 333.33 }, { costCenterId: "b", amount: 666.66 }]);
+    assert.equal(Math.round(shares.reduce((s, p) => s + p.share, 0) * 1e6) / 1e6, 100);
+  });
+});
+
+describe("Gestão Financeira — resultado gerencial", () => {
+  it("regime de caixa: só o dinheiro que mexeu, pela data do pagamento", () => {
+    const r = resultStatement(entries, movements, ["2026-10", "2026-11"], "cash", ["Serviços", "Aluguel", "Tecnologia"]);
     assert.deepEqual(r.income, [{ name: "Serviços", values: [0, 500], total: 500 }]);
     assert.deepEqual(r.expense.map((x) => x.name), ["Aluguel", "Tecnologia"]);
     assert.deepEqual(r.totalExpense, [50, 300]);
@@ -95,32 +204,33 @@ describe("Financeiro — resultado gerencial (Etapa 4b)", () => {
     assert.equal(r.sumResult, 150);
     assert.equal(r.sumMargin, 30);
   });
-  it("pelo vencimento: inclui em aberto, nunca o cancelado", () => {
-    const r = resultStatement(entries, ["2026-11"], "accrual");
-    // receitas 500 + 800; despesas 300 + 300 + 300 + 50 (Tecnologia vence em 10/11,
+  it("regime de competência: pelo mês a que pertence, inclui em aberto, nunca o cancelado", () => {
+    const r = resultStatement(entries, movements, ["2026-11"], "accrual");
+    // receitas 500 + 800; despesas 300 + 300 + 300 + 50 (Tecnologia pertence a 10/11,
     // embora paga em 20/10); o cancelado de 999 fica fora
     assert.equal(r.totalIncome[0], 1300);
     assert.equal(r.totalExpense[0], 950);
     assert.equal(r.result[0], 350);
   });
+  it("competência diferente do vencimento muda o mês no regime de competência", () => {
+    const novPagoDez = entry({ amount: 2500, dueDate: "2026-12-05", competenceDate: "2026-11-30" });
+    const r = resultStatement([novPagoDez], [], ["2026-11", "2026-12"], "accrual");
+    assert.deepEqual(r.totalExpense, [2500, 0]);
+  });
 });
 
-describe("Financeiro — fluxo de caixa (Etapa 4b)", () => {
+describe("Gestão Financeira — fluxo de caixa", () => {
   it("saldo inicial + entradas − saídas + contas novas = saldo final", () => {
-    const [oct, nov] = cashFlow([acc], entries, ["2026-10", "2026-11"]);
-    // outubro: a conta ainda não existia
+    const [oct, nov] = cashFlow([acc], movements, ["2026-10", "2026-11"]);
     assert.deepEqual([oct.opening, oct.income, oct.expense, oct.closing], [0, 0, 0, 0]);
-    // novembro: abre com 1000, entra 500, sai 300
     assert.equal(nov.opening, 0);
     assert.equal(nov.newAccounts, 1000);
     assert.equal(nov.income, 500);
     assert.equal(nov.expense, 300);
     assert.equal(nov.closing, 1200);
-    assert.equal(balanceAt([acc], entries, "2026-10-31"), 0);
+    assert.equal(balanceAt([acc], movements, "2026-10-31"), 0);
   });
-  it("baixa sem conta é contada no aviso", () => {
-    const list = [...entries, entry({ accountId: null, status: "settled", settledOn: "2026-11-09", settledAmount: 10 })];
-    assert.equal(settledWithoutAccount(list, "2026-11-01", "2026-11-30"), 1);
+  it("meses do ano e intervalos", () => {
     assert.equal(yearMonths(2026).length, 12);
     assert.deepEqual(monthsBetween("2025-11-15", "2026-02-03"), ["2025-11", "2025-12", "2026-01", "2026-02"]);
     assert.deepEqual(monthsBetween("2026-03-01", "2026-02-01"), []);
@@ -133,18 +243,24 @@ describe("Planilha CSV", () => {
   });
 });
 
-describe("Financeiro — vencimentos e projeção", () => {
+describe("Gestão Financeira — vencimentos e projeção", () => {
   it("atrasado e a vencer", () => {
     const today = "2026-11-18";
     assert.equal(entries.filter((e) => isOverdue(e, today)).length, 1); // o de 15/11
     assert.equal(dueWithin(entries, today, 7).length, 2); // 20/11 e 25/11
     assert.equal(dueWithin(entries, today, 7, "income").length, 1);
   });
-  it("projeção parte do saldo de hoje e soma o que está em aberto (atrasado entra na 1ª semana)", () => {
-    const p = projection([acc], entries, "2026-11-18", 2);
+  it("projeção parte do saldo de hoje e soma o que falta (atrasado entra na 1ª semana)", () => {
+    const p = projection([acc], entries, movements, "2026-11-18", 2);
     assert.equal(p[0].balance, 1200);
     // semana 1 (19–25/11): −300 (atrasado 15/11) −300 (20/11) +800 (25/11)
     assert.equal(p[1].balance, 1400);
     assert.equal(p[2].balance, 1400);
+  });
+  it("na projeção, o parcial entra só pelo que falta", () => {
+    const conta = entry({ amount: 1000, dueDate: "2026-11-20", paidAmount: 400 });
+    const p = projection([acc], [conta], [pay(conta, 400, "2026-11-12")], "2026-11-18", 1);
+    assert.equal(p[0].balance, 600);
+    assert.equal(p[1].balance, 0);
   });
 });

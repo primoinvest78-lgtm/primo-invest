@@ -15,12 +15,14 @@ import {
   KIND_LABEL,
   monthLabel,
   resultStatement,
-  settledWithoutAccount,
   STATUS_LABEL,
   yearMonths,
   type FinanceAccount,
   type FinanceCategory,
   type FinanceEntry,
+  type FinanceMovement,
+  NATURE_LABEL,
+  METHOD_LABEL,
   type ResultBasis,
   type ResultRow,
 } from "@/lib/utils/finance";
@@ -44,11 +46,13 @@ export function ResultView({
   accounts,
   categories,
   entries,
+  movements,
   today,
 }: {
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   entries: FinanceEntry[];
+  movements: FinanceMovement[];
   today: string;
 }) {
   const currentYear = Number(today.slice(0, 4));
@@ -56,10 +60,11 @@ export function ResultView({
     const set = new Set<number>([currentYear]);
     for (const e of entries) {
       set.add(Number(e.dueDate.slice(0, 4)));
-      if (e.settledOn) set.add(Number(e.settledOn.slice(0, 4)));
+      set.add(Number(e.competenceDate.slice(0, 4)));
     }
+    for (const m of movements) set.add(Number(m.movedOn.slice(0, 4)));
     return [...set].sort((a, b) => b - a).slice(0, 6);
-  }, [entries, currentYear]);
+  }, [entries, movements, currentYear]);
 
   const [year, setYear] = useState<string>(String(currentYear));
   const [basis, setBasis] = useState<ResultBasis>("cash");
@@ -67,12 +72,11 @@ export function ResultView({
   const y = Number(year);
   const months = useMemo(() => yearMonths(y), [y]);
   const order = useMemo(() => categories.map((c) => c.name), [categories]);
-  const st = useMemo(() => resultStatement(entries, months, basis, order), [entries, months, basis, order]);
+  const st = useMemo(() => resultStatement(entries, movements, months, basis, order), [entries, movements, months, basis, order]);
 
   // Fluxo de caixa: só meses já começados (o futuro não tem caixa realizado).
   const flowMonths = useMemo(() => months.filter((m) => m <= today.slice(0, 7)), [months, today]);
-  const flow = useMemo(() => cashFlow(accounts, entries, flowMonths), [accounts, entries, flowMonths]);
-  const noAccount = settledWithoutAccount(entries, `${y}-01-01`, `${y}-12-31`);
+  const flow = useMemo(() => cashFlow(accounts, movements, flowMonths), [accounts, movements, flowMonths]);
   const showNewAccounts = flow.some((f) => f.newAccounts !== 0);
 
   const chart = months.map((m, i) => ({ label: monthLabel(m), income: st.totalIncome[i], expense: st.totalExpense[i], result: st.result[i] }));
@@ -98,7 +102,7 @@ export function ResultView({
       rowCsv("Resultado", st.result, st.sumResult),
       ["Margem (%)", ...st.margin.map((m) => (m === null ? "" : m)), st.sumMargin ?? ""],
     ];
-    downloadCsv(`resultado-${y}-${basis === "cash" ? "pagamento" : "vencimento"}.csv`, rows);
+    downloadCsv(`resultado-${y}-${basis === "cash" ? "caixa" : "competencia"}.csv`, rows);
   }
 
   function exportFlow() {
@@ -112,9 +116,9 @@ export function ResultView({
   }
 
   function exportEntries() {
-    const inYear = entries.filter((e) => e.dueDate.startsWith(year) || (e.settledOn ?? "").startsWith(year));
+    const inYear = entries.filter((e) => e.dueDate.startsWith(year) || e.competenceDate.startsWith(year) || (e.settledOn ?? "").startsWith(year));
     const rows: CsvCell[][] = [
-      ["Tipo", "Situação", "Descrição", "Categoria", "Conta", "Contraparte", "Vencimento", "Valor previsto", "Data da baixa", "Valor da baixa", "Observação", "Motivo do cancelamento"],
+      ["Tipo", "Situação", "Descrição", "Categoria", "Tipo da despesa", "Conta", "Fornecedor/pagador", "Forma de pagamento", "Competência", "Vencimento", "Valor", "Já pago/recebido", "Quitado em", "Observação", "Motivo do cancelamento"],
       ...inYear
         .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
         .map((e) => [
@@ -122,12 +126,15 @@ export function ResultView({
           STATUS_LABEL[e.status],
           e.description,
           e.categoryName,
+          e.nature ? NATURE_LABEL[e.nature] : "",
           e.accountName ?? "",
           e.counterparty ?? "",
+          e.paymentMethod ? METHOD_LABEL[e.paymentMethod] : "",
+          csvDate(e.competenceDate),
           csvDate(e.dueDate),
           e.amount,
+          e.paidAmount,
           csvDate(e.settledOn),
-          e.settledAmount,
           e.notes ?? "",
           e.cancelReason ?? "",
         ]),
@@ -262,11 +269,6 @@ export function ResultView({
       </Visual>
 
       <Visual index={3} title={`Fluxo de caixa ${y}`} subtitle="Realizado nas contas cadastradas, até o mês atual">
-        {noAccount > 0 ? (
-          <p className="mb-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-foreground">
-            {noAccount} lançamento(s) baixado(s) em {y} sem conta: entram no resultado, mas não no caixa. Para corrigir, estorne com motivo e lance de novo escolhendo a conta.
-          </p>
-        ) : null}
         {flow.length === 0 ? (
           <p className="py-6 text-center text-body-sm text-card-beige-muted-foreground">{y} ainda não começou.</p>
         ) : (

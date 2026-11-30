@@ -16,7 +16,7 @@ export default async function ResultadoPage() {
       description="Resultado gerencial do ano por categoria, fluxo de caixa mês a mês e planilhas prontas para enviar ao contador."
       canRead={canRead}
     >
-      {data ? <ResultView accounts={data.accounts} categories={data.categories} entries={data.entries} today={todayInBrasilia()} /> : null}
+      {data ? <ResultView accounts={data.accounts} categories={data.categories} entries={data.entries} movements={data.movements} today={todayInBrasilia()} /> : null}
     </FinanceShell>
   );
 }

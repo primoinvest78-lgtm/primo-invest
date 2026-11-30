@@ -1,15 +1,29 @@
 /**
- * Cálculos do Financeiro da Primo Invest (Etapa 4) — funções puras, sem
- * banco, usadas pelo painel, pelas telas e pelos testes
+ * Cálculos da Gestão Financeira da Primo Invest — funções puras, sem banco,
+ * usadas pelo painel, pelas telas, pelos relatórios e pelos testes
  * (lib/supabase/__tests__/finance.test.ts). Datas sempre "AAAA-MM-DD".
  *
- * Realizado = lançamento BAIXADO (conta pela data e valor da baixa).
- * Previsto  = lançamento em aberto (conta pelo vencimento e valor previsto).
- * Cancelado não entra em nada.
+ * Duas fontes, nunca misturadas:
+ * - REALIZADO = movimentações ATIVAS (pagamentos/recebimentos, inteiros ou
+ *   parciais, e transferências), pela data e valor do dinheiro que mexeu.
+ *   Transferência mexe no saldo das contas, nunca em receita ou despesa.
+ * - PREVISTO = lançamentos em aberto, pelo vencimento e pelo valor que
+ *   ainda falta (valor − já pago).
+ * Cancelado e estornado não entram em nada.
  */
 
 export type FinanceKind = "income" | "expense";
 export type FinanceStatus = "planned" | "settled" | "cancelled";
+export type FinanceNature = "fixed" | "variable" | "extraordinary" | "asset";
+export type PaymentMethod =
+  | "pix"
+  | "boleto"
+  | "transferencia"
+  | "cartao_credito"
+  | "cartao_debito"
+  | "dinheiro"
+  | "debito_automatico"
+  | "outro";
 
 export type FinanceAccount = {
   id: string;
@@ -27,7 +41,17 @@ export type FinanceCategory = {
   name: string;
   isActive: boolean;
   suggested: boolean;
+  defaultNature: FinanceNature | null;
 };
+
+export type FinanceCostCenter = {
+  id: string;
+  name: string;
+  isActive: boolean;
+  suggested: boolean;
+};
+
+export type FinanceAllocation = { costCenterId: string; share: number };
 
 export type FinanceEntry = {
   id: string;
@@ -39,23 +63,79 @@ export type FinanceEntry = {
   accountName: string | null;
   amount: number;
   dueDate: string;
+  competenceDate: string;
+  nature: FinanceNature | null;
+  paymentMethod: PaymentMethod | null;
   status: FinanceStatus;
   settledOn: string | null;
   settledAmount: number | null;
+  /** Soma dos pagamentos/recebimentos ATIVOS deste lançamento. */
+  paidAmount: number;
   counterparty: string | null;
   clientId: string | null;
   contractId: string | null;
   documentId: string | null;
   recurrenceGroupId: string | null;
   recurrenceIndex: number | null;
+  allocations: FinanceAllocation[];
   notes: string | null;
   cancelReason: string | null;
   createdAt: string;
 };
 
+export type FinanceMovement = {
+  id: string;
+  kind: "payment" | "transfer";
+  entryId: string | null;
+  transferGroupId: string | null;
+  accountId: string;
+  accountName: string;
+  direction: "in" | "out";
+  amount: number;
+  movedOn: string;
+  settlesEntry: boolean;
+  method: PaymentMethod | null;
+  status: "active" | "reversed";
+  reverseReason: string | null;
+  documentId: string | null;
+  notes: string | null;
+  createdAt: string;
+  /** Do lançamento (só em pagamentos). */
+  entryKind: FinanceKind | null;
+  description: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  nature: FinanceNature | null;
+};
+
 export const KIND_LABEL: Record<FinanceKind, string> = { income: "Receita", expense: "Despesa" };
-export const STATUS_LABEL: Record<FinanceStatus, string> = { planned: "Em aberto", settled: "Baixado", cancelled: "Cancelado" };
+export const STATUS_LABEL: Record<FinanceStatus, string> = { planned: "Em aberto", settled: "Quitado", cancelled: "Cancelado" };
 export const ACCOUNT_KIND_LABEL: Record<FinanceAccount["kind"], string> = { bank: "Banco", cash: "Caixa", investment: "Aplicação" };
+
+export const NATURE_LABEL: Record<FinanceNature, string> = {
+  fixed: "Fixa",
+  variable: "Variável",
+  extraordinary: "Extraordinária",
+  asset: "Compra de bens",
+};
+
+export const NATURE_HINT: Record<FinanceNature, string> = {
+  fixed: "Existe todo mês, mesmo vendendo menos (aluguel, sistemas, salários fixos).",
+  variable: "Sobe e desce com o movimento (comissões, campanhas, taxas por venda).",
+  extraordinary: "Fora do comum, não se repete (reforma, multa, gasto pontual).",
+  asset: "Compra de um bem que fica na empresa (computador, móveis, equipamentos).",
+};
+
+export const METHOD_LABEL: Record<PaymentMethod, string> = {
+  pix: "Pix",
+  boleto: "Boleto",
+  transferencia: "Transferência",
+  cartao_credito: "Cartão de crédito",
+  cartao_debito: "Cartão de débito",
+  dinheiro: "Dinheiro",
+  debito_automatico: "Débito automático",
+  outro: "Outro",
+};
 
 const MONTHS_PT = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
@@ -84,6 +164,11 @@ export function addDays(date: string, n: number): string {
   return new Date(t).toISOString().slice(0, 10);
 }
 
+/** Dias de `from` até `to` (negativo = `to` já passou). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
+}
+
 /** Últimos N meses até o mês de `today`, do mais antigo ao mais novo. */
 export function lastMonths(today: string, n: number): string[] {
   const out: string[] = [];
@@ -91,8 +176,15 @@ export function lastMonths(today: string, n: number): string[] {
   return out;
 }
 
-export function realizedValue(e: FinanceEntry): number {
-  return e.status === "settled" ? Number(e.settledAmount ?? e.amount) : 0;
+/** Valor efetivamente pago/recebido de um lançamento (0 se nada foi pago). */
+export function realizedValue(e: Pick<FinanceEntry, "paidAmount">): number {
+  return round(Number(e.paidAmount) || 0);
+}
+
+/** Quanto falta pagar/receber de um lançamento em aberto (0 se quitado ou cancelado). */
+export function remaining(e: Pick<FinanceEntry, "status" | "amount" | "paidAmount">): number {
+  if (e.status !== "planned") return 0;
+  return Math.max(round(Number(e.amount) - (Number(e.paidAmount) || 0)), 0);
 }
 
 /** Valor com sinal: receita positiva, despesa negativa. */
@@ -100,21 +192,118 @@ export function signed(e: Pick<FinanceEntry, "kind">, value: number): number {
   return e.kind === "income" ? value : -value;
 }
 
-/** Saldo de uma conta: saldo inicial + baixas desde a data inicial. */
-export function accountBalance(account: FinanceAccount, entries: FinanceEntry[], until?: string): number {
+/** Pagamento/recebimento que conta no realizado. */
+export function isRealizedPayment(m: FinanceMovement): boolean {
+  return m.status === "active" && m.kind === "payment" && m.entryKind !== null;
+}
+
+function movementSigned(m: FinanceMovement): number {
+  return m.direction === "in" ? Number(m.amount) : -Number(m.amount);
+}
+
+/* ---------- Situação do lançamento (como aparece na tela) ---------- */
+
+export type EntryStage = "cancelled" | "paid" | "partial" | "overdue" | "due_soon" | "planned";
+
+export const STAGE_TONE: Record<EntryStage, "muted" | "success" | "warning" | "danger" | "info"> = {
+  cancelled: "muted",
+  paid: "success",
+  partial: "warning",
+  overdue: "danger",
+  due_soon: "warning",
+  planned: "info",
+};
+
+/**
+ * Situação calculada (ninguém precisa atualizar à mão):
+ * cancelado → quitado → parcialmente → vencido → a vencer (até 7 dias) → previsto.
+ */
+export function entryStage(e: Pick<FinanceEntry, "status" | "paidAmount" | "dueDate">, today: string): EntryStage {
+  if (e.status === "cancelled") return "cancelled";
+  if (e.status === "settled") return "paid";
+  if ((Number(e.paidAmount) || 0) > 0) return "partial";
+  if (e.dueDate < today) return "overdue";
+  if (e.dueDate <= addDays(today, 7)) return "due_soon";
+  return "planned";
+}
+
+export function stageLabel(stage: EntryStage, kind: FinanceKind): string {
+  const income = kind === "income";
+  switch (stage) {
+    case "cancelled":
+      return "Cancelada";
+    case "paid":
+      return income ? "Recebida" : "Paga";
+    case "partial":
+      return income ? "Parcialmente recebida" : "Parcialmente paga";
+    case "overdue":
+      return income ? "Atrasada" : "Vencida";
+    case "due_soon":
+      return income ? "A receber" : "A vencer";
+    default:
+      return "Prevista";
+  }
+}
+
+/* ---------- Divisão por centro de custo ---------- */
+
+/**
+ * Valores em reais de cada área a partir dos percentuais, somando
+ * exatamente o valor do lançamento (os centavos que sobram do arredondamento
+ * vão para as maiores frações).
+ */
+export function allocationAmounts(amount: number, allocations: FinanceAllocation[]): { costCenterId: string; amount: number }[] {
+  if (allocations.length === 0) return [];
+  const cents = Math.round(amount * 100);
+  const raw = allocations.map((a) => ({ id: a.costCenterId, exact: (cents * a.share) / 100 }));
+  const base = raw.map((r) => ({ id: r.id, c: Math.floor(r.exact), frac: r.exact - Math.floor(r.exact) }));
+  let rest = cents - base.reduce((s, b) => s + b.c, 0);
+  const order = [...base].sort((a, b) => b.frac - a.frac);
+  for (const b of order) {
+    if (rest <= 0) break;
+    b.c += 1;
+    rest -= 1;
+  }
+  return base.map((b) => ({ costCenterId: b.id, amount: b.c / 100 }));
+}
+
+/**
+ * Percentuais (somando 100) a partir de valores em reais digitados na tela.
+ * O último absorve a diferença de arredondamento.
+ */
+export function sharesFromAmounts(total: number, parts: { costCenterId: string; amount: number }[]): FinanceAllocation[] {
+  const valid = parts.filter((p) => p.amount > 0);
+  if (valid.length === 0 || !(total > 0)) return [];
+  const out = valid.map((p) => ({ costCenterId: p.costCenterId, share: Math.round((p.amount / total) * 100 * 1e6) / 1e6 }));
+  const sumOthers = out.slice(0, -1).reduce((s, p) => s + p.share, 0);
+  out[out.length - 1].share = Math.round((100 - sumOthers) * 1e6) / 1e6;
+  return out;
+}
+
+/* ---------- Saldos ---------- */
+
+/** Saldo de uma conta: saldo inicial + movimentações ativas desde a data do saldo inicial. */
+export function accountBalance(account: FinanceAccount, movements: FinanceMovement[], until?: string): number {
   let total = Number(account.openingBalance);
-  for (const e of entries) {
-    if (e.status !== "settled" || e.accountId !== account.id || !e.settledOn) continue;
-    if (e.settledOn < account.openingDate) continue;
-    if (until && e.settledOn > until) continue;
-    total += signed(e, realizedValue(e));
+  for (const m of movements) {
+    if (m.status !== "active" || m.accountId !== account.id) continue;
+    if (m.movedOn < account.openingDate) continue;
+    if (until && m.movedOn > until) continue;
+    total += movementSigned(m);
   }
   return round(total);
 }
 
-export function totalBalance(accounts: FinanceAccount[], entries: FinanceEntry[], until?: string): number {
-  return round(accounts.filter((a) => a.isActive).reduce((s, a) => s + accountBalance(a, entries, until), 0));
+export function totalBalance(accounts: FinanceAccount[], movements: FinanceMovement[], until?: string): number {
+  return round(accounts.filter((a) => a.isActive).reduce((s, a) => s + accountBalance(a, movements, until), 0));
 }
+
+/** Saldo somado de todas as contas (ativas ou não) no fim do dia `date`; conta ainda não aberta vale zero. */
+export function balanceAt(accounts: FinanceAccount[], movements: FinanceMovement[], date: string): number {
+  return round(accounts.filter((a) => a.openingDate <= date).reduce((s, a) => s + accountBalance(a, movements, date), 0));
+}
+
+/* ---------- Séries e totais ---------- */
 
 export type MonthPoint = {
   key: string;
@@ -126,23 +315,23 @@ export type MonthPoint = {
   plannedExpense: number;
 };
 
-/** Série mensal: realizado pela data da baixa, previsto pelo vencimento. */
-export function monthlySeries(entries: FinanceEntry[], months: string[]): MonthPoint[] {
+/** Série mensal: realizado pelas movimentações, previsto pelo que falta dos lançamentos em aberto. */
+export function monthlySeries(entries: FinanceEntry[], movements: FinanceMovement[], months: string[]): MonthPoint[] {
   const map = new Map(months.map((k) => [k, { key: k, label: monthLabel(k), income: 0, expense: 0, result: 0, plannedIncome: 0, plannedExpense: 0 }]));
+  for (const m of movements) {
+    if (!isRealizedPayment(m)) continue;
+    const p = map.get(monthKey(m.movedOn));
+    if (!p) continue;
+    if (m.entryKind === "income") p.income += Number(m.amount);
+    else p.expense += Number(m.amount);
+  }
   for (const e of entries) {
-    if (e.status === "settled" && e.settledOn) {
-      const p = map.get(monthKey(e.settledOn));
-      if (p) {
-        if (e.kind === "income") p.income += realizedValue(e);
-        else p.expense += realizedValue(e);
-      }
-    } else if (e.status === "planned") {
-      const p = map.get(monthKey(e.dueDate));
-      if (p) {
-        if (e.kind === "income") p.plannedIncome += Number(e.amount);
-        else p.plannedExpense += Number(e.amount);
-      }
-    }
+    const left = remaining(e);
+    if (!left) continue;
+    const p = map.get(monthKey(e.dueDate));
+    if (!p) continue;
+    if (e.kind === "income") p.plannedIncome += left;
+    else p.plannedExpense += left;
   }
   return months.map((k) => {
     const p = map.get(k)!;
@@ -157,17 +346,28 @@ export function monthlySeries(entries: FinanceEntry[], months: string[]): MonthP
   });
 }
 
-/** Realizado por categoria (maior primeiro). */
-export function byCategory(entries: FinanceEntry[], kind: FinanceKind): { name: string; total: number }[] {
+/** Realizado por categoria (maior primeiro). Filtre as movimentações pelo período antes. */
+export function byCategory(movements: FinanceMovement[], kind: FinanceKind): { name: string; total: number }[] {
   const map = new Map<string, number>();
-  for (const e of entries) {
-    if (e.kind !== kind || e.status !== "settled") continue;
-    map.set(e.categoryName, (map.get(e.categoryName) ?? 0) + realizedValue(e));
+  for (const m of movements) {
+    if (!isRealizedPayment(m) || m.entryKind !== kind) continue;
+    const name = m.categoryName ?? "Sem categoria";
+    map.set(name, (map.get(name) ?? 0) + Number(m.amount));
   }
   return [...map.entries()].map(([name, total]) => ({ name, total: round(total) })).sort((a, b) => b.total - a.total);
 }
 
-export function isOverdue(e: FinanceEntry, today: string): boolean {
+/** Despesa realizada por tipo (fixa, variável, extraordinária, compra de bens, sem tipo). */
+export function byNature(movements: FinanceMovement[]): { nature: FinanceNature | null; total: number }[] {
+  const map = new Map<FinanceNature | null, number>();
+  for (const m of movements) {
+    if (!isRealizedPayment(m) || m.entryKind !== "expense") continue;
+    map.set(m.nature, (map.get(m.nature) ?? 0) + Number(m.amount));
+  }
+  return [...map.entries()].map(([nature, total]) => ({ nature, total: round(total) })).sort((a, b) => b.total - a.total);
+}
+
+export function isOverdue(e: Pick<FinanceEntry, "status" | "dueDate">, today: string): boolean {
   return e.status === "planned" && e.dueDate < today;
 }
 
@@ -178,17 +378,24 @@ export function dueWithin(entries: FinanceEntry[], today: string, days: number, 
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
 
-/** Saldo projetado semana a semana: saldo de hoje + lançamentos em aberto (atrasados entram na 1ª semana). */
-export function projection(accounts: FinanceAccount[], entries: FinanceEntry[], today: string, weeks = 13): { label: string; balance: number }[] {
-  let balance = totalBalance(accounts, entries, today);
+/** Saldo projetado semana a semana: saldo de hoje + o que falta dos lançamentos em aberto (atrasados entram na 1ª semana). */
+export function projection(
+  accounts: FinanceAccount[],
+  entries: FinanceEntry[],
+  movements: FinanceMovement[],
+  today: string,
+  weeks = 13,
+): { label: string; balance: number }[] {
+  let balance = totalBalance(accounts, movements, today);
   const out: { label: string; balance: number }[] = [{ label: "Hoje", balance }];
   for (let w = 0; w < weeks; w++) {
     const from = addDays(today, w * 7 + 1);
     const to = addDays(today, (w + 1) * 7);
     for (const e of entries) {
-      if (e.status !== "planned") continue;
-      const inWeek = (e.dueDate >= from && e.dueDate <= to) || (w === 0 && e.dueDate <= to && e.dueDate < from);
-      if (inWeek) balance += signed(e, Number(e.amount));
+      const left = remaining(e);
+      if (!left) continue;
+      const inWeek = (e.dueDate >= from && e.dueDate <= to) || (w === 0 && e.dueDate < from);
+      if (inWeek) balance += signed(e, left);
     }
     const [, m, d] = to.split("-");
     out.push({ label: `${d}/${m}`, balance: round(balance) });
@@ -196,14 +403,14 @@ export function projection(accounts: FinanceAccount[], entries: FinanceEntry[], 
   return out;
 }
 
-/** Entradas e saídas realizadas num intervalo [from, to]. */
-export function periodTotals(entries: FinanceEntry[], from: string, to: string): { income: number; expense: number; result: number } {
+/** Entradas e saídas realizadas num intervalo [from, to] (transferências não contam). */
+export function periodTotals(movements: FinanceMovement[], from: string, to: string): { income: number; expense: number; result: number } {
   let income = 0;
   let expense = 0;
-  for (const e of entries) {
-    if (e.status !== "settled" || !e.settledOn || e.settledOn < from || e.settledOn > to) continue;
-    if (e.kind === "income") income += realizedValue(e);
-    else expense += realizedValue(e);
+  for (const m of movements) {
+    if (!isRealizedPayment(m) || m.movedOn < from || m.movedOn > to) continue;
+    if (m.entryKind === "income") income += Number(m.amount);
+    else expense += Number(m.amount);
   }
   return { income: round(income), expense: round(expense), result: round(income - expense) };
 }
@@ -214,19 +421,21 @@ export function variation(current: number, previous: number): number | null {
   return Math.round(((current - previous) / Math.abs(previous)) * 1000) / 10;
 }
 
-/* ---------- Etapa 4b — resultado gerencial e fluxo de caixa ---------- */
+/* ---------- Resultado gerencial e fluxo de caixa ---------- */
 
 /**
  * Base de apuração do resultado:
- * - "cash"    = pelo pagamento (regime de caixa): só baixados, pela data e valor da baixa;
- * - "accrual" = pelo vencimento (aproximação da competência): tudo que não foi
- *   cancelado, pelo vencimento — baixados pelo valor da baixa, em aberto pelo previsto.
+ * - "cash"    = regime de caixa: só o dinheiro que entrou ou saiu, pela data
+ *   do pagamento/recebimento;
+ * - "accrual" = regime de competência: tudo que não foi cancelado, pelo mês a
+ *   que a receita/despesa pertence — quitados pelo valor pago, em aberto pelo
+ *   valor previsto.
  */
 export type ResultBasis = "cash" | "accrual";
 
 export const BASIS_LABEL: Record<ResultBasis, string> = {
-  cash: "Pelo pagamento (caixa)",
-  accrual: "Pelo vencimento (inclui em aberto)",
+  cash: "Regime de caixa (quando o dinheiro mexeu)",
+  accrual: "Regime de competência (mês a que pertence)",
 };
 
 /** Meses "AAAA-MM" de `from` até `to` (datas "AAAA-MM-DD"), no máximo 36. */
@@ -246,15 +455,6 @@ export function yearMonths(year: number): string[] {
   return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
 }
 
-function basisPoint(e: FinanceEntry, basis: ResultBasis): { month: string; value: number } | null {
-  if (e.status === "cancelled") return null;
-  if (basis === "cash") {
-    if (e.status !== "settled" || !e.settledOn) return null;
-    return { month: monthKey(e.settledOn), value: realizedValue(e) };
-  }
-  return { month: monthKey(e.dueDate), value: e.status === "settled" ? realizedValue(e) : Number(e.amount) };
-}
-
 export type ResultRow = { name: string; values: number[]; total: number };
 export type ResultStatement = {
   months: string[];
@@ -271,21 +471,46 @@ export type ResultStatement = {
   sumMargin: number | null;
 };
 
+/** Pontos (mês, tipo, categoria, valor) conforme o regime. */
+function basisPoints(
+  entries: FinanceEntry[],
+  movements: FinanceMovement[],
+  basis: ResultBasis,
+): { month: string; kind: FinanceKind; category: string; value: number }[] {
+  if (basis === "cash") {
+    return movements
+      .filter(isRealizedPayment)
+      .map((m) => ({ month: monthKey(m.movedOn), kind: m.entryKind!, category: m.categoryName ?? "Sem categoria", value: Number(m.amount) }));
+  }
+  return entries
+    .filter((e) => e.status !== "cancelled")
+    .map((e) => ({
+      month: monthKey(e.competenceDate || e.dueDate),
+      kind: e.kind,
+      category: e.categoryName,
+      value: e.status === "settled" ? realizedValue(e) : Number(e.amount),
+    }));
+}
+
 /**
  * Resultado gerencial (DRE simplificada) mês a mês, linhas por categoria.
  * `categoryOrder` (nomes) define a ordem; categorias sem valor no período não aparecem.
  */
-export function resultStatement(entries: FinanceEntry[], months: string[], basis: ResultBasis, categoryOrder: string[] = []): ResultStatement {
+export function resultStatement(
+  entries: FinanceEntry[],
+  movements: FinanceMovement[],
+  months: string[],
+  basis: ResultBasis,
+  categoryOrder: string[] = [],
+): ResultStatement {
   const idx = new Map(months.map((m, i) => [m, i]));
   const rows: Record<FinanceKind, Map<string, number[]>> = { income: new Map(), expense: new Map() };
-  for (const e of entries) {
-    const p = basisPoint(e, basis);
-    if (!p) continue;
+  for (const p of basisPoints(entries, movements, basis)) {
     const i = idx.get(p.month);
     if (i === undefined) continue;
-    const map = rows[e.kind];
-    if (!map.has(e.categoryName)) map.set(e.categoryName, months.map(() => 0));
-    map.get(e.categoryName)![i] += p.value;
+    const map = rows[p.kind];
+    if (!map.has(p.category)) map.set(p.category, months.map(() => 0));
+    map.get(p.category)![i] += p.value;
   }
   const order = (name: string) => {
     const i = categoryOrder.indexOf(name);
@@ -331,32 +556,26 @@ export type CashFlowMonth = {
   closing: number;
 };
 
-/** Saldo somado de todas as contas (ativas ou não) no fim do dia `date`; conta ainda não aberta vale zero. */
-export function balanceAt(accounts: FinanceAccount[], entries: FinanceEntry[], date: string): number {
-  return round(accounts.filter((a) => a.openingDate <= date).reduce((s, a) => s + accountBalance(a, entries, date), 0));
-}
-
 /**
  * Fluxo de caixa realizado mês a mês: saldo inicial, entradas, saídas,
- * saldo de abertura de contas novas e saldo final. Considera só baixas
- * ligadas a uma conta (as sem conta entram no resultado, mas não no caixa).
+ * saldo de abertura de contas novas e saldo final. Transferências entre
+ * contas próprias se anulam no total.
  */
-export function cashFlow(accounts: FinanceAccount[], entries: FinanceEntry[], months: string[]): CashFlowMonth[] {
+export function cashFlow(accounts: FinanceAccount[], movements: FinanceMovement[], months: string[]): CashFlowMonth[] {
   const byId = new Map(accounts.map((a) => [a.id, a]));
   return months.map((key) => {
     const first = `${key}-01`;
     const last = addDays(addMonths(first, 1), -1);
-    const opening = balanceAt(accounts, entries, addDays(first, -1));
-    const closing = balanceAt(accounts, entries, last);
+    const opening = balanceAt(accounts, movements, addDays(first, -1));
+    const closing = balanceAt(accounts, movements, last);
     let income = 0;
     let expense = 0;
-    for (const e of entries) {
-      if (e.status !== "settled" || !e.settledOn || !e.accountId) continue;
-      if (e.settledOn < first || e.settledOn > last) continue;
-      const a = byId.get(e.accountId);
-      if (!a || e.settledOn < a.openingDate) continue;
-      if (e.kind === "income") income += realizedValue(e);
-      else expense += realizedValue(e);
+    for (const m of movements) {
+      if (!isRealizedPayment(m) || m.movedOn < first || m.movedOn > last) continue;
+      const a = byId.get(m.accountId);
+      if (!a || m.movedOn < a.openingDate) continue;
+      if (m.entryKind === "income") income += Number(m.amount);
+      else expense += Number(m.amount);
     }
     income = round(income);
     expense = round(expense);
@@ -364,11 +583,11 @@ export function cashFlow(accounts: FinanceAccount[], entries: FinanceEntry[], mo
   });
 }
 
-/** Quantos lançamentos baixados no intervalo não têm conta — usado no aviso do fluxo de caixa. */
-export function settledWithoutAccount(entries: FinanceEntry[], from: string, to: string): number {
-  return entries.filter((e) => e.status === "settled" && !e.accountId && e.settledOn && e.settledOn >= from && e.settledOn <= to).length;
+/** Movimentações ativas de um intervalo, para listas e cliques nos gráficos. */
+export function movementsIn(movements: FinanceMovement[], from: string, to: string): FinanceMovement[] {
+  return movements.filter((m) => m.status === "active" && m.movedOn >= from && m.movedOn <= to);
 }
 
-function round(n: number): number {
+export function round(n: number): number {
   return Math.round(n * 100) / 100;
 }

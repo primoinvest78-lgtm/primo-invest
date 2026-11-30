@@ -156,15 +156,15 @@ export const navigationGroups: SidebarGroup[] = [
   },
   { items: [{ label: "Pagamentos", icon: Receipt, href: "/pagamentos" }] },
   {
-    // Etapa 4: o dinheiro DA INSTITUIÇÃO (separado de Pagamentos, que é o lado do cliente).
-    title: "Financeiro",
+    // Gestão Financeira: o dinheiro DA INSTITUIÇÃO (separado de Pagamentos, que é o lado do cliente).
+    title: "Gestão Financeira",
     items: [
-      { label: "Painel financeiro", icon: Gauge, href: "/financeiro" },
+      { label: "Visão geral", icon: Gauge, href: "/financeiro" },
       { label: "Lançamentos", icon: ReceiptText, href: "/financeiro/lancamentos" },
       { label: "Resultado e caixa", icon: BarChart3, href: "/financeiro/resultado" },
       { label: "Comissões", icon: HandCoins, href: "/financeiro/comissoes" },
       { label: "Contas", icon: Landmark, href: "/financeiro/contas" },
-      { label: "Categorias", icon: Layers, href: "/financeiro/categorias" },
+      { label: "Categorias e centros de custo", icon: Layers, href: "/financeiro/categorias" },
     ],
   },
   {

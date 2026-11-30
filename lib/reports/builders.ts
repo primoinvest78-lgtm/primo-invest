@@ -56,7 +56,9 @@ import {
   isOverdue,
   monthLabel,
   monthsBetween,
+  movementsIn,
   periodTotals,
+  remaining,
   resultStatement,
   totalBalance,
 } from "@/lib/utils/finance";
@@ -1528,27 +1530,27 @@ async function buildFinanceiro(
   const from = input.periodStart ?? `${today.slice(0, 4)}-01-01`;
   const to = input.periodEnd && input.periodEnd < today ? input.periodEnd : today;
   const months = monthsBetween(from, to);
-  const [{ accounts, categories, entries }, commissionData] = await Promise.all([
+  const [{ accounts, categories, entries, movements }, commissionData] = await Promise.all([
     getFinanceData(organizationId),
     wanted.has("comissoes") ? getCommissionData(organizationId) : Promise.resolve(null),
   ]);
   const live = entries.filter((e) => e.status !== "cancelled");
-  const st = resultStatement(live, months, "cash", categories.map((c) => c.name));
-  const totals = periodTotals(live, from, to);
+  const st = resultStatement(live, movements, months, "cash", categories.map((c) => c.name));
+  const totals = periodTotals(movements, from, to);
   const sections: ReportSection[] = [];
   const src = source("Financeiro", FINANCE_ROUTE);
 
   if (wanted.has("kpis")) {
     const open = live.filter((e) => e.status === "planned");
-    const sumOpen = (k: "income" | "expense") => open.filter((e) => e.kind === k).reduce((s, e) => s + e.amount, 0);
+    const sumOpen = (k: "income" | "expense") => open.filter((e) => e.kind === k).reduce((s, e) => s + remaining(e), 0);
     sections.push({
       id: "kpis",
       title: "Indicadores gerais",
       source: src,
       kpis: [
-        { label: "Saldo em conta hoje", value: formatCurrencyBRL(totalBalance(accounts, entries, today)), sub: `${accounts.filter((a) => a.isActive).length} conta(s) ativa(s)` },
-        { label: "Receitas no período", value: formatCurrencyBRL(totals.income), sub: "Recebidas (baixadas)" },
-        { label: "Despesas no período", value: formatCurrencyBRL(totals.expense), sub: "Pagas (baixadas)" },
+        { label: "Saldo em conta hoje", value: formatCurrencyBRL(totalBalance(accounts, movements, today)), sub: `${accounts.filter((a) => a.isActive).length} conta(s) ativa(s)` },
+        { label: "Receitas no período", value: formatCurrencyBRL(totals.income), sub: "Efetivamente recebidas" },
+        { label: "Despesas no período", value: formatCurrencyBRL(totals.expense), sub: "Efetivamente pagas" },
         { label: "Resultado do período", value: formatCurrencyBRL(totals.result), sub: st.sumMargin === null ? "Sem receita no período" : `Margem ${st.sumMargin.toLocaleString("pt-BR")}%` },
         { label: "A pagar em aberto", value: formatCurrencyBRL(sumOpen("expense")), sub: `${open.filter((e) => e.kind === "expense" && isOverdue(e, today)).length} atrasado(s)` },
         { label: "A receber em aberto", value: formatCurrencyBRL(sumOpen("income")), sub: `${open.filter((e) => e.kind === "income" && isOverdue(e, today)).length} atrasado(s)` },
@@ -1567,7 +1569,7 @@ async function buildFinanceiro(
             id: "resultado",
             title: "Resultado gerencial por categoria",
             source: source("Financeiro → Resultado e caixa", `${FINANCE_ROUTE}/resultado`),
-            note: "Base: pelo pagamento — só lançamentos baixados, no mês da baixa. Visão gerencial; a apuração contábil oficial é do contador.",
+            note: "Regime de caixa — só o dinheiro que efetivamente entrou ou saiu, no mês do pagamento/recebimento. Visão gerencial; a apuração contábil oficial é do contador.",
             charts: [
               {
                 id: "resultado-mes",
@@ -1592,12 +1594,12 @@ async function buildFinanceiro(
               ),
             ],
           }
-        : emptySection("resultado", "Resultado gerencial por categoria", "Não disponível — nenhum lançamento baixado no período."),
+        : emptySection("resultado", "Resultado gerencial por categoria", "Não disponível — nenhum pagamento ou recebimento no período."),
     );
   }
 
   if (wanted.has("fluxo")) {
-    const flow = cashFlow(accounts, entries, months);
+    const flow = cashFlow(accounts, movements, months);
     sections.push(
       accounts.length > 0 && flow.length > 0
         ? {
@@ -1628,7 +1630,7 @@ async function buildFinanceiro(
   }
 
   if (wanted.has("categorias")) {
-    const inPeriod = live.filter((e) => e.status === "settled" && e.settledOn && e.settledOn >= from && e.settledOn <= to);
+    const inPeriod = movementsIn(movements, from, to);
     const exp = byCategory(inPeriod, "expense");
     const inc = byCategory(inPeriod, "income");
     sections.push(
@@ -1642,7 +1644,7 @@ async function buildFinanceiro(
               ...(inc.length ? [donut("categorias-receitas", "Receitas recebidas por categoria", inc.map((c) => [c.name, c.total] as [string, number]))] : []),
             ],
           }
-        : emptySection("categorias", "Despesas e receitas por categoria", "Não disponível — nenhum lançamento baixado no período."),
+        : emptySection("categorias", "Despesas e receitas por categoria", "Não disponível — nenhum pagamento ou recebimento no período."),
     );
   }
 
@@ -1662,7 +1664,7 @@ async function buildFinanceiro(
                 "Atrasados e a vencer nos próximos 30 dias",
                 ["Vencimento", "Situação", "Tipo", "Descrição", "Categoria", "Valor"],
                 list,
-                (e) => [formatDateOnly(e.dueDate), isOverdue(e, today) ? "Atrasado" : "A vencer", e.kind === "income" ? "A receber" : "A pagar", e.description, e.categoryName, formatCurrencyBRL(e.amount)],
+                (e) => [formatDateOnly(e.dueDate), isOverdue(e, today) ? "Atrasado" : "A vencer", e.kind === "income" ? "A receber" : "A pagar", e.description, e.categoryName, formatCurrencyBRL(remaining(e))],
                 () => `${FINANCE_ROUTE}/lancamentos`,
                 40,
               ),

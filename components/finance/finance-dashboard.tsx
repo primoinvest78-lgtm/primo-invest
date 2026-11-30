@@ -37,11 +37,12 @@ import {
   monthlySeries,
   periodTotals,
   projection,
-  realizedValue,
+  remaining,
   totalBalance,
   variation,
   type FinanceAccount,
   type FinanceEntry,
+  type FinanceMovement,
   type FinanceKind,
 } from "@/lib/utils/finance";
 
@@ -160,7 +161,17 @@ export function Empty({ text }: { text: string }) {
  * clicar num mês ou numa categoria filtra os outros visuais e as tabelas.
  * Todos os números saem de lib/utils/finance.ts (testado).
  */
-export function FinanceDashboard({ accounts, entries, today }: { accounts: FinanceAccount[]; entries: FinanceEntry[]; today: string }) {
+export function FinanceDashboard({
+  accounts,
+  entries,
+  movements,
+  today,
+}: {
+  accounts: FinanceAccount[];
+  entries: FinanceEntry[];
+  movements: FinanceMovement[];
+  today: string;
+}) {
   const [period, setPeriod] = useState<Period>("12m");
   const [accountId, setAccountId] = useState<string>("all");
   const [kind, setKind] = useState<"all" | FinanceKind>("all");
@@ -176,49 +187,67 @@ export function FinanceDashboard({ accounts, entries, today }: { accounts: Finan
     return { from: f, to: t, months: ms, prevFrom: `${pms[0]}-01`, prevTo: addDays(f, -1) };
   }, [period, today]);
 
+  // Previsto: lançamentos (pelo que falta). Realizado: movimentações ativas (pagamentos; transferências só no saldo).
   const base = useMemo(
     () => entries.filter((e) => e.status !== "cancelled" && (accountId === "all" || e.accountId === accountId) && (kind === "all" || e.kind === kind)),
     [entries, accountId, kind],
   );
+  const baseMov = useMemo(
+    () =>
+      movements.filter(
+        (m) => m.status === "active" && m.kind === "payment" && (accountId === "all" || m.accountId === accountId) && (kind === "all" || m.entryKind === kind),
+      ),
+    [movements, accountId, kind],
+  );
   const filtered = useMemo(
     () =>
       base.filter((e) => {
-        const d = e.status === "settled" ? e.settledOn ?? e.dueDate : e.dueDate;
-        if (month && monthKey(d) !== month) return false;
+        if (month && monthKey(e.dueDate) !== month) return false;
         if (category && e.categoryName !== category) return false;
         return true;
       }),
     [base, month, category],
   );
+  const filteredMov = useMemo(
+    () =>
+      baseMov.filter((m) => {
+        if (month && monthKey(m.movedOn) !== month) return false;
+        if (category && m.categoryName !== category) return false;
+        return true;
+      }),
+    [baseMov, month, category],
+  );
 
   const scopeAccounts = accountId === "all" ? accounts : accounts.filter((a) => a.id === accountId);
-  const balance = totalBalance(scopeAccounts, entries, today);
-  const cur = periodTotals(filtered, month ? `${month}-01` : from, month ? `${month}-31` : to);
-  const prev = periodTotals(base, prevFrom, prevTo);
+  const balance = totalBalance(scopeAccounts, movements, today);
+  const cur = periodTotals(filteredMov, month ? `${month}-01` : from, month ? `${month}-31` : to);
+  const prev = periodTotals(baseMov, prevFrom, prevTo);
   const overdue = filtered.filter((e) => isOverdue(e, today));
-  const overduePay = overdue.filter((e) => e.kind === "expense").reduce((s, e) => s + e.amount, 0);
-  const overdueRec = overdue.filter((e) => e.kind === "income").reduce((s, e) => s + e.amount, 0);
-  const due7 = dueWithin(filtered, today, 7, "expense").reduce((s, e) => s + e.amount, 0);
+  const overduePay = overdue.filter((e) => e.kind === "expense").reduce((s, e) => s + remaining(e), 0);
+  const overdueRec = overdue.filter((e) => e.kind === "income").reduce((s, e) => s + remaining(e), 0);
+  const due7 = dueWithin(filtered, today, 7, "expense").reduce((s, e) => s + remaining(e), 0);
 
-  const series = monthlySeries(category ? base.filter((e) => e.categoryName === category) : base, months);
+  const series = monthlySeries(
+    category ? base.filter((e) => e.categoryName === category) : base,
+    category ? baseMov.filter((m) => m.categoryName === category) : baseMov,
+    months,
+  );
   const cumulative = series.map((p, i) => ({
     label: p.label,
     key: p.key,
     resultado: series.slice(0, i + 1).reduce((sum, q) => sum + q.result, 0),
   }));
-  const expenseCats = byCategory(filtered.filter((e) => !e.settledOn || (e.settledOn >= from && e.settledOn <= to)), "expense");
-  const incomeCats = byCategory(filtered.filter((e) => !e.settledOn || (e.settledOn >= from && e.settledOn <= to)), "income");
+  const inPeriodMov = filteredMov.filter((m) => m.movedOn >= from && m.movedOn <= to);
+  const expenseCats = byCategory(inPeriodMov, "expense");
+  const incomeCats = byCategory(inPeriodMov, "income");
   const planVsReal = series.map((p) => ({ label: p.label, key: p.key, previsto: p.plannedIncome - p.plannedExpense, realizado: p.result }));
   const balances = scopeAccounts
     .filter((a) => a.isActive)
-    .map((a) => ({ name: a.name, total: accountBalance(a, entries, today) }))
+    .map((a) => ({ name: a.name, total: accountBalance(a, movements, today) }))
     .sort((a, b) => b.total - a.total);
-  const proj = projection(scopeAccounts, base, today, 13);
+  const proj = projection(scopeAccounts, base, movements, today, 13);
   const upcoming = dueWithin(filtered, today, 30).slice(0, 8);
-  const biggest = [...filtered]
-    .filter((e) => e.status === "settled" && e.settledOn && e.settledOn >= from && e.settledOn <= to)
-    .sort((a, b) => realizedValue(b) - realizedValue(a))
-    .slice(0, 8);
+  const biggest = [...inPeriodMov].sort((a, b) => b.amount - a.amount).slice(0, 8);
 
   const hasData = entries.length > 0;
 
@@ -451,7 +480,7 @@ export function FinanceDashboard({ accounts, entries, today }: { accounts: Finan
           <Table rows={upcoming.map((e) => ({ id: e.id, date: e.dueDate, kind: e.kind, text: e.description, sub: e.categoryName, value: e.amount }))} empty="Nada vence nos próximos 30 dias." />
         </Visual>
         <Visual index={8} title="Maiores lançamentos do período" subtitle="Baixados, do maior ao menor">
-          <Table rows={biggest.map((e) => ({ id: e.id, date: e.settledOn ?? e.dueDate, kind: e.kind, text: e.description, sub: e.categoryName, value: realizedValue(e) }))} empty="Nenhum lançamento baixado no período." />
+          <Table rows={biggest.map((m) => ({ id: m.id, date: m.movedOn, kind: m.entryKind ?? "expense", text: m.description, sub: m.categoryName ?? "", value: m.amount }))} empty="Nenhum pagamento ou recebimento no período." />
         </Visual>
       </div>
     </div>

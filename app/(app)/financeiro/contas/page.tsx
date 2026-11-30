@@ -10,8 +10,8 @@ export default async function ContasFinanceiroPage() {
   const canRead = can(permissions, PERMISSION.financeRead);
   const data = canRead ? await getFinanceData(organizationId) : null;
   return (
-    <FinanceShell active="/financeiro/contas" title="Contas" description="Banco, caixa e aplicações da Primo Invest, com o saldo de hoje." canRead={canRead}>
-      {data ? <AccountsView accounts={data.accounts} entries={data.entries} today={todayInBrasilia()} canWrite={can(permissions, PERMISSION.financeWrite)} /> : null}
+    <FinanceShell active="/financeiro/contas" title="Contas" description="Banco, caixa e aplicações da Primo Invest: saldo de hoje, entradas e saídas do mês e transferências entre contas." canRead={canRead}>
+      {data ? <AccountsView accounts={data.accounts} movements={data.movements} today={todayInBrasilia()} canWrite={can(permissions, PERMISSION.financeWrite)} /> : null}
     </FinanceShell>
   );
 }

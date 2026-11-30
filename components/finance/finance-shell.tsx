@@ -7,11 +7,11 @@ const TABS = [
   { href: "/financeiro/comissoes", label: "Comissões" },
   { href: "/financeiro/comissoes/regras", label: "Regras de comissão" },
   { href: "/financeiro/contas", label: "Contas" },
-  { href: "/financeiro/categorias", label: "Categorias" },
+  { href: "/financeiro/categorias", label: "Categorias e centros de custo" },
 ];
 
 /**
- * Cabeçalho comum do Financeiro da Primo Invest (Etapa 4): título, aviso de
+ * Cabeçalho comum da Gestão Financeira da Primo Invest: título, aviso de
  * que é o dinheiro DA INSTITUIÇÃO (não dos clientes) e a navegação.
  */
 export function FinanceShell({
@@ -30,10 +30,10 @@ export function FinanceShell({
   return (
     <div className="space-y-5">
       <section className="block-navy-3d rounded-2xl p-5 md:p-6">
-        <p className="text-label font-bold uppercase text-primary">Financeiro da Primo Invest</p>
+        <p className="text-label font-bold uppercase text-primary">Gestão Financeira · Primo Invest</p>
         <h1 className="mt-2 text-h1 font-bold tracking-[-0.04em] text-secondary-foreground">{title}</h1>
         <p className="mt-2 max-w-3xl text-body text-secondary-foreground/75">{description}</p>
-        <nav className="mt-4 flex flex-wrap gap-1.5" aria-label="Financeiro">
+        <nav className="mt-4 flex flex-wrap gap-1.5" aria-label="Gestão Financeira">
           {TABS.map((t) => (
             <Link
               key={t.href}

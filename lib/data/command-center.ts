@@ -3,11 +3,11 @@ import { getConsortiumInstallments } from "@/lib/data/consortiums";
 import { getCreditLettersOverview } from "@/lib/data/credit-letters";
 import type { DashboardAttentionItem } from "@/lib/data/dashboard";
 import { getDocumentCenterRows } from "@/lib/data/document-center";
-import { getFinanceAccounts, getFinanceEntries } from "@/lib/data/finance";
+import { getFinanceAccounts, getFinanceLedger } from "@/lib/data/finance";
 import { getPaymentDashboardData } from "@/lib/data/payments";
 import { createClient } from "@/lib/supabase/server";
 import { todayInBrasilia } from "@/lib/utils/date-br";
-import { dueWithin, isOverdue, totalBalance } from "@/lib/utils/finance";
+import { dueWithin, isOverdue, remaining, totalBalance } from "@/lib/utils/finance";
 import { contractStatusLabel } from "@/lib/utils/consortium-helpers";
 import { computeCenterKpis } from "@/lib/utils/document-center-helpers";
 import { daysFromToday, isEffectivelyOverdue } from "@/lib/utils/installment-helpers";
@@ -60,26 +60,28 @@ export type CommandFinance = {
 async function getCommandFinance(organizationId: string): Promise<CommandFinance> {
   const today = todayInBrasilia();
   const supabase = await createClient();
-  const [accounts, entries, commissionsRes] = await Promise.all([
+  const [accounts, { entries, movements }, commissionsRes] = await Promise.all([
     getFinanceAccounts(organizationId),
-    getFinanceEntries(organizationId),
+    getFinanceLedger(organizationId),
     supabase.from("commissions").select("amount").eq("organization_id", organizationId).eq("status", "pending"),
   ]);
   if (commissionsRes.error) throw commissionsRes.error;
   const sum = (list: { amount: number }[]) => Math.round(list.reduce((s, e) => s + Number(e.amount), 0) * 100) / 100;
+  // Em aberto conta pelo que ainda falta (pagamentos parciais já descontados).
+  const sumLeft = (list: typeof entries) => Math.round(list.reduce((s, e) => s + remaining(e), 0) * 100) / 100;
   const overdue = entries.filter((e) => isOverdue(e, today));
   const payOverdue = overdue.filter((e) => e.kind === "expense");
   const receiveOverdue = overdue.filter((e) => e.kind === "income");
   const payIn7 = dueWithin(entries, today, 7, "expense");
   const pendingCommissions = (commissionsRes.data ?? []) as { amount: number }[];
   return {
-    balance: totalBalance(accounts, entries, today),
+    balance: totalBalance(accounts, movements, today),
     accounts: accounts.filter((a) => a.isActive).length,
-    payIn7: sum(payIn7),
+    payIn7: sumLeft(payIn7),
     payIn7Count: payIn7.length,
-    payOverdue: sum(payOverdue),
+    payOverdue: sumLeft(payOverdue),
     payOverdueCount: payOverdue.length,
-    receiveOverdue: sum(receiveOverdue),
+    receiveOverdue: sumLeft(receiveOverdue),
     receiveOverdueCount: receiveOverdue.length,
     commissionsPending: sum(pendingCommissions),
     commissionsPendingCount: pendingCommissions.length,

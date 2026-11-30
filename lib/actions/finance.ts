@@ -5,29 +5,31 @@ import { revalidatePath } from "next/cache";
 import { can, PERMISSION } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
-import { addMonths } from "@/lib/utils/finance";
+import { addMonths, type FinanceAllocation, type FinanceNature, type PaymentMethod } from "@/lib/utils/finance";
 
 type Result = { ok: true } | { ok: false; error: string };
 
 /**
- * Gravação do Financeiro da Primo Invest (Etapa 4). O banco aplica as
- * regras (permissão finance.write, categoria do mesmo tipo, baixa completa,
- * nada apagado, baixado/cancelado imutável); aqui só traduzimos os erros.
+ * Gravação da Gestão Financeira da Primo Invest. O banco aplica as regras
+ * (permissão finance.write, categoria do mesmo tipo, nada apagado, pago só
+ * muda a classificação, pagamento não passa do que falta, transferência
+ * estornada pelos dois lados); aqui só traduzimos os erros.
  */
 async function guard() {
   const m = await requireActiveMembership();
   if (!can(m.permissions, PERMISSION.financeWrite)) {
-    throw new Error("Seu perfil não pode lançar no financeiro.");
+    throw new Error("Seu perfil não pode lançar na Gestão Financeira.");
   }
   return m;
 }
 
 function friendly(error: { code?: string; message: string }, fallback: string): string {
   if (error.code === "P0001") return error.message;
-  if (error.code === "42501") return "Seu perfil não tem permissão para esta ação no financeiro.";
+  if (error.code === "42501") return "Seu perfil não tem permissão para esta ação na Gestão Financeira.";
   if (error.code === "23505") return "Já existe um registro com esse nome.";
-  if (error.message.includes("finance_entries_settlement_check")) return "Para dar baixa, informe a conta, a data e o valor.";
-  if (error.message.includes("finance_entries_cancel_check")) return "Informe o motivo do cancelamento (pelo menos 10 caracteres).";
+  if (error.message.includes("finance_entries_cancel_check") || error.message.includes("finance_movements_reverse_check")) {
+    return "Informe o motivo (pelo menos 10 caracteres).";
+  }
   return fallback;
 }
 
@@ -44,6 +46,8 @@ async function run(fn: () => Promise<Result>): Promise<Result> {
   }
 }
 
+const isDate = (v: string | null | undefined): v is string => Boolean(v && /^\d{4}-\d{2}-\d{2}$/.test(v));
+
 // ── Contas ──────────────────────────────────────────────────────────
 export async function saveFinanceAccount(input: {
   id?: string;
@@ -57,6 +61,7 @@ export async function saveFinanceAccount(input: {
   return run(async () => {
     const { organizationId } = await guard();
     if (!Number.isFinite(input.openingBalance)) return { ok: false, error: "Saldo inicial inválido." };
+    if (!isDate(input.openingDate)) return { ok: false, error: "Informe a data do saldo inicial." };
     const supabase = await createClient();
     const row = {
       name: input.name.trim(),
@@ -75,147 +80,302 @@ export async function saveFinanceAccount(input: {
   });
 }
 
-// ── Categorias ──────────────────────────────────────────────────────
-export async function saveFinanceCategory(input: { id?: string; kind: "income" | "expense"; name: string; isActive: boolean }): Promise<Result> {
+// ── Categorias e centros de custo ───────────────────────────────────
+export async function saveFinanceCategory(input: {
+  id?: string;
+  kind: "income" | "expense";
+  name: string;
+  isActive: boolean;
+  defaultNature?: FinanceNature | null;
+}): Promise<Result> {
   return run(async () => {
     const { organizationId } = await guard();
     const supabase = await createClient();
+    const nature = input.kind === "expense" ? (input.defaultNature ?? null) : null;
     const { error } = input.id
       ? await supabase
           .from("finance_categories")
-          .update({ name: input.name.trim(), is_active: input.isActive })
+          .update({ name: input.name.trim(), is_active: input.isActive, default_nature: nature })
           .eq("id", input.id)
           .eq("organization_id", organizationId)
-      : await supabase.from("finance_categories").insert({ organization_id: organizationId, kind: input.kind, name: input.name.trim() });
+      : await supabase
+          .from("finance_categories")
+          .insert({ organization_id: organizationId, kind: input.kind, name: input.name.trim(), default_nature: nature });
     if (error) return { ok: false, error: friendly(error, "Não foi possível salvar a categoria.") };
     revalidateFinance();
     return { ok: true };
   });
 }
 
+export async function saveFinanceCostCenter(input: { id?: string; name: string; isActive: boolean }): Promise<Result> {
+  return run(async () => {
+    const { organizationId } = await guard();
+    const supabase = await createClient();
+    const { error } = input.id
+      ? await supabase
+          .from("finance_cost_centers")
+          .update({ name: input.name.trim(), is_active: input.isActive })
+          .eq("id", input.id)
+          .eq("organization_id", organizationId)
+      : await supabase.from("finance_cost_centers").insert({ organization_id: organizationId, name: input.name.trim() });
+    if (error) return { ok: false, error: friendly(error, "Não foi possível salvar o centro de custo.") };
+    revalidateFinance();
+    return { ok: true };
+  });
+}
+
 // ── Lançamentos ─────────────────────────────────────────────────────
-export type NewEntryInput = {
-  kind: "income" | "expense";
+type EntryClassification = {
   description: string;
   categoryId: string;
+  nature: FinanceNature | null;
+  competenceDate: string | null;
+  paymentMethod: PaymentMethod | null;
+  counterparty: string;
+  notes: string;
+  /** Divisão por centro de custo (percentuais somando 100); vazio = sem divisão. */
+  allocations: FinanceAllocation[];
+};
+
+export type NewEntryInput = EntryClassification & {
+  kind: "income" | "expense";
   accountId: string | null;
   amount: number;
   dueDate: string;
-  counterparty: string;
-  notes: string;
-  /** Repetir mensalmente: total de parcelas (1 = não repete). */
+  /** Repetir mensalmente: total de lançamentos (1 = não repete). */
   repeatMonths: number;
-  /** Já pago/recebido: dá baixa na criação (só o primeiro, se repetir). */
+  /** Já pago/recebido: registra o pagamento logo após criar (só o primeiro, se repetir). */
   settledNow: boolean;
   settledOn: string | null;
 };
+
+async function saveAllocations(supabase: Awaited<ReturnType<typeof createClient>>, entryId: string, allocations: FinanceAllocation[]) {
+  return supabase.rpc("finance_set_allocations", {
+    p_entry_id: entryId,
+    p_items: allocations.map((a) => ({ cost_center_id: a.costCenterId, share: a.share })),
+  });
+}
 
 export async function createFinanceEntries(input: NewEntryInput): Promise<Result> {
   return run(async () => {
     const { organizationId } = await guard();
     if (!(input.amount > 0)) return { ok: false, error: "Informe um valor maior que zero." };
+    if (!isDate(input.dueDate)) return { ok: false, error: "Informe o vencimento." };
     const repeat = Math.min(Math.max(Math.trunc(input.repeatMonths || 1), 1), 36);
-    if (input.settledNow && (!input.accountId || !input.settledOn)) {
+    if (input.settledNow && (!input.accountId || !isDate(input.settledOn))) {
       return { ok: false, error: "Para lançar já pago, escolha a conta e a data do pagamento." };
     }
     const group = repeat > 1 ? crypto.randomUUID() : null;
-    const rows = Array.from({ length: repeat }, (_, i) => {
-      const settle = input.settledNow && i === 0;
-      return {
-        organization_id: organizationId,
-        kind: input.kind,
-        description: repeat > 1 ? `${input.description.trim()} (${i + 1}/${repeat})` : input.description.trim(),
-        category_id: input.categoryId,
-        account_id: input.accountId,
-        amount: input.amount,
-        due_date: addMonths(input.dueDate, i),
-        counterparty: input.counterparty.trim() || null,
-        notes: input.notes.trim() || null,
-        recurrence_group_id: group,
-        recurrence_index: group ? i + 1 : null,
-        status: settle ? "settled" : "planned",
-        settled_on: settle ? input.settledOn : null,
-        settled_amount: settle ? input.amount : null,
-      };
-    });
+    const competence = isDate(input.competenceDate) ? input.competenceDate : null;
+    const rows = Array.from({ length: repeat }, (_, i) => ({
+      organization_id: organizationId,
+      kind: input.kind,
+      description: repeat > 1 ? `${input.description.trim()} (${i + 1}/${repeat})` : input.description.trim(),
+      category_id: input.categoryId,
+      account_id: input.accountId,
+      amount: input.amount,
+      due_date: addMonths(input.dueDate, i),
+      competence_date: competence ? addMonths(competence, i) : null,
+      nature: input.kind === "expense" ? input.nature : null,
+      payment_method: input.paymentMethod,
+      counterparty: input.counterparty.trim() || null,
+      notes: input.notes.trim() || null,
+      recurrence_group_id: group,
+      recurrence_index: group ? i + 1 : null,
+    }));
     const supabase = await createClient();
     // Um único insert: ou entram todas as repetições, ou nenhuma.
-    const { error } = await supabase.from("finance_entries").insert(rows);
+    const { data, error } = await supabase.from("finance_entries").insert(rows).select("id, due_date").order("due_date");
     if (error) return { ok: false, error: friendly(error, "Não foi possível lançar.") };
+    const created = (data ?? []) as { id: string; due_date: string }[];
     revalidateFinance();
+
+    if (input.allocations.length > 0) {
+      for (const row of created) {
+        const { error: aErr } = await saveAllocations(supabase, row.id, input.allocations);
+        if (aErr) {
+          return { ok: false, error: `Lançamento criado, mas a divisão por área não foi salva: ${friendly(aErr, "tente de novo pelo botão Editar.")}` };
+        }
+      }
+    }
+
+    if (input.settledNow && created[0]) {
+      const { error: pErr } = await supabase.from("finance_movements").insert({
+        organization_id: organizationId,
+        kind: "payment",
+        entry_id: created[0].id,
+        account_id: input.accountId,
+        direction: input.kind === "income" ? "in" : "out",
+        amount: input.amount,
+        moved_on: input.settledOn,
+        settles_entry: true,
+        method: input.paymentMethod,
+      });
+      if (pErr) {
+        return {
+          ok: false,
+          error: `Lançamento criado em aberto, mas o pagamento não foi registrado: ${friendly(pErr, "use o botão Pagar/Receber.")}`,
+        };
+      }
+    }
     return { ok: true };
   });
 }
 
-export async function updateFinanceEntry(input: {
-  id: string;
-  description: string;
-  categoryId: string;
-  accountId: string | null;
+export async function updateFinanceEntry(
+  input: EntryClassification & {
+    id: string;
+    accountId: string | null;
+    amount: number;
+    dueDate: string;
+  },
+): Promise<Result> {
+  return run(async () => {
+    const { organizationId } = await guard();
+    const supabase = await createClient();
+    const { data: current, error: rErr } = await supabase
+      .from("finance_entries")
+      .select("id, kind, status")
+      .eq("id", input.id)
+      .eq("organization_id", organizationId)
+      .maybeSingle();
+    if (rErr) return { ok: false, error: friendly(rErr, "Não foi possível ler o lançamento.") };
+    if (!current) return { ok: false, error: "Lançamento não encontrado." };
+    if (current.status === "cancelled") return { ok: false, error: "Lançamento cancelado não pode ser alterado." };
+
+    const classification = {
+      description: input.description.trim(),
+      category_id: input.categoryId,
+      nature: current.kind === "expense" ? input.nature : null,
+      competence_date: isDate(input.competenceDate) ? input.competenceDate : input.dueDate,
+      payment_method: input.paymentMethod,
+      counterparty: input.counterparty.trim() || null,
+      notes: input.notes.trim() || null,
+    };
+    // Pago: só a classificação muda. Em aberto: também valor, vencimento e conta prevista.
+    let patch: Record<string, unknown> = classification;
+    if (current.status === "planned") {
+      if (!(input.amount > 0)) return { ok: false, error: "Informe um valor maior que zero." };
+      if (!isDate(input.dueDate)) return { ok: false, error: "Informe o vencimento." };
+      patch = { ...classification, amount: input.amount, due_date: input.dueDate, account_id: input.accountId };
+    }
+    const { data, error } = await supabase
+      .from("finance_entries")
+      .update(patch)
+      .eq("id", input.id)
+      .eq("organization_id", organizationId)
+      .select("id");
+    if (error) return { ok: false, error: friendly(error, "Não foi possível salvar o lançamento.") };
+    if (!data?.length) return { ok: false, error: "Nada foi alterado. O seu perfil pode não ter permissão." };
+    const { error: aErr } = await saveAllocations(supabase, input.id, input.allocations);
+    revalidateFinance();
+    if (aErr) return { ok: false, error: `Lançamento salvo, mas a divisão por área não: ${friendly(aErr, "tente de novo.")}` };
+    return { ok: true };
+  });
+}
+
+/** Pagamento ou recebimento (inteiro ou parcial) de um lançamento em aberto. */
+export async function registerFinancePayment(input: {
+  entryId: string;
+  accountId: string;
+  movedOn: string;
   amount: number;
-  dueDate: string;
-  counterparty: string;
+  /** Encerra o lançamento mesmo com valor diferente (juros, multa ou desconto). */
+  settles: boolean;
+  method: PaymentMethod | null;
   notes: string;
 }): Promise<Result> {
   return run(async () => {
     const { organizationId } = await guard();
-    if (!(input.amount > 0)) return { ok: false, error: "Informe um valor maior que zero." };
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("finance_entries")
-      .update({
-        description: input.description.trim(),
-        category_id: input.categoryId,
-        account_id: input.accountId,
-        amount: input.amount,
-        due_date: input.dueDate,
-        counterparty: input.counterparty.trim() || null,
-        notes: input.notes.trim() || null,
-      })
-      .eq("id", input.id)
-      .eq("organization_id", organizationId)
-      .eq("status", "planned")
-      .select("id");
-    if (error) return { ok: false, error: friendly(error, "Não foi possível salvar o lançamento.") };
-    if (!data?.length) return { ok: false, error: "Só lançamento em aberto pode ser editado. Baixado: cancele com motivo (estorno) e lance de novo." };
-    revalidateFinance();
-    return { ok: true };
-  });
-}
-
-export async function settleFinanceEntry(input: { id: string; settledOn: string; amount: number; accountId: string }): Promise<Result> {
-  return run(async () => {
-    const { organizationId } = await guard();
     if (!(input.amount > 0)) return { ok: false, error: "Informe o valor pago ou recebido." };
+    if (!isDate(input.movedOn)) return { ok: false, error: "Informe a data." };
+    if (!input.accountId) return { ok: false, error: "Escolha a conta." };
     const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("finance_entries")
-      .update({ status: "settled", settled_on: input.settledOn, settled_amount: input.amount, account_id: input.accountId })
-      .eq("id", input.id)
-      .eq("organization_id", organizationId)
-      .eq("status", "planned")
-      .select("id");
-    if (error) return { ok: false, error: friendly(error, "Não foi possível dar baixa.") };
-    if (!data?.length) return { ok: false, error: "Este lançamento não está mais em aberto." };
+    const { error } = await supabase.from("finance_movements").insert({
+      organization_id: organizationId,
+      kind: "payment",
+      entry_id: input.entryId,
+      account_id: input.accountId,
+      // O banco acerta a direção pelo tipo do lançamento.
+      direction: "out",
+      amount: Math.round(input.amount * 100) / 100,
+      moved_on: input.movedOn,
+      settles_entry: input.settles,
+      method: input.method,
+      notes: input.notes.trim() || null,
+    });
+    if (error) return { ok: false, error: friendly(error, "Não foi possível registrar.") };
     revalidateFinance();
     return { ok: true };
   });
 }
 
-export async function cancelFinanceEntry(input: { id: string; reason: string }): Promise<Result> {
+/** Estorno de um pagamento/recebimento: sai do saldo e do realizado; o lançamento volta a ficar em aberto. */
+export async function reverseFinanceMovement(input: { id: string; reason: string }): Promise<Result> {
   return run(async () => {
     const { organizationId } = await guard();
     if (input.reason.trim().length < 10) return { ok: false, error: "Informe o motivo (pelo menos 10 caracteres)." };
     const supabase = await createClient();
     const { data, error } = await supabase
-      .from("finance_entries")
-      .update({ status: "cancelled", cancel_reason: input.reason.trim() })
+      .from("finance_movements")
+      .update({ status: "reversed", reverse_reason: input.reason.trim() })
       .eq("id", input.id)
       .eq("organization_id", organizationId)
-      .neq("status", "cancelled")
+      .eq("status", "active")
       .select("id");
+    if (error) return { ok: false, error: friendly(error, "Não foi possível estornar.") };
+    if (!data?.length) return { ok: false, error: "Esta movimentação já foi estornada." };
+    revalidateFinance();
+    return { ok: true };
+  });
+}
+
+/** Cancelar lançamento: estorna os pagamentos ativos (se houver) e cancela, tudo junto. */
+export async function cancelFinanceEntry(input: { id: string; reason: string }): Promise<Result> {
+  return run(async () => {
+    await guard();
+    if (input.reason.trim().length < 10) return { ok: false, error: "Informe o motivo (pelo menos 10 caracteres)." };
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("finance_cancel_entry", { p_entry_id: input.id, p_reason: input.reason.trim() });
     if (error) return { ok: false, error: friendly(error, "Não foi possível cancelar.") };
-    if (!data?.length) return { ok: false, error: "Este lançamento já está cancelado." };
+    revalidateFinance();
+    return { ok: true };
+  });
+}
+
+// ── Transferências entre contas próprias ────────────────────────────
+export async function createFinanceTransfer(input: {
+  fromAccountId: string;
+  toAccountId: string;
+  date: string;
+  amount: number;
+  notes: string;
+}): Promise<Result> {
+  return run(async () => {
+    await guard();
+    if (!(input.amount > 0)) return { ok: false, error: "Informe um valor maior que zero." };
+    if (!isDate(input.date)) return { ok: false, error: "Informe a data." };
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("finance_transfer", {
+      p_from: input.fromAccountId,
+      p_to: input.toAccountId,
+      p_date: input.date,
+      p_amount: Math.round(input.amount * 100) / 100,
+      p_notes: input.notes.trim() || null,
+    });
+    if (error) return { ok: false, error: friendly(error, "Não foi possível transferir.") };
+    revalidateFinance();
+    return { ok: true };
+  });
+}
+
+export async function reverseFinanceTransfer(input: { groupId: string; reason: string }): Promise<Result> {
+  return run(async () => {
+    await guard();
+    if (input.reason.trim().length < 10) return { ok: false, error: "Informe o motivo (pelo menos 10 caracteres)." };
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("finance_reverse_transfer", { p_group: input.groupId, p_reason: input.reason.trim() });
+    if (error) return { ok: false, error: friendly(error, "Não foi possível estornar a transferência.") };
     revalidateFinance();
     return { ok: true };
   });
@@ -256,12 +416,13 @@ export async function attachFinanceReceipt(input: {
       uploaded_by: userId,
     });
     if (vErr) return { ok: false, error: friendly(vErr, "Não foi possível guardar o comprovante.") };
-    const { error: lErr } = await supabase
+    const { data: linked, error: lErr } = await supabase
       .from("finance_entries")
       .update({ document_id: doc.id })
       .eq("id", input.entryId)
-      .eq("organization_id", organizationId);
-    if (lErr) return { ok: false, error: "O comprovante foi guardado, mas não pôde ser ligado a um lançamento já baixado ou cancelado." };
+      .eq("organization_id", organizationId)
+      .select("id");
+    if (lErr || !linked?.length) return { ok: false, error: "O comprovante foi guardado no Cofre, mas não pôde ser ligado ao lançamento." };
     revalidateFinance();
     return { ok: true };
   });

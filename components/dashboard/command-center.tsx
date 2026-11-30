@@ -39,7 +39,7 @@ const SOURCE_LABEL: Record<CommandAttentionItem["source"], string> = {
   pagamentos: "Pagamentos",
   documentos: "Documentos",
   relacionamento: "Relacionamento",
-  financeiro: "Financeiro",
+  financeiro: "Gestão Financeira",
 };
 
 const STRIPE: Record<CommandAttentionItem["severity"], string> = {

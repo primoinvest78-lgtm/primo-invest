@@ -1,18 +1,20 @@
 "use client";
 
-import { Landmark, Loader2, Pencil, Plus } from "lucide-react";
+import { ArrowLeftRight, Landmark, Loader2, Pencil, Plus } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { saveFinanceAccount } from "@/lib/actions/finance";
+import { ErrorBox, Field, parseMoney } from "@/components/finance/entry-dialogs";
+import { createFinanceTransfer, reverseFinanceTransfer, saveFinanceAccount } from "@/lib/actions/finance";
+import { reportActionError } from "@/lib/utils/action-error";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
-import { accountBalance, ACCOUNT_KIND_LABEL, type FinanceAccount, type FinanceEntry } from "@/lib/utils/finance";
+import { accountBalance, ACCOUNT_KIND_LABEL, monthKey, type FinanceAccount, type FinanceMovement } from "@/lib/utils/finance";
 
 function AccountDialog({ account, today }: { account?: FinanceAccount; today: string }) {
   const router = useRouter();
@@ -35,7 +37,7 @@ function AccountDialog({ account, today }: { account?: FinanceAccount; today: st
       name,
       kind,
       bankName,
-      openingBalance: Number(opening.replace(",", ".")),
+      openingBalance: parseMoney(opening),
       openingDate,
       isActive: active,
     });
@@ -93,7 +95,8 @@ function AccountDialog({ account, today }: { account?: FinanceAccount; today: st
             Conta ativa (contas inativas somem das escolhas, mas o histórico fica)
           </label>
           <p className="text-[11px] text-card-beige-muted-foreground">
-            O saldo de hoje é o saldo inicial mais os pagamentos e recebimentos baixados nesta conta a partir da data do saldo inicial.
+            O saldo de hoje é o saldo inicial mais os pagamentos, recebimentos e transferências desta conta a partir da data do saldo inicial.
+            Nenhuma movimentação pode ter data anterior ao saldo inicial.
           </p>
           {error ? <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-body-sm font-semibold text-destructive">{error}</p> : null}
           <div className="flex justify-end gap-2">
@@ -106,11 +109,165 @@ function AccountDialog({ account, today }: { account?: FinanceAccount; today: st
   );
 }
 
-/** Contas da Primo Invest (Etapa 4a): banco, caixa e aplicações, com saldo de hoje. */
-export function AccountsView({ accounts, entries, today, canWrite }: { accounts: FinanceAccount[]; entries: FinanceEntry[]; today: string; canWrite: boolean }) {
+function TransferDialog({ accounts, today }: { accounts: FinanceAccount[]; today: string }) {
+  const router = useRouter();
+  const active = accounts.filter((a) => a.isActive);
+  const [open, setOpen] = useState(false);
+  const [from, setFrom] = useState(active[0]?.id ?? "");
+  const [to, setTo] = useState(active[1]?.id ?? "");
+  const [date, setDate] = useState(today);
+  const [amount, setAmount] = useState("");
+  const [notes, setNotes] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!from || !to || from === to) return setError("Escolha duas contas diferentes.");
+    setSaving(true);
+    try {
+      const r = await createFinanceTransfer({ fromAccountId: from, toAccountId: to, date, amount: parseMoney(amount), notes });
+      if (!r.ok) return setError(r.error);
+      setOpen(false);
+      setAmount("");
+      setNotes("");
+      router.refresh();
+    } catch (err) {
+      reportActionError(err, "Não foi possível transferir.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(n) => { setOpen(n); setError(null); }}>
+      <DialogTrigger render={<Button variant="outline" className="h-10 gap-2 rounded-xl px-4 font-bold" disabled={active.length < 2} />}>
+        <ArrowLeftRight className="h-4 w-4" /> Transferir entre contas
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Transferência entre contas da Primo Invest</DialogTitle>
+          <p className="text-xs text-card-beige-muted-foreground">
+            O dinheiro sai de uma conta e entra na outra. Não é receita nem despesa: o resultado da empresa não muda.
+          </p>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Sai de *">
+              <Select value={from} onValueChange={(v) => setFrom(String(v ?? ""))}>
+                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>{active.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent>
+              </Select>
+            </Field>
+            <Field label="Entra em *">
+              <Select value={to} onValueChange={(v) => setTo(String(v ?? ""))}>
+                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>{active.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent>
+              </Select>
+            </Field>
+            <Field label="Data *"><Input id="tr-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+            <Field label="Valor (R$) *"><Input id="tr-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required placeholder="0,00" /></Field>
+          </div>
+          <Field label="Observação"><Input id="tr-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} /></Field>
+          <ErrorBox error={error} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={saving}>Cancelar</Button>
+            <Button type="submit" disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Transferir</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ReverseTransferDialog({ groupId, label }: { groupId: string; label: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSaving(true);
+    try {
+      const r = await reverseFinanceTransfer({ groupId, reason });
+      if (!r.ok) return setError(r.error);
+      setOpen(false);
+      router.refresh();
+    } catch (err) {
+      reportActionError(err, "Não foi possível estornar.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <Dialog open={open} onOpenChange={(n) => { setOpen(n); setError(null); }}>
+      <DialogTrigger render={<Button variant="ghost" size="sm" className="h-7 text-destructive" />}>Estornar</DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Estornar transferência</DialogTitle>
+          <p className="text-xs text-card-beige-muted-foreground">{label}</p>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <p className="text-body-sm text-foreground">Os dois lados são desfeitos juntos: o valor volta para a conta de origem. A transferência continua no histórico, marcada como estornada.</p>
+          <Field label="Motivo * (mínimo 10 caracteres)">
+            <Input id="tr-reason" value={reason} onChange={(e) => setReason(e.target.value)} required minLength={10} />
+          </Field>
+          <ErrorBox error={error} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={saving}>Voltar</Button>
+            <Button type="submit" variant="destructive" disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Estornar</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Contas da Primo Invest: banco, caixa e aplicações, com saldo de hoje, entradas e saídas do mês e transferências. */
+export function AccountsView({
+  accounts,
+  movements,
+  today,
+  canWrite,
+}: {
+  accounts: FinanceAccount[];
+  movements: FinanceMovement[];
+  today: string;
+  canWrite: boolean;
+}) {
+  const month = monthKey(today);
+  const total = accounts.filter((a) => a.isActive).reduce((s, a) => s + accountBalance(a, movements, today), 0);
+  const transfers = useMemo(() => {
+    const groups = new Map<string, { out?: FinanceMovement; in?: FinanceMovement }>();
+    for (const m of movements) {
+      if (m.kind !== "transfer" || !m.transferGroupId) continue;
+      const g = groups.get(m.transferGroupId) ?? {};
+      g[m.direction] = m;
+      groups.set(m.transferGroupId, g);
+    }
+    return [...groups.entries()]
+      .filter(([, g]) => g.out && g.in)
+      .map(([id, g]) => ({ id, out: g.out!, in: g.in! }))
+      .sort((a, b) => b.out.movedOn.localeCompare(a.out.movedOn))
+      .slice(0, 20);
+  }, [movements]);
+
   return (
     <div className="space-y-4">
-      {canWrite ? <div className="flex justify-end"><AccountDialog today={today} /></div> : null}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-card-beige-muted-foreground">
+          Saldo total das contas ativas hoje: <strong className={total >= 0 ? "text-foreground" : "text-destructive"}>{formatCurrencyBRL(total)}</strong>
+        </p>
+        {canWrite ? (
+          <div className="flex flex-wrap gap-2">
+            <TransferDialog accounts={accounts} today={today} />
+            <AccountDialog today={today} />
+          </div>
+        ) : null}
+      </div>
       {accounts.length === 0 ? (
         <div className="card-premium rounded-2xl p-8 text-center text-body-sm text-card-beige-muted-foreground">
           Nenhuma conta cadastrada.{canWrite ? " Cadastre a primeira conta (banco ou caixa) com o saldo inicial." : ""}
@@ -118,7 +275,10 @@ export function AccountsView({ accounts, entries, today, canWrite }: { accounts:
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {accounts.map((a, i) => {
-            const balance = accountBalance(a, entries, today);
+            const balance = accountBalance(a, movements, today);
+            const mine = movements.filter((m) => m.accountId === a.id && m.status === "active" && monthKey(m.movedOn) === month);
+            const inflow = mine.filter((m) => m.direction === "in").reduce((s, m) => s + m.amount, 0);
+            const outflow = mine.filter((m) => m.direction === "out").reduce((s, m) => s + m.amount, 0);
             return (
               <motion.div
                 key={a.id}
@@ -142,11 +302,39 @@ export function AccountsView({ accounts, entries, today, canWrite }: { accounts:
                 <p className="text-[11px] text-card-beige-muted-foreground">
                   Saldo hoje · inicial {formatCurrencyBRL(a.openingBalance)} em {formatDate(a.openingDate)}
                 </p>
+                <p className="mt-2 text-[12px] text-card-beige-muted-foreground">
+                  Este mês: <span className="font-semibold text-success">+ {formatCurrencyBRL(inflow)}</span> ·{" "}
+                  <span className="font-semibold text-destructive">− {formatCurrencyBRL(outflow)}</span>
+                </p>
               </motion.div>
             );
           })}
         </div>
       )}
+
+      <section className="card-premium rounded-2xl p-5">
+        <h3 className="text-sm font-bold text-foreground">Transferências entre contas</h3>
+        <p className="text-[12px] text-card-beige-muted-foreground">Mexem no saldo de cada conta, mas não são receita nem despesa.</p>
+        {transfers.length === 0 ? (
+          <p className="mt-3 text-xs text-card-beige-muted-foreground">Nenhuma transferência registrada.</p>
+        ) : (
+          <ul className="mt-3 space-y-1.5">
+            {transfers.map((t) => {
+              const label = `${formatDate(t.out.movedOn)} · ${t.out.accountName} → ${t.in.accountName} · ${formatCurrencyBRL(t.out.amount)}`;
+              return (
+                <li key={t.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-xs ${t.out.status === "reversed" ? "opacity-70" : ""}`}>
+                  <span>
+                    <strong className={t.out.status === "reversed" ? "line-through" : "text-foreground"}>{label}</strong>
+                    {t.out.notes ? ` · ${t.out.notes}` : ""}
+                    {t.out.status === "reversed" ? <span className="block text-card-beige-muted-foreground">Estornada: {t.out.reverseReason}</span> : null}
+                  </span>
+                  {canWrite && t.out.status === "active" ? <ReverseTransferDialog groupId={t.id} label={label} /> : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

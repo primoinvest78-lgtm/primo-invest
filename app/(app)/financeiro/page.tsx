@@ -12,11 +12,11 @@ export default async function FinanceiroPage() {
   return (
     <FinanceShell
       active="/financeiro"
-      title="Painel financeiro"
+      title="Visão geral"
       description="O dinheiro da própria instituição — separado do patrimônio e dos pagamentos dos clientes. Use as segmentações e clique nos gráficos para filtrar."
       canRead={canRead}
     >
-      {data ? <FinanceDashboard accounts={data.accounts} entries={data.entries} today={todayInBrasilia()} /> : null}
+      {data ? <FinanceDashboard accounts={data.accounts} entries={data.entries} movements={data.movements} today={todayInBrasilia()} /> : null}
     </FinanceShell>
   );
 }
