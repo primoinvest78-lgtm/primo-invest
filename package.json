@@ -10,10 +10,10 @@
     "test": "node --test \"lib/consortium-engine/__tests__/*.test.ts\" \"lib/consortium-intelligence/__tests__/*.test.ts\" \"lib/supabase/__tests__/*.test.ts\""
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@base-ui/react": "^1.8.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.116.0",
-    "ai": "^7.0.186",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.2.6",
     "gsap": "^3.15.0",

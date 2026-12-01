@@ -1,6 +1,7 @@
 "use server";
 
-import { generateText, Output } from "ai";
+import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -17,10 +18,14 @@ import { NATURE_LABEL, type FinanceNature } from "@/lib/utils/finance";
  * retrato financeiro (A2), que já traz a origem de cada número, e nunca vê
  * dados de clientes além do nome do pagador nos lançamentos.
  *
- * Modelo pela Vercel AI Gateway (autenticação OIDC do próprio projeto na
- * Vercel). Trocar o modelo: variável AI_CONTADORA_MODEL.
+ * Usa a API da Anthropic direto, com a chave própria da Primo Invest
+ * (variável ANTHROPIC_API_KEY na Vercel — a cobrança vai para a conta da
+ * Anthropic, sem créditos da Vercel). Trocar o modelo: AI_CONTADORA_MODEL.
+ * Se o modelo recusar por segurança, a própria API repete com um modelo
+ * reserva (fallbacks "default").
  */
-const MODEL = process.env.AI_CONTADORA_MODEL || "anthropic/claude-sonnet-5.5";
+const MODEL = process.env.AI_CONTADORA_MODEL || "claude-opus-5-5";
+const BETAS = ["server-side-fallback-2026-07-01"];
 
 const SYSTEM = `Você é a contadora operacional da Primo Invest, uma instituição brasileira de consórcios e cartas de crédito.
 Analisa SOMENTE o dinheiro da própria Primo Invest (nunca o dinheiro dos clientes).
@@ -32,6 +37,47 @@ Regras:
 - Lançamentos marcados como exemplo são dados de teste: mencione isso quando eles pesarem no resultado.
 - Seja breve: frases curtas, sem rodeios.`;
 
+class IaNaoConfigurada extends Error {}
+class IaRecusou extends Error {}
+
+function anthropic() {
+  if (!process.env.ANTHROPIC_API_KEY) throw new IaNaoConfigurada();
+  return new Anthropic();
+}
+
+/** Resposta em formato fixo (validado pelo esquema). */
+async function askStructured<S extends z.ZodType>(schema: S, prompt: string): Promise<z.infer<S>> {
+  const res = await anthropic().beta.messages.parse({
+    model: MODEL,
+    max_tokens: 16000,
+    betas: BETAS,
+    fallbacks: "default",
+    system: SYSTEM,
+    output_config: { effort: "medium", format: betaZodOutputFormat(schema) },
+    messages: [{ role: "user", content: prompt }],
+  });
+  if (res.stop_reason === "refusal" || res.parsed_output == null) throw new IaRecusou();
+  return res.parsed_output as z.infer<S>;
+}
+
+/** Resposta em texto livre. */
+async function askText(prompt: string): Promise<string> {
+  const res = await anthropic().beta.messages.create({
+    model: MODEL,
+    max_tokens: 16000,
+    betas: BETAS,
+    fallbacks: "default",
+    system: SYSTEM,
+    output_config: { effort: "medium" },
+    messages: [{ role: "user", content: prompt }],
+  });
+  if (res.stop_reason === "refusal") throw new IaRecusou();
+  return res.content
+    .map((b) => (b.type === "text" ? b.text : ""))
+    .join("")
+    .trim();
+}
+
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
 async function readerGuard() {
@@ -41,11 +87,23 @@ async function readerGuard() {
 }
 
 function aiError(e: unknown): string {
+  if (e instanceof IaNaoConfigurada) {
+    return "A IA contadora ainda não foi ativada: falta cadastrar a chave da Anthropic (ANTHROPIC_API_KEY) na Vercel. Peça ao administrador.";
+  }
+  if (e instanceof IaRecusou) return "A IA não conseguiu responder a esse pedido. Tente reformular.";
+  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
+    return "A chave da Anthropic cadastrada na Vercel não foi aceita. O administrador precisa conferir a chave em console.anthropic.com.";
+  }
+  if (e instanceof Anthropic.RateLimitError) return "Muitas perguntas seguidas. Aguarde um minuto e tente de novo.";
+  if (e instanceof Anthropic.APIError) {
+    console.error("[ia-contadora]", e.status, e.message);
+    if (/credit|balance|billing|spend/i.test(e.message)) {
+      return "A conta da Anthropic está sem saldo ou atingiu o limite de gasto. O administrador precisa recarregar em console.anthropic.com.";
+    }
+    return "A IA não respondeu agora. Tente de novo em instantes.";
+  }
   const msg = e instanceof Error ? e.message : String(e);
   console.error("[ia-contadora]", msg);
-  if (/auth|unauthorized|401|403|oidc|api key/i.test(msg)) return "A IA ainda não está ativada na Vercel (AI Gateway). Peça ao administrador para ativar.";
-  if (/credit|balance|budget|402|insufficient/i.test(msg)) return "A conta da Vercel está sem créditos de IA. O administrador precisa ativar ou recarregar os créditos em Vercel → AI Gateway.";
-  if (/rate|429/i.test(msg)) return "Muitas perguntas seguidas. Aguarde um minuto e tente de novo.";
   return "A IA não respondeu agora. Tente de novo em instantes.";
 }
 
@@ -62,12 +120,10 @@ export async function gerarParecer(input: { de?: string; ate?: string }): Promis
   try {
     const { organizationId } = await readerGuard();
     const snapshot = await getFinancialSnapshot(organizationId, input.de, input.ate);
-    const { output } = await generateText({
-      model: MODEL,
-      system: SYSTEM,
-      output: Output.object({ schema: parecerSchema }),
-      prompt: `Faça o parecer do período ${snapshot.periodo.de} a ${snapshot.periodo.ate}. Hoje é ${snapshot.hoje}.\n\nRetrato financeiro (JSON):\n${JSON.stringify(snapshot)}`,
-    });
+    const output = await askStructured(
+      parecerSchema,
+      `Faça o parecer do período ${snapshot.periodo.de} a ${snapshot.periodo.ate}. Hoje é ${snapshot.hoje}.\n\nRetrato financeiro (JSON):\n${JSON.stringify(snapshot)}`,
+    );
     return { ok: true, data: output };
   } catch (e) {
     return { ok: false, error: aiError(e) };
@@ -81,12 +137,10 @@ export async function perguntarContadora(input: { pergunta: string }): Promise<R
   try {
     const { organizationId } = await readerGuard();
     const snapshot = await getFinancialSnapshot(organizationId);
-    const { text } = await generateText({
-      model: MODEL,
-      system: SYSTEM,
-      prompt: `Retrato financeiro dos últimos 12 meses (JSON):\n${JSON.stringify(snapshot)}\n\nPergunta da equipe: ${pergunta}\n\nResponda em até 8 frases.`,
-    });
-    return { ok: true, data: text.trim() };
+    const text = await askText(
+      `Retrato financeiro dos últimos 12 meses (JSON):\n${JSON.stringify(snapshot)}\n\nPergunta da equipe: ${pergunta}\n\nResponda em até 8 frases.`,
+    );
+    return { ok: true, data: text };
   } catch (e) {
     return { ok: false, error: aiError(e) };
   }
@@ -130,11 +184,9 @@ export async function sugerirClassificacoes(): Promise<Result<Sugestao[]>> {
       .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
       .slice(0, 40);
     if (pend.length === 0) return { ok: true, data: [] };
-    const { output } = await generateText({
-      model: MODEL,
-      system: SYSTEM,
-      output: Output.object({ schema: sugestaoSchema }),
-      prompt: `Classifique as despesas abaixo. Para cada uma sugira o TIPO (fixed = custo fixo, existe todo mês; variable = custo variável, acompanha o movimento; extraordinary = fora do comum; asset = compra de bens) quando estiver vazio, e a ÁREA (centro de custo) quando estiver vazia. Use só ids da lista de áreas.
+    const output = await askStructured(
+      sugestaoSchema,
+      `Classifique as despesas abaixo. Para cada uma sugira o TIPO (fixed = custo fixo, existe todo mês; variable = custo variável, acompanha o movimento; extraordinary = fora do comum; asset = compra de bens) quando estiver vazio, e a ÁREA (centro de custo) quando estiver vazia. Use só ids da lista de áreas.
 
 Áreas disponíveis: ${JSON.stringify(areas.map((a) => ({ id: a.id, nome: a.name })))}
 
@@ -149,7 +201,7 @@ Despesas: ${JSON.stringify(
           temArea: e.allocations.length > 0,
         })),
       )}`,
-    });
+    );
     const byId = new Map(pend.map((e) => [e.id, e]));
     const areaById = new Map(areas.map((a) => [a.id, a.name]));
     const out: Sugestao[] = [];

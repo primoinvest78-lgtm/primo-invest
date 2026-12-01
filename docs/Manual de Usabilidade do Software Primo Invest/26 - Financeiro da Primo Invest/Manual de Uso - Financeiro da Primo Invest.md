@@ -281,7 +281,17 @@ Menu **Gestão Financeira → IA contadora**. A contadora operacional lê o Retr
 - **Sugestões de classificação:** **Buscar sugestões** lista as despesas sem tipo (fixa, variável, extraordinária, compra de bens) ou sem área, com a sugestão e o motivo. **Aplicar** grava aquela sugestão (a área recebe 100% do valor). Mês fechado continua bloqueado.
 - **Pergunte à contadora:** escreva uma pergunta sobre o caixa dos últimos 12 meses e clique em **Perguntar**.
 
-Se aparecer *"A IA ainda não está ativada"*, o administrador precisa ativar a AI Gateway no painel da Vercel.
+A IA contadora usa o Claude, da Anthropic, com a conta própria da Primo Invest: o custo é cobrado direto na conta da Anthropic.
+
+**Como ativar (administrador, uma vez só):**
+1. Crie a conta em **console.anthropic.com**, cadastre o cartão e defina um **limite de gasto mensal**.
+2. Em **API Keys**, crie uma chave.
+3. Na Vercel, no projeto Primo Invest → **Settings → Environment Variables**, adicione **ANTHROPIC_API_KEY** com a chave (ambiente *Production*) e publique de novo o site (Deployments → *Redeploy*).
+
+**Avisos que podem aparecer:**
+- *"A IA contadora ainda não foi ativada"* — a chave ainda não foi cadastrada na Vercel.
+- *"A chave da Anthropic cadastrada na Vercel não foi aceita"* — a chave está errada ou foi apagada; crie outra.
+- *"A conta da Anthropic está sem saldo ou atingiu o limite de gasto"* — recarregue ou aumente o limite em console.anthropic.com.
 
 ## 8. Fechamento do mês
 
