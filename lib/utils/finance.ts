@@ -979,3 +979,33 @@ export function touchesMonth(e: FinanceEntry, movements: FinanceMovement[], mont
   if (monthKey(e.competenceDate || e.dueDate) === month) return true;
   return movements.some((m) => m.entryId === e.id && m.status === "active" && monthKey(m.movedOn) === month);
 }
+
+/**
+ * Despesa PAGA por área da empresa (centro de custo). Cada pagamento é
+ * dividido pelos percentuais do lançamento (centavos fecham com o total);
+ * sem divisão vai para "Sem área". Filtre as movimentações pelo período antes.
+ */
+export function byCostCenter(
+  entries: FinanceEntry[],
+  movements: FinanceMovement[],
+  centers: { id: string; name: string }[],
+): { costCenterId: string | null; name: string; total: number; share: number }[] {
+  const entryById = new Map(entries.map((e) => [e.id, e]));
+  const nameById = new Map(centers.map((c) => [c.id, c.name]));
+  const totals = new Map<string | null, number>();
+  for (const m of movements) {
+    if (!isRealizedPayment(m) || m.entryKind !== "expense") continue;
+    const e = m.entryId ? entryById.get(m.entryId) : undefined;
+    const parts = e && e.allocations.length ? allocationAmounts(m.amount, e.allocations) : [{ costCenterId: null as string | null, amount: m.amount }];
+    for (const p of parts) totals.set(p.costCenterId, (totals.get(p.costCenterId) ?? 0) + p.amount);
+  }
+  const sum = [...totals.values()].reduce((a, b) => a + b, 0);
+  return [...totals.entries()]
+    .map(([id, total]) => ({
+      costCenterId: id,
+      name: id ? nameById.get(id) ?? "Área removida" : "Sem área",
+      total: round(total),
+      share: sum ? Math.round((total / sum) * 1000) / 10 : 0,
+    }))
+    .sort((a, b) => b.total - a.total);
+}

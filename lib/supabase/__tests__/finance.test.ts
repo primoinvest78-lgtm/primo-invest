@@ -11,6 +11,7 @@ import {
   cashFlow,
   cashFlowRows,
   matchesSituation,
+  byCostCenter,
   closingChecklist,
   monthSnapshot,
   pendingCount,
@@ -36,6 +37,7 @@ import {
   type FinanceMovement,
 } from "../../utils/finance.ts";
 import { csvDate, toCsv } from "../../utils/csv.ts";
+import { buildFinancialSnapshot, SNAPSHOT_VERSION } from "../../utils/finance-snapshot.ts";
 
 const acc: FinanceAccount = { id: "a1", name: "Banco", kind: "bank", bankName: null, openingBalance: 1000, openingDate: "2026-11-01", isActive: true };
 const cash: FinanceAccount = { id: "a2", name: "Caixa", kind: "cash", bankName: null, openingBalance: 0, openingDate: "2026-11-01", isActive: true };
@@ -362,5 +364,32 @@ describe("Gestão Financeira — fechamento do mês", () => {
     assert.equal(touchesMonth(tecnologia, movements, "2026-10"), true);
     assert.equal(touchesMonth(tecnologia, movements, "2026-11"), true);
     assert.equal(touchesMonth(receber, movements, "2026-10"), false);
+  });
+});
+
+describe("Gestão Financeira — gasto por área e retrato financeiro (A2)", () => {
+  it("divide cada pagamento pelas áreas do lançamento; sem divisão vai para Sem área", () => {
+    const soft = entry({ kind: "expense", amount: 1000, allocations: [{ costCenterId: "tec", share: 60 }, { costCenterId: "com", share: 40 }] });
+    const moves = [pay(soft, 1000, "2026-11-10"), pay(aluguelPago, 300, "2026-11-08")];
+    const r = byCostCenter([soft, aluguelPago], moves, [{ id: "tec", name: "Tecnologia" }, { id: "com", name: "Comercial" }]);
+    assert.deepEqual(r.map((x) => [x.name, x.total]), [["Tecnologia", 600], ["Comercial", 400], ["Sem área", 300]]);
+    assert.equal(Math.round(r.reduce((acc, x) => acc + x.share, 0)), 100);
+  });
+  it("o retrato usa os mesmos números das telas e diz a origem de cada um", () => {
+    const s = buildFinancialSnapshot({
+      accounts: [acc], categories: [], costCenters: [], entries, movements, closures: [{ month: "2026-10", status: "closed", pendingCount: 2 }],
+      from: "2026-10-01", to: "2026-11-30", today: "2026-11-18", generatedAt: "2026-11-18T12:00:00Z",
+    });
+    assert.equal(s.versao, SNAPSHOT_VERSION);
+    assert.equal(s.saldos.total.valor, 1200);
+    assert.deepEqual([s.resultado.caixa.receitas.valor, s.resultado.caixa.despesas.valor], [500, 350]);
+    assert.equal(s.resultado.caixa.resultado.regime, "caixa");
+    assert.ok(s.resultado.caixa.resultado.regra.length > 10 && s.resultado.caixa.resultado.tela.startsWith("/financeiro"));
+    assert.equal(s.custos.fixos.valor, 350);
+    assert.equal(s.vencimentos.pagar.vencidas.valor, 300);
+    assert.equal(s.vencimentos.receber.totalEmAberto.valor, 800);
+    assert.deepEqual(s.fechamentos, [{ mes: "2026-10", situacao: "fechado", pendencias: 2 }, { mes: "2026-11", situacao: "aberto", pendencias: 0 }]);
+    assert.equal(s.mensal.length, 2);
+    assert.equal(s.contagens.cancelados, 1);
   });
 });

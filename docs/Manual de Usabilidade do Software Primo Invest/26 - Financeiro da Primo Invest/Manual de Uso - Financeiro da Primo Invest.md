@@ -1,7 +1,7 @@
 # Manual de Uso — Gestão Financeira da Primo Invest
 
 **Software:** Primo Invest
-**Módulo:** Gestão Financeira (Visão geral, Receitas, Despesas, Contas a pagar, Contas a receber, Fluxo de caixa, Resultado e relatórios, Fechamento do mês, Todos os lançamentos, Comissões, Regras de comissão, Contas e Categorias e centros de custo)
+**Módulo:** Gestão Financeira (Visão geral, Receitas, Despesas, Contas a pagar, Contas a receber, Fluxo de caixa, Resultado e relatórios, Retrato financeiro, Fechamento do mês, Todos os lançamentos, Comissões, Regras de comissão, Contas e Categorias e centros de custo)
 **Onde fica:** menu lateral → grupo **Gestão Financeira**.
 
 ---
@@ -42,25 +42,26 @@ Para ver o módulo funcionando antes de lançar dados reais, quem pode lançar n
 
 ### 2.1 Segmentações (faixa azul-marinho no topo)
 
-- **Período** — *Este mês*, *Últimos 3 meses*, *Últimos 12 meses* ou *Este ano*;
+- **Período** — **Hoje**, **Esta semana** (desde segunda-feira), **Este mês** (o padrão), **Mês anterior**, **Últimos 3 meses**, **Últimos 6 meses**, **Este ano**, **Ano anterior** ou **Período personalizado** (campos **De** e **Até**). Todos os cartões e gráficos mudam juntos;
 - **Conta** — *Todas* ou uma conta;
 - **Tipo** — *Tudo*, *Receitas* ou *Despesas*.
 
-### 2.2 Cartões
+### 2.2 Os 8 indicadores principais
 
-**Todo cartão é clicável** e abre a lista que forma aquele número (aparece *Ver lançamentos →*):
+Cada cartão mostra o **valor em reais**, a **explicação curta** do que representa (escrita no próprio cartão), a **comparação com o período anterior** de mesmo tamanho (▲ verde quando melhora, ▼ vermelho quando piora) e **Ver lançamentos →**, que abre a lista que forma o número. O nome acompanha o período escolhido (em *Este mês*: "Receitas do mês"; em *Esta semana*: "Receitas da semana"…).
 
-- **Saldo em conta hoje** → Contas;
-- **Entradas no período** → Receitas quitadas; **Saídas no período** → Despesas quitadas; **Resultado do período** → Resultado e relatórios;
-- **A pagar em 7 dias** → Contas a pagar já filtradas em *Vencem em 7 dias*; **A receber atrasado** → Contas a receber filtradas em *Vencidos/atrasados*.
-- **Despesas fixas (custos fixos)** e **Despesas variáveis (custos variáveis)** — na segunda fileira de cartões → Despesas pagas daquele tipo. Mostram quanto foi pago em despesas *Fixas* (existem todo mês) e *Variáveis* (acompanham o movimento), com a variação em relação ao período anterior; o cartão dos variáveis também mostra quanto foi para extraordinárias, compra de bens ou despesas sem tipo.
+| Cartão | O que representa | Abre |
+|---|---|---|
+| **Saldo disponível** | Dinheiro efetivamente disponível hoje nas contas e caixas cadastrados (comparado com o saldo no início do período) | Contas |
+| **Receitas do mês** | Total de entradas efetivamente recebidas no período | Receitas quitadas |
+| **Despesas do mês** | Total de saídas efetivamente pagas no período | Despesas quitadas |
+| **Resultado operacional** | Receitas menos despesas do dia a dia — **compras de bens ficam de fora**; mostra *superávit* ou *déficit*. **Não é o saldo bancário** | Resultado e relatórios |
+| **Contas a pagar** | Total de obrigações ainda não pagas (pelo que falta), com quanto já está vencido e quanto vence em 7 dias | Contas a pagar |
+| **Contas a receber** | Total de valores ainda não recebidos (pelo que falta), com quanto está em atraso | Contas a receber |
+| **Despesas fixas** | Custos e despesas fixas pagos no período — existem todo mês | Despesas do tipo Fixa |
+| **Despesas variáveis** | Despesas variáveis pagas no período — acompanham o movimento; embaixo, quanto foi para extraordinárias, compra de bens ou sem tipo | Despesas do tipo Variável |
 
-O que cada cartão mostra:
-
-- **Saldo em conta hoje** — soma das contas ativas (ou da conta escolhida);
-- **Entradas no período**, **Saídas no período** e **Resultado do período** — com a variação em relação ao período anterior de mesmo tamanho (▲ verde quando melhora, ▼ vermelho quando piora);
-- **A pagar em 7 dias** — o que **ainda falta pagar** das despesas que vencem na próxima semana, com o total já atrasado;
-- **A receber atrasado** — o que ainda falta receber das receitas com vencimento passado.
+Previsto e realizado nunca se misturam: receitas, despesas, resultado, fixas e variáveis contam só o que foi **pago ou recebido**; contas a pagar e a receber contam só o que **ainda falta**.
 
 ### 2.3 Gráficos
 
@@ -207,15 +208,26 @@ Três botões verdes na faixa do topo baixam planilhas (CSV) que abrem direto no
 
 ---
 
-## 6. Fechamento do mês
+## 6. Retrato financeiro
+
+Menu **Gestão Financeira → Retrato financeiro**. Junta **todos os números** da Gestão Financeira num formato só, e cada número mostra **de onde veio** (*Origem*: a regra de cálculo e o regime — caixa, competência, previsão ou saldo) com o atalho **Conferir na tela →**.
+
+- **Período** — *Este mês*, *Mês anterior*, *Últimos 3 meses*, *Últimos 12 meses* (o padrão), *Este ano* ou *Personalizado* (**De**, **Até** e **Ver período**).
+- **Seções:** Saldos (total e por conta), Resultado (caixa e competência), Custos fixos, variáveis e outros, **Para onde vai o dinheiro** (despesas pagas **por área da empresa** — com gráfico e percentual — e por categoria), Mês a mês (com a situação do fechamento), Vencimentos, Projeção de caixa (13 semanas) e as Pendências do mês atual.
+- **Avisos** em amarelo no topo: dados de exemplo carregados, nenhuma conta cadastrada ou caixa previsto negativo.
+- **Baixar retrato (arquivo para o contador e para a IA)** — baixa um arquivo com todos esses números (formato JSON, com versão). **Ver no formato que a IA lê** abre o mesmo conteúdo numa nova aba. É esse formato que a futura **IA contadora** vai ler.
+
+Só aparece para quem tem **"Ver o financeiro da Primo Invest"**; o arquivo segue a mesma regra. Só entra o dinheiro da Primo Invest.
+
+## 7. Fechamento do mês
 
 Menu **Gestão Financeira → Fechamento do mês**. Serve para conferir o mês, guardar os números e **travar** o que já aconteceu — o primeiro passo para o trabalho de contadoria (e, no futuro, para a IA contadora).
 
-### 6.1 Escolher o mês
+### 7.1 Escolher o mês
 
 Na faixa do topo, escolha um dos últimos 12 meses (começa no mês anterior). Os meses fechados aparecem com *· fechado*. O quadro abaixo mostra a situação: **aberto**, **mês fechado** (com data, quem fechou e quantas pendências havia) ou **reaberto** (com o motivo).
 
-### 6.2 Pendências para conferir
+### 7.2 Pendências para conferir
 
 Cada linha mostra a quantidade e o valor, e **abre os lançamentos certos** ao clicar (a lista chega com a etiqueta *Filtro do fechamento* e o link *Voltar ao fechamento*). As amarelas contam como pendência; as azuis só informam:
 
@@ -228,11 +240,11 @@ Cada linha mostra a quantidade e o valor, e **abre os lançamentos certos** ao c
 - **Contas com saldo negativo no fim do mês**;
 - **Dados de exemplo no mês** — remova os exemplos antes de fechar um mês real.
 
-### 6.3 Retrato do mês
+### 7.3 Retrato do mês
 
 Os números do mês: receitas recebidas, despesas pagas e resultado de **caixa**; receitas, despesas e resultado de **competência**; custos fixos e variáveis pagos; saldo das contas no fim do mês; e o que ficou a pagar e a receber. Ao fechar, esse retrato fica **guardado** — depois de fechado, a tela mostra os números como estavam no fechamento.
 
-### 6.4 Fechar e reabrir
+### 7.4 Fechar e reabrir
 
 - **Fechar mês** → **Sim, fechar** (a tela avisa quantas pendências ainda existem). Não dá para fechar um mês que ainda não começou.
 - **Com o mês fechado:**
@@ -245,11 +257,11 @@ Os números do mês: receitas recebidas, despesas pagas e resultado de **caixa**
 
 O **Histórico de fechamentos** lista cada mês fechado ou reaberto, com datas, pessoas, pendências e motivo. Tudo vai também para a **Auditoria**.
 
-## 7. Comissões da equipe
+## 8. Comissões da equipe
 
 Menu **Gestão Financeira → Comissões** e a aba **Regras de comissão**. Usa as mesmas permissões da Gestão Financeira: quem **vê** o financeiro vê as comissões; quem **lança** no financeiro cria regras, calcula, aprova e cancela.
 
-### 7.1 Como funciona (do começo ao fim)
+### 8.1 Como funciona (do começo ao fim)
 
 1. **Regra** — você diz quanto se paga por operação de carta.
 2. **Responsável** — cada operação precisa ter um **responsável** (Cartas de Crédito → Carteira → ficha da carta → **Editar contrato** → *Responsável*). Operação sem responsável não gera comissão; a tela avisa quantas estão assim.
@@ -259,7 +271,7 @@ Menu **Gestão Financeira → Comissões** e a aba **Regras de comissão**. Usa 
 
 Operações que entram: as de carta que não estão como *proposta* nem *canceladas*. A data que vale para a regra é a data de início da operação (ou a data do cadastro, se não houver início).
 
-### 7.2 Regras de comissão
+### 8.2 Regras de comissão
 
 As regras **começam vazias**. Botão **Nova regra**:
 
@@ -274,14 +286,14 @@ As regras **começam vazias**. Botão **Nova regra**:
 
 Cada regra tem os botões **Editar** (lápis) e **Desativar/Reativar**. Regra **não é apagada**. Editar ou desativar uma regra **não muda** comissões já calculadas — elas guardam o valor da época.
 
-### 7.3 Tela de comissões
+### 8.3 Tela de comissões
 
 - **Segmentações:** *Situação* (Em andamento, A aprovar, A pagar, Pagas, Canceladas, Todas) e *Pessoa*;
 - **Cartões:** A aprovar, Aprovadas — a pagar, Pagas no ano, Estornadas — revisar e Operações aguardando cálculo;
 - **Gráficos:** comissões por mês da operação (pagas, a pagar e a aprovar, empilhadas) e total por pessoa;
 - **Tabela:** operação (clique para abrir a ficha da carta), pessoa, regra, base, valor, situação e ações sempre à vista — **Aprovar**, **Pagar no Financeiro** / **Ver lançamento** e **Cancelar**.
 
-### 7.4 Cancelar, estornar e corrigir
+### 8.4 Cancelar, estornar e corrigir
 
 - **Cancelar** pede **motivo** (mínimo 10 caracteres). A comissão fica no histórico como *Cancelada*. Se já estava aprovada com o lançamento em aberto e sem pagamento, o lançamento é cancelado junto. Se o lançamento já recebeu pagamento (inteiro ou parcial), estorne o pagamento antes.
 - **Comissão paga não se cancela direto:** primeiro abra o **Histórico** do lançamento em Gestão Financeira → Contas a pagar (situação *Quitados*) e **estorne** o pagamento. A comissão aparece como **Pagamento estornado**; aí dá para **Aprovar de novo** (novo lançamento) ou **Cancelar**.
@@ -291,7 +303,7 @@ Tudo vai para a **Auditoria**.
 
 ---
 
-## 8. Contas
+## 9. Contas
 
 Banco, caixa e aplicações da Primo Invest. No topo aparece o **saldo total das contas ativas hoje**.
 
@@ -301,7 +313,7 @@ Banco, caixa e aplicações da Primo Invest. No topo aparece o **saldo total das
 - Cada cartão mostra também as **entradas** e **saídas** da conta **neste mês**.
 - **Conta inativa** some das escolhas e não recebe novos pagamentos, mas o histórico continua.
 
-### 8.1 Transferir entre contas
+### 9.1 Transferir entre contas
 
 Botão **Transferir entre contas**: escolha **Sai de**, **Entra em**, **Data**, **Valor** e, se quiser, uma observação. O dinheiro sai de uma conta e entra na outra no mesmo dia. **Não é receita nem despesa** — o resultado da empresa não muda.
 
@@ -311,9 +323,9 @@ A integração automática com bancos **ainda não existe**: os saldos vêm do q
 
 ---
 
-## 9. Categorias e centros de custo
+## 10. Categorias e centros de custo
 
-### 9.1 Categorias
+### 10.1 Categorias
 
 Duas listas: **Categorias de receita** (de onde vem o dinheiro) e **Categorias de despesa** (para onde vai). A lista inicial é uma **sugestão** (marcada *sugerida*):
 
@@ -324,7 +336,7 @@ Cada categoria de despesa tem um **tipo sugerido** (*Fixa*, *Variável*, *Extrao
 
 Para **renomear**, edite o nome e clique fora do campo. **Desativar** tira a categoria das escolhas, mas o histórico continua. **Adicionar** cria uma nova. Uma despesa nunca pode usar uma categoria de receita (o sistema recusa).
 
-### 9.2 Centros de custo (áreas da empresa)
+### 10.2 Centros de custo (áreas da empresa)
 
 Mostram **qual área consome cada despesa**. Lista inicial sugerida: Administração, Comercial, Marketing, Tecnologia, Operações, Gestão, Infraestrutura, Financeiro e Outros. Renomeie, desative ou adicione como nas categorias.
 
@@ -332,7 +344,7 @@ Num lançamento, escolha uma área ou **divida entre áreas** (seção 3.3). A d
 
 ---
 
-## 10. Perguntas frequentes
+## 11. Perguntas frequentes
 
 **Que planilha mando para o contador?**
 Em **Resultado e relatórios**, baixe **Lançamentos** (o detalhe de tudo) e, se ele pedir, **Resultado** e **Fluxo de caixa**. Anexe também os comprovantes, que ficam em cada lançamento.
@@ -360,10 +372,11 @@ Não. Parcela de cliente é em **Pagamentos**. Aqui entra só o dinheiro da Prim
 
 ---
 
-## 11. Situação atual desta versão
+## 12. Situação atual desta versão
 
 - Pronto: painel, lançamentos (com repetição mensal, pagamento e recebimento inteiro ou parcial, quitação com juros ou desconto, histórico de pagamentos, estorno de cada pagamento, cancelamento com estorno automático e comprovante), situação calculada (prevista, a vencer, vencida, parcial, paga, cancelada), tipo da despesa, data de competência, forma de pagamento, centros de custo com divisão entre áreas, transferências entre contas próprias, resultado gerencial nos regimes de caixa e de competência, fluxo de caixa, planilhas para o contador, comissões da equipe, contas e categorias.
 - Pronto (Etapa 4d): **Centro de comando** do Dashboard com os cartões *Saldo em conta*, *A pagar em 7 dias*, *A receber atrasado* e *Comissões a aprovar* (valores em aberto contam só o que falta), e os alertas da Gestão Financeira na lista *Atenção agora* (manual 01, seção 4.4.1); **Relatório Financeiro** na Central de Relatórios (manual 19), visível só para quem vê o financeiro.
+- Pronto: **Retrato financeiro** (todos os números com a origem, gasto por área, arquivo para baixar) e os **8 indicadores** do painel com os filtros Hoje, Esta semana, Este mês, Mês anterior, 3 e 6 meses, Este ano, Ano anterior e Período personalizado.
 - Pronto: **Fechamento do mês** (pendências contábeis com atalhos, retrato guardado, trava do mês e reabertura com motivo).
 - Pronto: **Dados de exemplo** (carregar e remover com um clique na Visão geral).
 - Pronto: telas de Receitas, Despesas, Contas a pagar e Contas a receber (com faixas de vencimento clicáveis), Fluxo de caixa dia a dia (realizado, previsto ou os dois), atalhos clicáveis em todos os cartões e gráficos do painel e do Dashboard.

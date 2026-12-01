@@ -28,6 +28,10 @@ import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 import {
   accountBalance,
   addDays,
+  addMonths,
+  balanceAt,
+  daysBetween,
+  monthsBetween,
   byCategory,
   dueWithin,
   isOverdue,
@@ -59,8 +63,59 @@ export const TOOLTIP = { borderRadius: 12, border: "1px solid var(--border)", ba
 
 const NATURE_NAME: Record<string, string> = { fixed: "Fixas", variable: "Variáveis", extraordinary: "Extraordinárias", asset: "Compra de bens", none: "Sem tipo" };
 
-type Period = "mes" | "3m" | "12m" | "ano";
-const PERIOD_LABEL: Record<Period, string> = { mes: "Este mês", "3m": "Últimos 3 meses", "12m": "Últimos 12 meses", ano: "Este ano" };
+// Filtros globais do item 3.9 — atualizam todos os cartões e gráficos.
+type Period = "hoje" | "semana" | "mes" | "anterior" | "3m" | "6m" | "ano" | "anoAnterior" | "personalizado";
+const PERIOD_LABEL: Record<Period, string> = {
+  hoje: "Hoje",
+  semana: "Esta semana",
+  mes: "Este mês",
+  anterior: "Mês anterior",
+  "3m": "Últimos 3 meses",
+  "6m": "Últimos 6 meses",
+  ano: "Este ano",
+  anoAnterior: "Ano anterior",
+  personalizado: "Período personalizado",
+};
+/** Como o nome do cartão termina em cada período ("Receitas do mês", "Receitas da semana"…). */
+const PERIOD_SUFFIX: Record<Period, string> = {
+  hoje: "de hoje",
+  semana: "da semana",
+  mes: "do mês",
+  anterior: "do mês anterior",
+  "3m": "dos últimos 3 meses",
+  "6m": "dos últimos 6 meses",
+  ano: "do ano",
+  anoAnterior: "do ano anterior",
+  personalizado: "do período",
+};
+
+function periodRange(p: Period, today: string, custom: { from: string; to: string }): { from: string; to: string } {
+  const first = `${monthKey(today)}-01`;
+  const year = today.slice(0, 4);
+  switch (p) {
+    case "hoje":
+      return { from: today, to: today };
+    case "semana": {
+      // Semana começando na segunda-feira.
+      const dow = new Date(`${today}T12:00:00Z`).getUTCDay();
+      return { from: addDays(today, -((dow + 6) % 7)), to: today };
+    }
+    case "anterior":
+      return { from: addMonths(first, -1), to: addDays(first, -1) };
+    case "3m":
+      return { from: addMonths(first, -2), to: today };
+    case "6m":
+      return { from: addMonths(first, -5), to: today };
+    case "ano":
+      return { from: `${year}-01-01`, to: today };
+    case "anoAnterior":
+      return { from: `${Number(year) - 1}-01-01`, to: `${Number(year) - 1}-12-31` };
+    case "personalizado":
+      return custom.from <= custom.to ? custom : { from: custom.to, to: custom.from };
+    default:
+      return { from: first, to: today };
+  }
+}
 
 export function kfmt(v: number): string {
   const a = Math.abs(v);
@@ -95,8 +150,11 @@ export function Slicer<T extends string>({ label, value, options, onChange }: { 
   );
 }
 
-export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Icon, tone, index, sub, href }: {
+export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Icon, tone, index, sub, href, explain, deltaLabel = "vs. período anterior" }: {
   label: string;
+  /** Explicação curta do que o número representa (sempre visível). */
+  explain?: string;
+  deltaLabel?: string;
   /** Leva aos lançamentos que formam o número. */
   href?: string;
   value: number;
@@ -117,10 +175,11 @@ export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Ico
       className="card-premium relative overflow-hidden rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5"
     >
       <span className="absolute inset-x-0 top-0 h-1 bg-primary/70" aria-hidden />
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-card-beige-muted-foreground">{label}</p>
-        <Icon className="h-4 w-4 shrink-0 text-primary" />
+      <div className="flex items-start justify-between gap-2">
+        <p className="break-words text-[13px] font-bold leading-snug text-foreground">{label}</p>
+        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
       </div>
+      {explain ? <p className="mt-0.5 break-words text-[11px] leading-snug text-card-beige-muted-foreground">{explain}</p> : null}
       <p className={`mt-2 text-[22px] font-bold tabular-nums leading-tight ${color}`}>
         <AnimatedNumber value={formatCurrencyBRL(value)} />
       </p>
@@ -130,7 +189,7 @@ export function KpiCard({ label, value, delta, deltaGoodWhenUp = true, icon: Ico
             <span className="text-card-beige-muted-foreground">sem base anterior</span>
           ) : (
             <span className={good ? "font-semibold text-success" : "font-semibold text-destructive"}>
-              {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toLocaleString("pt-BR")}% vs. período anterior
+              {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toLocaleString("pt-BR")}% {deltaLabel}
             </span>
           )
         ) : null}
@@ -193,20 +252,25 @@ export function FinanceDashboard({
   movements: FinanceMovement[];
   today: string;
 }) {
-  const [period, setPeriod] = useState<Period>("12m");
+  const [period, setPeriod] = useState<Period>("mes");
+  const [custom, setCustom] = useState({ from: `${monthKey(today)}-01`, to: today });
   const [accountId, setAccountId] = useState<string>("all");
   const [kind, setKind] = useState<"all" | FinanceKind>("all");
   const [month, setMonth] = useState<string | null>(null);
   const [category, setCategory] = useState<string | null>(null);
 
   const { from, to, months, prevFrom, prevTo } = useMemo(() => {
-    const n = period === "mes" ? 1 : period === "3m" ? 3 : period === "12m" ? 12 : Number(today.slice(5, 7));
-    const ms = lastMonths(today, n);
-    const f = `${ms[0]}-01`;
-    const t = today;
-    const pms = lastMonths(addDays(f, -1), n);
-    return { from: f, to: t, months: ms, prevFrom: `${pms[0]}-01`, prevTo: addDays(f, -1) };
-  }, [period, today]);
+    const r = periodRange(period, today, custom);
+    // Período anterior = mesmo número de dias, logo antes.
+    const days = daysBetween(r.from, r.to);
+    const pTo = addDays(r.from, -1);
+    const pFrom = addDays(pTo, -days);
+    // Gráficos mensais mostram pelo menos 6 meses, para dar contexto.
+    const ms = monthsBetween(r.from, r.to);
+    const chartMonths = ms.length >= 6 ? ms : lastMonths(r.to, 6);
+    return { from: r.from, to: r.to, months: chartMonths, prevFrom: pFrom, prevTo: pTo };
+  }, [period, today, custom]);
+  const suffix = PERIOD_SUFFIX[period];
 
   // Previsto: lançamentos (pelo que falta). Realizado: movimentações ativas (pagamentos; transferências só no saldo).
   const base = useMemo(
@@ -278,6 +342,18 @@ export function FinanceDashboard({
   const natureByMonth = natureSeries(category ? baseMov.filter((m) => m.categoryName === category) : baseMov, months);
   const otherNature = natures.filter((n) => n.nature !== "fixed" && n.nature !== "variable").reduce((s, n) => s + n.total, 0);
 
+  // Item 3.1 — os 8 indicadores principais.
+  const assetTotal = natures.find((n) => n.nature === "asset")?.total ?? 0;
+  const prevAsset = prevNatures.find((n) => n.nature === "asset")?.total ?? 0;
+  const operational = cur.income - (cur.expense - assetTotal);
+  const prevOperational = prev.income - (prev.expense - prevAsset);
+  const balanceAtStart = accountId === "all" ? balanceAt(accounts, movements, addDays(from, -1)) : balanceAt(scopeAccounts, movements, addDays(from, -1));
+  const openPay = filtered.filter((e) => e.kind === "expense" && e.status === "planned");
+  const openRec = filtered.filter((e) => e.kind === "income" && e.status === "planned");
+  const sumLeft = (list: FinanceEntry[]) => list.reduce((acc, e) => acc + remaining(e), 0);
+  const toPay = sumLeft(openPay);
+  const toReceive = sumLeft(openRec);
+
   const hasData = entries.length > 0;
 
   return (
@@ -293,6 +369,30 @@ export function FinanceDashboard({
             setMonth(null);
           }}
         />
+        {period === "personalizado" ? (
+          <div className="grid grid-cols-2 gap-2 md:col-span-3 md:max-w-md">
+            <label className="text-[10px] font-bold uppercase tracking-[0.12em] text-secondary-foreground/70">
+              De
+              <input
+                id="fin-dash-from"
+                type="date"
+                value={custom.from}
+                onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value || c.from }))}
+                className="mt-1 block h-9 w-full rounded-lg border border-white/20 bg-white/95 px-2 text-sm text-foreground"
+              />
+            </label>
+            <label className="text-[10px] font-bold uppercase tracking-[0.12em] text-secondary-foreground/70">
+              Até
+              <input
+                id="fin-dash-to"
+                type="date"
+                value={custom.to}
+                onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value || c.to }))}
+                className="mt-1 block h-9 w-full rounded-lg border border-white/20 bg-white/95 px-2 text-sm text-foreground"
+              />
+            </label>
+          </div>
+        ) : null}
         <Slicer
           label="Conta"
           value={accountId}
@@ -343,14 +443,92 @@ export function FinanceDashboard({
 
       {/* Cartões */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard index={0} label="Saldo em conta hoje" value={balance} icon={Landmark} sub={`${scopeAccounts.filter((a) => a.isActive).length} conta(s)`} href="/financeiro/contas" />
-        <KpiCard index={1} label="Entradas no período" value={cur.income} delta={month || category ? undefined : variation(cur.income, prev.income)} icon={ArrowUpCircle} tone="income" href="/financeiro/receitas?situacao=settled" />
-        <KpiCard index={2} label="Saídas no período" value={cur.expense} delta={month || category ? undefined : variation(cur.expense, prev.expense)} deltaGoodWhenUp={false} icon={ArrowDownCircle} tone="expense" href="/financeiro/despesas?situacao=settled" />
-        <KpiCard index={3} label="Resultado do período" value={cur.result} delta={month || category ? undefined : variation(cur.result, prev.result)} icon={Scale} tone={cur.result >= 0 ? "income" : "expense"} href="/financeiro/resultado" />
-        <KpiCard index={4} label="A pagar em 7 dias" value={due7} icon={CalendarClock} tone="warning" sub={overduePay ? `${formatCurrencyBRL(overduePay)} atrasado` : "nada atrasado"} href="/financeiro/contas-a-pagar?situacao=7d" />
-        <KpiCard index={5} label="A receber atrasado" value={overdueRec} icon={TriangleAlert} tone={overdueRec ? "expense" : undefined} href="/financeiro/contas-a-receber?situacao=overdue" />
-        <KpiCard index={6} label="Despesas fixas (custos fixos)" value={fixedTotal} delta={month || category ? undefined : variation(fixedTotal, prevFixed)} deltaGoodWhenUp={false} icon={Lock} tone="expense" sub="existem todo mês" href="/financeiro/despesas?natureza=fixed&situacao=settled" />
-        <KpiCard index={7} label="Despesas variáveis (custos variáveis)" value={variableTotal} delta={month || category ? undefined : variation(variableTotal, prevVariable)} deltaGoodWhenUp={false} icon={Shuffle} tone="expense" sub={otherNature ? `+ ${formatCurrencyBRL(otherNature)} extraordinários/bens/sem tipo` : "acompanham o movimento"} href="/financeiro/despesas?natureza=variable&situacao=settled" />
+        <KpiCard
+          index={0}
+          label="Saldo disponível"
+          explain="Dinheiro efetivamente disponível hoje nas contas e caixas cadastrados."
+          value={balance}
+          delta={month || category ? undefined : variation(balance, balanceAtStart)}
+          deltaLabel="vs. início do período"
+          icon={Landmark}
+          sub={`${scopeAccounts.filter((a) => a.isActive).length} conta(s)`}
+          href="/financeiro/contas"
+        />
+        <KpiCard
+          index={1}
+          label={`Receitas ${suffix}`}
+          explain="Total de entradas efetivamente recebidas no período."
+          value={cur.income}
+          delta={month || category ? undefined : variation(cur.income, prev.income)}
+          icon={ArrowUpCircle}
+          tone="income"
+          href="/financeiro/receitas?situacao=settled"
+        />
+        <KpiCard
+          index={2}
+          label={`Despesas ${suffix}`}
+          explain="Total de saídas efetivamente pagas no período."
+          value={cur.expense}
+          delta={month || category ? undefined : variation(cur.expense, prev.expense)}
+          deltaGoodWhenUp={false}
+          icon={ArrowDownCircle}
+          tone="expense"
+          href="/financeiro/despesas?situacao=settled"
+        />
+        <KpiCard
+          index={3}
+          label="Resultado operacional"
+          explain={`Receitas menos despesas do dia a dia${assetTotal ? ` (compras de bens, ${formatCurrencyBRL(assetTotal)}, ficam de fora)` : " (compras de bens ficam de fora)"}. Não é o saldo bancário.`}
+          value={operational}
+          delta={month || category ? undefined : variation(operational, prevOperational)}
+          icon={Scale}
+          tone={operational >= 0 ? "income" : "expense"}
+          sub={operational >= 0 ? "superávit" : "déficit"}
+          href="/financeiro/resultado"
+        />
+        <KpiCard
+          index={4}
+          label="Contas a pagar"
+          explain="Total de obrigações ainda não pagas (pelo que falta)."
+          value={toPay}
+          icon={CalendarClock}
+          tone="warning"
+          sub={`${openPay.length} em aberto${overduePay ? ` · ${formatCurrencyBRL(overduePay)} vencidas` : ""}${due7 ? ` · ${formatCurrencyBRL(due7)} em 7 dias` : ""}`}
+          href="/financeiro/contas-a-pagar"
+        />
+        <KpiCard
+          index={5}
+          label="Contas a receber"
+          explain="Total de valores ainda não recebidos (pelo que falta)."
+          value={toReceive}
+          icon={TriangleAlert}
+          tone="income"
+          sub={`${openRec.length} em aberto${overdueRec ? ` · ${formatCurrencyBRL(overdueRec)} em atraso` : ""}`}
+          href="/financeiro/contas-a-receber"
+        />
+        <KpiCard
+          index={6}
+          label="Despesas fixas"
+          explain={`Custos e despesas fixas pagos ${suffix} — existem todo mês, mesmo vendendo menos.`}
+          value={fixedTotal}
+          delta={month || category ? undefined : variation(fixedTotal, prevFixed)}
+          deltaGoodWhenUp={false}
+          icon={Lock}
+          tone="expense"
+          href="/financeiro/despesas?natureza=fixed&situacao=settled"
+        />
+        <KpiCard
+          index={7}
+          label="Despesas variáveis"
+          explain={`Despesas variáveis pagas ${suffix} — sobem e descem com o movimento.`}
+          value={variableTotal}
+          delta={month || category ? undefined : variation(variableTotal, prevVariable)}
+          deltaGoodWhenUp={false}
+          icon={Shuffle}
+          tone="expense"
+          sub={otherNature ? `fora daqui: ${formatCurrencyBRL(otherNature)} extraordinárias/bens/sem tipo` : undefined}
+          href="/financeiro/despesas?natureza=variable&situacao=settled"
+        />
       </div>
 
       {/* Custos fixos × variáveis (pedido do item 3.5) */}

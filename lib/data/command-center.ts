@@ -7,7 +7,7 @@ import { getFinanceAccounts, getFinanceLedger } from "@/lib/data/finance";
 import { getPaymentDashboardData } from "@/lib/data/payments";
 import { createClient } from "@/lib/supabase/server";
 import { todayInBrasilia } from "@/lib/utils/date-br";
-import { dueWithin, isOverdue, remaining, totalBalance } from "@/lib/utils/finance";
+import { byNature, dueWithin, isOverdue, monthKey, remaining, totalBalance } from "@/lib/utils/finance";
 import { contractStatusLabel } from "@/lib/utils/consortium-helpers";
 import { computeCenterKpis } from "@/lib/utils/document-center-helpers";
 import { daysFromToday, isEffectivelyOverdue } from "@/lib/utils/installment-helpers";
@@ -54,6 +54,9 @@ export type CommandFinance = {
   receiveOverdueCount: number;
   commissionsPending: number;
   commissionsPendingCount: number;
+  /** Despesas fixas e variáveis PAGAS no mês atual. */
+  fixedMonth: number;
+  variableMonth: number;
 };
 
 /** Mesmos cálculos do painel do Financeiro (lib/utils/finance.ts). */
@@ -74,6 +77,7 @@ async function getCommandFinance(organizationId: string): Promise<CommandFinance
   const receiveOverdue = overdue.filter((e) => e.kind === "income");
   const payIn7 = dueWithin(entries, today, 7, "expense");
   const pendingCommissions = (commissionsRes.data ?? []) as { amount: number }[];
+  const natures = byNature(movements.filter((m) => monthKey(m.movedOn) === monthKey(today)));
   return {
     balance: totalBalance(accounts, movements, today),
     accounts: accounts.filter((a) => a.isActive).length,
@@ -85,6 +89,8 @@ async function getCommandFinance(organizationId: string): Promise<CommandFinance
     receiveOverdueCount: receiveOverdue.length,
     commissionsPending: sum(pendingCommissions),
     commissionsPendingCount: pendingCommissions.length,
+    fixedMonth: natures.find((n) => n.nature === "fixed")?.total ?? 0,
+    variableMonth: natures.find((n) => n.nature === "variable")?.total ?? 0,
   };
 }
 

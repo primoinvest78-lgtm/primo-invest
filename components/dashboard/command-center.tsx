@@ -14,6 +14,8 @@ import {
   Trophy,
   WalletCards,
   type LucideIcon,
+  Lock,
+  Shuffle,
 } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -191,6 +193,22 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
             href: "/financeiro/comissoes",
             icon: HandCoins,
             tone: data.finance.commissionsPendingCount ? ("warning" as const) : undefined,
+          },
+          {
+            label: "Despesas fixas do mês",
+            value: formatCurrencyBRL(data.finance.fixedMonth),
+            sub: "Pagas neste mês · existem todo mês",
+            href: "/financeiro/despesas?natureza=fixed&situacao=settled",
+            icon: Lock,
+            tone: undefined,
+          },
+          {
+            label: "Despesas variáveis do mês",
+            value: formatCurrencyBRL(data.finance.variableMonth),
+            sub: "Pagas neste mês · acompanham o movimento",
+            href: "/financeiro/despesas?natureza=variable&situacao=settled",
+            icon: Shuffle,
+            tone: undefined,
           },
         ]
       : []),
