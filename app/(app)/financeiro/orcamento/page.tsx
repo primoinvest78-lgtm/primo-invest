@@ -13,10 +13,10 @@ export default async function OrcamentoPage() {
     <FinanceShell
       active="/financeiro/orcamento"
       title="Orçamento e planejamento"
-      description="Quanto a Primo Invest pretende gastar por mês em cada categoria e quanto já usou: orçado, utilizado, restante, percentual consumido e projeção até o fim do mês."
+      description="Quanto a Primo Invest pretende gastar por mês em cada categoria e em cada área, e quanto já usou: orçado, utilizado, restante, percentual consumido e projeção até o fim do mês."
       canRead={canRead}
     >
-      {data ? <BudgetView categories={data.categories} movements={data.movements} today={todayInBrasilia()} canWrite={can(permissions, PERMISSION.financeWrite)} /> : null}
+      {data ? <BudgetView categories={data.categories} costCenters={data.costCenters} entries={data.entries} movements={data.movements} today={todayInBrasilia()} canWrite={can(permissions, PERMISSION.financeWrite)} /> : null}
     </FinanceShell>
   );
 }

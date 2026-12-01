@@ -121,6 +121,8 @@ Em **Contas a pagar** e **Contas a receber**, o topo tem cinco faixas clicáveis
 
 Nas telas de Receitas e Despesas o botão de cadastro já vem como **Nova receita** ou **Nova despesa**.
 
+**Receita das operações de carta** (no topo da tela Receitas): informe o **% sobre o crédito** que a Primo Invest recebe por operação, em quantos **dias** recebe (contados do início da operação) e a **Categoria** (padrão: Comissões), e clique em **Salvar configuração**. **Gerar receitas das operações (N)** cria uma receita *a receber* para cada operação de carta que ainda não tem — descrição *"Comissão da operação — grupo X, cota Y"*, quem paga = administradora, ligada ao cliente e à operação. A receita aparece com o selo **Da operação de carta →** (que abre a ficha da carta). Gerar de novo **não duplica**; operação *proposta* ou *cancelada* não entra; operação de mês fechado espera o mês ser reaberto. Só entra o valor que é da Primo Invest — nunca o crédito do cliente.
+
 No topo da tela **Despesas** fica a faixa **Custos fixos e variáveis**: cinco quadros com as despesas do mês atual (pela competência) por tipo — **Despesas fixas**, **Despesas variáveis**, **Extraordinária**, **Compra de bens** e **Sem tipo** (o que falta classificar) — com valor e quantidade. Clicar num quadro mostra só aquele tipo; clicar de novo tira o filtro.
 
 ### 3.1 Filtros
@@ -182,6 +184,7 @@ Menu **Gestão Financeira → Custos fixos e variáveis** (logo abaixo de Despes
 - **Cartões:** **Custo fixo**, **Custo variável**, **Despesas extraordinárias** e **Compra de bens** (pagos no período, com a comparação e a participação nas despesas pagas). O cartão Custo fixo e a tabela Custos fixos levam ao cartão **Custo fixo** da Visão geral; o cartão Custo variável e a tabela Custos variáveis levam ao cartão **Custo variável**.
 - **Custos fixos × custos variáveis — evolução mês a mês** — últimos 12 meses, colunas de cada um e a linha com a soma.
 - **Custos fixos**, **Custos variáveis**, **Despesas extraordinárias** e **Compra de bens** — uma tabela para cada, com **cada custo** (categoria), o **pago no período** e o **a pagar (em aberto)**; clique no nome para ver os lançamentos.
+- **Evolução das despesas por área — mês a mês** — tabela dos últimos 6 meses, uma linha por área, com uma barrinha para comparar os meses e o total.
 - **Despesas operacionais por área** — quanto cada área da empresa gastou (Administração, Comercial, Marketing, Tecnologia, Operações, Gestão, Serviços profissionais, Infraestrutura, Financeiro…).
 - **Como cada despesa é classificada** — os exemplos do pedido, já existentes como categorias com o tipo certo: custos fixos (Aluguel, Internet, Telefonia, Sistemas e softwares, Hospedagem e infraestrutura digital, Salários e remunerações fixas, Contabilidade, Serviços contratados recorrentes); custos variáveis (Comissões comerciais, Campanhas de publicidade, Taxas por transação, Serviços cobrados por utilização, Custos de aquisição de clientes, Despesas relacionadas a vendas); extraordinárias (Reformas, Gastos não recorrentes); compra de bens (Compra de equipamentos, Aquisição de mobiliário, Investimentos em estrutura).
 
@@ -250,6 +253,8 @@ Menu **Gestão Financeira → Orçamento**. Para cada categoria de despesa:
 
 - **Orçamento mensal** — editável na própria tabela (digite e clique fora; em branco = sem orçamento). É o mesmo valor do campo *Orçamento/mês* da tela de Categorias;
 - **Orçado no período**, **Utilizado** (despesas pagas), **Restante**, **Consumido (%)** e **Projeção do mês** (ritmo de gasto até hoje levado até o fim do mês; só no mês atual).
+
+**Orçamento por área (centro de custo):** segunda tabela da tela, com o **Orçamento mensal** de cada área (editável), orçado, utilizado (despesas pagas na área, pela divisão de cada lançamento), restante, % consumido e projeção. Os avisos e o sino também valem para as áreas.
 
 **Período:** *Este mês*, *Mês anterior*, *Últimos 3 meses* ou *Este ano* (o orçado multiplica pelos meses). No topo, os cartões **Orçamento aprovado**, **Valor já utilizado**, **Valor restante** e **Percentual consumido**, os avisos em amarelo (a partir de 80%) e vermelho (estourou) e o gráfico **Orçado × realizado por categoria**. O sino também avisa em 80% e no estouro.
 
@@ -433,6 +438,7 @@ Não. Parcela de cliente é em **Pagamentos**. Aqui entra só o dinheiro da Prim
 
 - Pronto: painel, lançamentos (com repetição mensal, pagamento e recebimento inteiro ou parcial, quitação com juros ou desconto, histórico de pagamentos, estorno de cada pagamento, cancelamento com estorno automático e comprovante), situação calculada (prevista, a vencer, vencida, parcial, paga, cancelada), tipo da despesa, data de competência, forma de pagamento, centros de custo com divisão entre áreas, transferências entre contas próprias, resultado gerencial nos regimes de caixa e de competência, fluxo de caixa, planilhas para o contador, comissões da equipe, contas e categorias.
 - Pronto (Etapa 4d): **Centro de comando** do Dashboard com os cartões *Saldo em conta*, *A pagar em 7 dias*, *A receber atrasado* e *Comissões a aprovar* (valores em aberto contam só o que falta), e os alertas da Gestão Financeira na lista *Atenção agora* (manual 01, seção 4.4.1); **Relatório Financeiro** na Central de Relatórios (manual 19), visível só para quem vê o financeiro.
+- Pronto (01/12/2026, terceira parte): **orçamento por área**, **evolução mês a mês por área** e **receita das operações de carta** (percentual sobre o crédito, sem duplicar, com origem identificada).
 - Pronto (01/12/2026, segunda parte): **12 relatórios gerenciais** com filtros e planilha; tela **Orçamento**; gráfico de receitas × despesas por **mês, trimestre ou ano**; **Evolução do caixa**; atalho para os lançamentos da categoria clicada; repetição **personalizada**; **histórico de vencimento e valor** nas observações; **Lançado por** no histórico.
 - Pronto (auditoria de 01/12/2026): **orçamento mensal por categoria** com orçado × realizado e alertas de 80%/estouro; **Resultado do mês**, **Painel de vencimentos** e **Resumo gerencial** na Visão geral; **repetição** semanal, mensal, trimestral, semestral e anual com **Alterar o valor** e **Encerrar**; **Conferir com o extrato** em cada conta; **Baixar planilha** em todas as listas; **fornecedor conhecido** preenchendo como da última vez; aviso no sino de **despesa extraordinária** registrada.
 - Pronto: **Retrato financeiro** (todos os números com a origem, gasto por área, arquivo para baixar) e os **8 indicadores** do painel com os filtros Hoje, Esta semana, Este mês, Mês anterior, 3 e 6 meses, Este ano, Ano anterior e Período personalizado.

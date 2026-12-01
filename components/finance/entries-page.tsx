@@ -39,6 +39,7 @@ export async function EntriesPage({
   situations,
   dueSummary,
   natureSummary,
+  top,
 }: {
   active: string;
   title: string;
@@ -49,6 +50,8 @@ export async function EntriesPage({
   situations?: Situation[];
   dueSummary?: boolean;
   natureSummary?: boolean;
+  /** Conteúdo extra acima da lista (ex.: receita das operações em Receitas). */
+  top?: React.ReactNode;
 }) {
   const [{ organizationId, permissions }, sp] = await Promise.all([requireActiveMembership(), searchParams]);
   const canRead = can(permissions, PERMISSION.financeRead);
@@ -57,6 +60,7 @@ export async function EntriesPage({
   if (!initial.situation) initial.situation = defaultSituation;
   return (
     <FinanceShell active={active} title={title} description={description} canRead={canRead}>
+      {data && top ? <div className="mb-4">{top}</div> : null}
       {data ? (
         <EntriesView
           // Um link novo (outros filtros) recomeça a lista com os filtros dele.

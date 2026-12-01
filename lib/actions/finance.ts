@@ -126,18 +126,21 @@ export async function saveFinanceCategory(input: {
   });
 }
 
-export async function saveFinanceCostCenter(input: { id?: string; name: string; isActive: boolean }): Promise<Result> {
+export async function saveFinanceCostCenter(input: { id?: string; name: string; isActive: boolean; monthlyBudget?: number | null }): Promise<Result> {
   return run(async () => {
     const { organizationId } = await guard();
     const supabase = await createClient();
     const { error } = input.id
       ? await supabase
           .from("finance_cost_centers")
-          .update({ name: input.name.trim(), is_active: input.isActive })
+          .update({ name: input.name.trim(), is_active: input.isActive, ...(input.monthlyBudget !== undefined ? { monthly_budget: input.monthlyBudget } : {}) })
           .eq("id", input.id)
           .eq("organization_id", organizationId)
       : await supabase.from("finance_cost_centers").insert({ organization_id: organizationId, name: input.name.trim() });
-    if (error) return { ok: false, error: friendly(error, "Não foi possível salvar o centro de custo.") };
+    if (error) {
+      if (error.code === "42703") return { ok: false, error: "O orçamento por área ainda não foi ativado no banco (falta rodar o comando)." };
+      return { ok: false, error: friendly(error, "Não foi possível salvar o centro de custo.") };
+    }
     revalidateFinance();
     return { ok: true };
   });
@@ -765,4 +768,45 @@ function addMonthsLocal(date: string, n: number): string {
   const [y, m] = date.split("-").map(Number);
   const total = y * 12 + (m - 1) + n;
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}-01`;
+}
+
+// ── Receita das operações de carta (item 14) ─────────────────────────
+export async function saveFinanceSettings(input: { operationCommissionPct: number; operationCommissionDays: number; operationIncomeCategoryId: string | null }): Promise<Result> {
+  return run(async () => {
+    const { organizationId } = await guard();
+    if (!(input.operationCommissionPct >= 0 && input.operationCommissionPct <= 100)) return { ok: false, error: "O percentual precisa ficar entre 0 e 100." };
+    const days = Math.trunc(input.operationCommissionDays);
+    if (!(days >= 0 && days <= 365)) return { ok: false, error: "O prazo precisa ficar entre 0 e 365 dias." };
+    const supabase = await createClient();
+    const { error } = await supabase.from("finance_settings").upsert(
+      {
+        organization_id: organizationId,
+        operation_commission_pct: Math.round(input.operationCommissionPct * 10000) / 10000,
+        operation_commission_days: days,
+        operation_income_category_id: input.operationIncomeCategoryId,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "organization_id" },
+    );
+    if (error) {
+      if (error.code === "42P01" || error.code === "PGRST205") return { ok: false, error: "A receita das operações ainda não foi ativada no banco (falta rodar o comando)." };
+      return { ok: false, error: friendly(error, "Não foi possível salvar a configuração.") };
+    }
+    revalidateFinance();
+    return { ok: true };
+  });
+}
+
+/** Cria a receita "a receber" de cada operação de carta que ainda não tem (sem duplicar). */
+export async function generateOperationIncome(): Promise<Result & { created?: number }> {
+  try {
+    const { organizationId } = await guard();
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("finance_generate_operation_income", { p_org: organizationId });
+    if (error) return { ok: false, error: friendly(error, "Não foi possível gerar as receitas das operações.") };
+    revalidateFinance();
+    return { ok: true, created: Number(data ?? 0) };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Não foi possível concluir." };
+  }
 }

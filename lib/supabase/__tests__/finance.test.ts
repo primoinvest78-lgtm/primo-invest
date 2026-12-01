@@ -11,6 +11,8 @@ import {
   cashFlow,
   cashFlowRows,
   matchesSituation,
+  areaBudgetStatus,
+  costCenterSeries,
   budgetStatus,
   managementSummary,
   repeatDate,
@@ -451,5 +453,23 @@ describe("Gestão Financeira — 12 relatórios (item 11)", () => {
     assert.deepEqual(cat.at(-1), ["Total", 350, 100]);
     const pagar = buildReport("contas-pagar", input).rows;
     assert.equal(pagar.at(-1)![8], 600);
+  });
+});
+
+describe("Gestão Financeira — orçamento e evolução por área", () => {
+  const soft = entry({ kind: "expense", amount: 1000, allocations: [{ costCenterId: "tec", share: 60 }, { costCenterId: "com", share: 40 }] });
+  const moves = [pay(soft, 1000, "2026-11-10"), pay(soft, 500, "2026-10-10")];
+  const centers = [
+    { id: "tec", name: "Tecnologia", isActive: true, suggested: true, monthlyBudget: 700 },
+    { id: "com", name: "Comercial", isActive: true, suggested: true, monthlyBudget: 300 },
+    { id: "adm", name: "Administração", isActive: true, suggested: true, monthlyBudget: null },
+  ];
+  it("orçado × utilizado por área, pela divisão de cada lançamento", () => {
+    const r = areaBudgetStatus({ costCenters: centers, entries: [soft], movements: moves, from: "2026-11-01", to: "2026-11-30", today: "2026-12-05" });
+    assert.deepEqual(r.map((x) => [x.name, x.budget, x.spent, x.status]), [["Comercial", 300, 400, "estourou"], ["Tecnologia", 700, 600, "atencao"]]);
+  });
+  it("evolução mês a mês por área", () => {
+    const r = costCenterSeries([soft], moves, centers, ["2026-10", "2026-11"]);
+    assert.deepEqual(r.map((x) => [x.name, x.values, x.total]), [["Tecnologia", [300, 600], 900], ["Comercial", [200, 400], 600]]);
   });
 });

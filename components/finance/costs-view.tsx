@@ -13,6 +13,8 @@ import {
   addMonths,
   byCostCenter,
   byNature,
+  costCenterSeries,
+  monthLabel,
   daysBetween,
   lastMonths,
   monthKey,
@@ -127,6 +129,8 @@ export function CostsView({
       .sort((a, b) => b.paid - a.paid || b.toPay - a.toPay || a.name.localeCompare(b.name, "pt-BR"));
   };
   const areas = byCostCenter(entries, inPeriod, costCenters);
+  const areaMonths = lastMonths(today, 6);
+  const areaEvolution = costCenterSeries(entries, paid, costCenters, areaMonths);
 
   function renderTable(n: FinanceNature) {
     const rows = rowsFor(n);
@@ -280,6 +284,41 @@ export function CostsView({
               </li>
             ))}
           </ul>
+        )}
+      </Visual>
+
+      <Visual index={6} title="Evolução das despesas por área — mês a mês" subtitle="Últimos 6 meses · despesas pagas, pela divisão de cada lançamento · compare as áreas" href="/financeiro/orcamento" hrefLabel="Orçamento por área →">
+        {areaEvolution.length === 0 ? (
+          <p className="py-6 text-center text-body-sm text-card-beige-muted-foreground">Nenhuma despesa paga nos últimos 6 meses.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-[10px] font-bold uppercase tracking-[0.1em] text-card-beige-muted-foreground">
+                  <th className="py-2 pr-3">Área</th>
+                  {areaMonths.map((m) => <th key={m} className="py-2 pr-3 text-right">{monthLabel(m)}</th>)}
+                  <th className="py-2 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {areaEvolution.map((r) => {
+                  const max = Math.max(...r.values, 1);
+                  return (
+                    <tr key={r.name} className="border-b border-border/60">
+                      <td className="py-1.5 pr-3 font-semibold">{r.name}</td>
+                      {r.values.map((v, i) => (
+                        <td key={i} className="py-1.5 pr-3 text-right tabular-nums">
+                          <span className="block">{v ? formatCurrencyBRL(v) : "—"}</span>
+                          <span className="ml-auto mt-0.5 block h-1 rounded-full bg-primary/70" style={{ width: `${Math.round((v / max) * 100)}%` }} aria-hidden />
+                        </td>
+                      ))}
+                      <td className="py-1.5 text-right font-bold tabular-nums">{formatCurrencyBRL(r.total)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </Visual>
 

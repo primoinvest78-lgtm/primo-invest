@@ -61,14 +61,48 @@ export async function getFinanceCategories(organizationId: string): Promise<Fina
 
 export async function getFinanceCostCenters(organizationId: string): Promise<FinanceCostCenter[]> {
   const supabase = await createClient();
+  const query = (cols: string) => supabase.from("finance_cost_centers").select(cols).eq("organization_id", organizationId).order("sort_order").order("name");
+  // Orçamento por área (coluna nova). Sem o comando do banco, lê sem ela.
+  let res = await query("id, name, is_active, suggested, monthly_budget");
+  if (res.error && res.error.code === "42703") res = await query("id, name, is_active, suggested");
+  if (res.error) throw res.error;
+  type Row = { id: string; name: string; is_active: boolean; suggested: boolean; monthly_budget?: number | string | null };
+  return ((res.data ?? []) as unknown as Row[]).map((c) => ({
+    id: c.id,
+    name: c.name,
+    isActive: c.is_active,
+    suggested: c.suggested,
+    monthlyBudget: c.monthly_budget === null || c.monthly_budget === undefined ? null : Number(c.monthly_budget),
+  }));
+}
+
+export type FinanceSettings = { operationCommissionPct: number; operationCommissionDays: number; operationIncomeCategoryId: string | null };
+
+/** Configuração da receita das operações. Sem a tabela (comando não rodou), volta null. */
+export async function getFinanceSettings(organizationId: string): Promise<FinanceSettings | null> {
+  const supabase = await createClient();
   const { data, error } = await supabase
-    .from("finance_cost_centers")
-    .select("id, name, is_active, suggested")
+    .from("finance_settings")
+    .select("operation_commission_pct, operation_commission_days, operation_income_category_id")
     .eq("organization_id", organizationId)
-    .order("sort_order")
-    .order("name");
-  if (error) throw error;
-  return (data ?? []).map((c) => ({ id: c.id, name: c.name, isActive: c.is_active, suggested: c.suggested }));
+    .maybeSingle();
+  if (error) return null;
+  return {
+    operationCommissionPct: data ? Number(data.operation_commission_pct) : 0,
+    operationCommissionDays: data ? Number(data.operation_commission_days) : 30,
+    operationIncomeCategoryId: data?.operation_income_category_id ?? null,
+  };
+}
+
+/** Quantas operações de carta ainda não têm a receita da Primo Invest. */
+export async function countOperationsWithoutIncome(organizationId: string): Promise<number> {
+  const supabase = await createClient();
+  const [{ data: contracts }, { data: done }] = await Promise.all([
+    supabase.from("consortium_contracts").select("id").eq("organization_id", organizationId).not("status", "in", "(proposal,cancelled)").gt("credit_amount", 0),
+    supabase.from("finance_entries").select("contract_id").eq("organization_id", organizationId).eq("origin", "operacao").neq("status", "cancelled"),
+  ]);
+  const has = new Set(((done ?? []) as { contract_id: string | null }[]).map((d) => d.contract_id));
+  return ((contracts ?? []) as { id: string }[]).filter((c) => !has.has(c.id)).length;
 }
 
 type RawEntry = {
@@ -96,6 +130,7 @@ type RawEntry = {
   created_at: string;
   is_sample: boolean | null;
   created_by: string | null;
+  origin?: "operacao" | null;
   category: { name: string } | null;
   account: { name: string } | null;
   allocations: { cost_center_id: string; share: number | string }[] | null;
@@ -122,21 +157,20 @@ type RawMovement = {
 
 async function fetchEntries(organizationId: string): Promise<RawEntry[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("finance_entries")
-    .select(
-      `id, kind, description, category_id, account_id, amount, due_date, competence_date, nature, payment_method,
+  const cols = (withOrigin: boolean) =>
+    `${withOrigin ? "origin, " : ""}id, kind, description, category_id, account_id, amount, due_date, competence_date, nature, payment_method,
        status, settled_on, settled_amount, counterparty, client_id, contract_id, document_id, recurrence_group_id,
        recurrence_index, notes, cancel_reason, created_at, is_sample, created_by,
        category:finance_categories!finance_entries_category_id_fkey(name),
        account:finance_accounts!finance_entries_account_id_fkey(name),
-       allocations:finance_entry_allocations!finance_entry_allocations_entry_id_fkey(cost_center_id, share)`,
-    )
-    .eq("organization_id", organizationId)
-    .order("due_date", { ascending: false })
-    .limit(5000);
-  if (error) throw error;
-  return (data ?? []) as unknown as RawEntry[];
+       allocations:finance_entry_allocations!finance_entry_allocations_entry_id_fkey(cost_center_id, share)`;
+  const run = (withOrigin: boolean) =>
+    supabase.from("finance_entries").select(cols(withOrigin)).eq("organization_id", organizationId).order("due_date", { ascending: false }).limit(5000);
+  // Coluna "origin" (receita das operações). Sem o comando do banco, lê sem ela.
+  let res = await run(true);
+  if (res.error && res.error.code === "42703") res = await run(false);
+  if (res.error) throw res.error;
+  return (res.data ?? []) as unknown as RawEntry[];
 }
 
 async function fetchMovements(organizationId: string): Promise<RawMovement[]> {
@@ -204,6 +238,7 @@ export async function getFinanceLedger(organizationId: string): Promise<{ entrie
     createdAt: e.created_at,
     isSample: Boolean(e.is_sample),
     createdByName: e.created_by ? creatorName.get(e.created_by) ?? null : null,
+    origin: e.origin ?? null,
   }));
 
   const byId = new Map(entries.map((e) => [e.id, e]));

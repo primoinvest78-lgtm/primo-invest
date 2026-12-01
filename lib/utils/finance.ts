@@ -53,6 +53,8 @@ export type FinanceCostCenter = {
   name: string;
   isActive: boolean;
   suggested: boolean;
+  /** Orçamento mensal da área (null = sem orçamento). */
+  monthlyBudget?: number | null;
 };
 
 export type FinanceAllocation = { costCenterId: string; share: number };
@@ -89,6 +91,8 @@ export type FinanceEntry = {
   isSample?: boolean;
   /** Quem lançou (responsável pelo lançamento). */
   createdByName?: string | null;
+  /** De onde veio: "operacao" = receita gerada de uma operação de carta. */
+  origin?: "operacao" | null;
 };
 
 export type FinanceMovement = {
@@ -1152,4 +1156,48 @@ export function managementSummary(input: {
     }
   }
   return out;
+}
+
+/**
+ * Orçamento por ÁREA (centro de custo): orçado (orçamento mensal × meses do
+ * período) × despesas pagas na área (pela divisão de cada lançamento).
+ */
+export function areaBudgetStatus(input: {
+  costCenters: FinanceCostCenter[];
+  entries: FinanceEntry[];
+  movements: FinanceMovement[];
+  from: string;
+  to: string;
+  today: string;
+}): BudgetRow[] {
+  const { costCenters, entries, movements, from, to, today } = input;
+  const months = Math.max(monthsBetween(from, to).length, 1);
+  const spentBy = new Map(byCostCenter(entries, movements.filter((m) => m.movedOn >= from && m.movedOn <= to), costCenters).map((a) => [a.costCenterId, a.total]));
+  const currentMonthOnly = monthKey(from) === monthKey(today) && monthKey(to) === monthKey(today);
+  const dayOfMonth = Number(today.slice(8, 10));
+  const daysInMonth = Number(addDays(addMonths(`${monthKey(today)}-01`, 1), -1).slice(8, 10));
+  return costCenters
+    .filter((c) => (c.monthlyBudget ?? 0) > 0)
+    .map((c) => {
+      const budget = round(Number(c.monthlyBudget) * months);
+      const spent = round(spentBy.get(c.id) ?? 0);
+      const usedPct = budget ? Math.round((spent / budget) * 1000) / 10 : 0;
+      const status: BudgetRow["status"] = usedPct > 100 ? "estourou" : usedPct >= 80 ? "atencao" : "ok";
+      return { categoryId: c.id, name: c.name, budget, spent, difference: round(budget - spent), usedPct, projected: currentMonthOnly ? round((spent / Math.max(dayOfMonth, 1)) * daysInMonth) : null, status };
+    })
+    .sort((a, b) => b.usedPct - a.usedPct);
+}
+
+/** Despesa paga por área, mês a mês (para a evolução por área). */
+export function costCenterSeries(entries: FinanceEntry[], movements: FinanceMovement[], centers: { id: string; name: string }[], months: string[]): { name: string; values: number[]; total: number }[] {
+  const rows = new Map<string, number[]>();
+  months.forEach((m, i) => {
+    const first = `${m}-01`;
+    const last = addDays(addMonths(first, 1), -1);
+    for (const a of byCostCenter(entries, movements.filter((x) => x.movedOn >= first && x.movedOn <= last), centers)) {
+      if (!rows.has(a.name)) rows.set(a.name, months.map(() => 0));
+      rows.get(a.name)![i] = a.total;
+    }
+  });
+  return [...rows.entries()].map(([name, values]) => ({ name, values, total: round(values.reduce((s, v) => s + v, 0)) })).sort((a, b) => b.total - a.total);
 }

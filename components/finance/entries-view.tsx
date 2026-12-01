@@ -358,6 +358,11 @@ export function EntriesView({
                       {e.description}
                       <StageBadge entry={e} today={today} />
                       {e.isSample ? <span className="rounded-full border border-primary/50 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Exemplo</span> : null}
+                      {e.origin === "operacao" && e.contractId ? (
+                        <Link href={`/cartas-de-credito/carteira/${e.contractId}`} className="rounded-full bg-info/15 px-2 py-0.5 text-[10px] font-bold uppercase text-foreground hover:underline">
+                          Da operação de carta →
+                        </Link>
+                      ) : null}
                     </p>
                     <p className="mt-0.5 text-xs text-card-beige-muted-foreground">
                       {KIND_LABEL[e.kind]} · {e.categoryName}

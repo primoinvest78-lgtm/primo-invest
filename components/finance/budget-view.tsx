@@ -9,10 +9,10 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Toolti
 
 import { EXPENSE, kfmt, Slicer, TICK, TOOLTIP, Visual } from "@/components/finance/finance-dashboard";
 import { Input } from "@/components/ui/input";
-import { saveFinanceCategory } from "@/lib/actions/finance";
+import { saveFinanceCategory, saveFinanceCostCenter } from "@/lib/actions/finance";
 import { reportActionError } from "@/lib/utils/action-error";
 import { formatCurrencyBRL } from "@/lib/utils/format";
-import { addDays, addMonths, budgetStatus, monthKey, NATURE_LABEL, type FinanceCategory, type FinanceMovement } from "@/lib/utils/finance";
+import { addDays, addMonths, areaBudgetStatus, budgetStatus, monthKey, NATURE_LABEL, type FinanceCategory, type FinanceCostCenter, type FinanceEntry, type FinanceMovement } from "@/lib/utils/finance";
 
 type Period = "mes" | "anterior" | "3m" | "ano";
 const PERIOD_LABEL: Record<Period, string> = { mes: "Este mês", anterior: "Mês anterior", "3m": "Últimos 3 meses", ano: "Este ano" };
@@ -23,6 +23,33 @@ function range(p: Period, today: string) {
   if (p === "3m") return { from: addMonths(first, -2), to: today };
   if (p === "ano") return { from: `${today.slice(0, 4)}-01-01`, to: today };
   return { from: first, to: today };
+}
+
+function AreaBudgetInput({ c, canWrite }: { c: FinanceCostCenter; canWrite: boolean }) {
+  const router = useRouter();
+  const [value, setValue] = useState(c.monthlyBudget ? String(c.monthlyBudget).replace(".", ",") : "");
+  const [error, setError] = useState<string | null>(null);
+  if (!canWrite) return <span className="tabular-nums">{c.monthlyBudget ? formatCurrencyBRL(c.monthlyBudget) : "—"}</span>;
+  async function save() {
+    const raw = value.trim();
+    const v = raw ? Number(raw.replace(/\./g, "").replace(",", ".")) : null;
+    if (raw && !(v !== null && Number.isFinite(v) && v >= 0)) return setError("Valor inválido");
+    if ((v ?? null) === (c.monthlyBudget ?? null)) return;
+    setError(null);
+    try {
+      const r = await saveFinanceCostCenter({ id: c.id, name: c.name, isActive: c.isActive, monthlyBudget: v });
+      if (!r.ok) return setError(r.error);
+      router.refresh();
+    } catch (err) {
+      reportActionError(err, "Não foi possível salvar o orçamento da área.");
+    }
+  }
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Input aria-label={`Orçamento mensal da área ${c.name}`} inputMode="decimal" value={value} placeholder="sem" onChange={(e) => setValue(e.target.value)} onBlur={save} className="h-8 w-28 text-right" />
+      {error ? <span className="text-[10px] text-destructive">{error}</span> : null}
+    </span>
+  );
 }
 
 function BudgetInput({ c, canWrite }: { c: FinanceCategory; canWrite: boolean }) {
@@ -63,16 +90,32 @@ function BudgetInput({ c, canWrite }: { c: FinanceCategory; canWrite: boolean })
  * o utilizado, o restante, o % consumido e a projeção até o fim do mês.
  * Atenção a partir de 80%; acima de 100% = estourou (o sino também avisa).
  */
-export function BudgetView({ categories, movements, today, canWrite }: { categories: FinanceCategory[]; movements: FinanceMovement[]; today: string; canWrite: boolean }) {
+export function BudgetView({
+  categories,
+  costCenters = [],
+  entries = [],
+  movements,
+  today,
+  canWrite,
+}: {
+  categories: FinanceCategory[];
+  costCenters?: FinanceCostCenter[];
+  entries?: FinanceEntry[];
+  movements: FinanceMovement[];
+  today: string;
+  canWrite: boolean;
+}) {
   const [period, setPeriod] = useState<Period>("mes");
   const { from, to } = range(period, today);
   const rows = budgetStatus({ categories, movements, from, to, today });
+  const areaRows = areaBudgetStatus({ costCenters, entries, movements, from, to, today });
+  const areaById = new Map(areaRows.map((r) => [r.categoryId, r]));
   const expenseCats = categories.filter((c) => c.kind === "expense" && c.isActive);
   const byId = new Map(rows.map((r) => [r.categoryId, r]));
   const totBudget = rows.reduce((s, r) => s + r.budget, 0);
   const totSpent = rows.reduce((s, r) => s + r.spent, 0);
-  const over = rows.filter((r) => r.status === "estourou");
-  const warn = rows.filter((r) => r.status === "atencao");
+  const over = [...rows, ...areaRows.map((r) => ({ ...r, name: `área ${r.name}` }))].filter((r) => r.status === "estourou");
+  const warn = [...rows, ...areaRows.map((r) => ({ ...r, name: `área ${r.name}` }))].filter((r) => r.status === "atencao");
 
   return (
     <div className="space-y-5">
@@ -157,6 +200,42 @@ export function BudgetView({ categories, movements, today, canWrite }: { categor
                     </td>
                     <td className="py-1.5 pr-3 text-xs text-card-beige-muted-foreground">{c.defaultNature ? NATURE_LABEL[c.defaultNature] : "—"}</td>
                     <td className="py-1.5 pr-3 text-right"><BudgetInput c={c} canWrite={canWrite} /></td>
+                    <td className="py-1.5 pr-3 text-right tabular-nums">{r ? formatCurrencyBRL(r.budget) : "—"}</td>
+                    <td className="py-1.5 pr-3 text-right tabular-nums">{r ? formatCurrencyBRL(r.spent) : "—"}</td>
+                    <td className={`py-1.5 pr-3 text-right font-semibold tabular-nums ${r && r.difference < 0 ? "text-destructive" : ""}`}>{r ? formatCurrencyBRL(r.difference) : "—"}</td>
+                    <td className="py-1.5 pr-3 text-right tabular-nums">{r ? `${r.usedPct.toLocaleString("pt-BR")}%` : "—"}</td>
+                    <td className="py-1.5 text-right tabular-nums text-card-beige-muted-foreground">{r?.projected !== null && r?.projected !== undefined ? formatCurrencyBRL(r.projected) : "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Visual>
+
+      <Visual index={2} title="Orçamento por área (centro de custo)" subtitle={canWrite ? "Limite mensal de cada área. Utilizado = despesas pagas na área, pela divisão de cada lançamento." : "Limite mensal de cada área."}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-[10px] font-bold uppercase tracking-[0.1em] text-card-beige-muted-foreground">
+                <th className="py-2 pr-3">Área</th>
+                <th className="py-2 pr-3 text-right">Orçamento mensal</th>
+                <th className="py-2 pr-3 text-right">Orçado no período</th>
+                <th className="py-2 pr-3 text-right">Utilizado</th>
+                <th className="py-2 pr-3 text-right">Restante</th>
+                <th className="py-2 pr-3 text-right">Consumido</th>
+                <th className="py-2 text-right">Projeção do mês</th>
+              </tr>
+            </thead>
+            <tbody>
+              {costCenters.filter((c) => c.isActive).map((c) => {
+                const r = areaById.get(c.id);
+                return (
+                  <tr key={c.id} className={`border-b border-border/60 ${r?.status === "estourou" ? "bg-destructive/10" : r?.status === "atencao" ? "bg-warning/10" : ""}`}>
+                    <td className="py-1.5 pr-3">
+                      <Link href={`/financeiro/despesas?situacao=all&area=${c.id}`} className="font-semibold hover:text-accent hover:underline">{c.name}</Link>
+                    </td>
+                    <td className="py-1.5 pr-3 text-right"><AreaBudgetInput c={c} canWrite={canWrite} /></td>
                     <td className="py-1.5 pr-3 text-right tabular-nums">{r ? formatCurrencyBRL(r.budget) : "—"}</td>
                     <td className="py-1.5 pr-3 text-right tabular-nums">{r ? formatCurrencyBRL(r.spent) : "—"}</td>
                     <td className={`py-1.5 pr-3 text-right font-semibold tabular-nums ${r && r.difference < 0 ? "text-destructive" : ""}`}>{r ? formatCurrencyBRL(r.difference) : "—"}</td>

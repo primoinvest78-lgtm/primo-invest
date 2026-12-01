@@ -1,11 +1,11 @@
 import { can, PERMISSION, type PermissionList } from "@/lib/auth/permissions";
-import { getFinanceAccounts, getFinanceCategories, getFinanceLedger } from "@/lib/data/finance";
+import { getFinanceAccounts, getFinanceCategories, getFinanceCostCenters, getFinanceLedger } from "@/lib/data/finance";
 import { insertNotificationsOnce } from "@/lib/data/notifications";
 import { createClient } from "@/lib/supabase/server";
 import { bestEffort } from "@/lib/supabase/expect-rows";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 import { formatCurrencyBRL } from "@/lib/utils/format";
-import { budgetStatus, matchesSituation, monthKey, projection, remaining, type BudgetRow, type FinanceEntry } from "@/lib/utils/finance";
+import { areaBudgetStatus, budgetStatus, matchesSituation, monthKey, projection, remaining, type BudgetRow, type FinanceEntry } from "@/lib/utils/finance";
 
 /**
  * Avisos gerais da Primo Invest no sino (uma vez por dia por pessoa, junto
@@ -122,14 +122,22 @@ export async function syncInstitutionDigest(organizationId: string, userId: stri
   const drafts: Draft[] = [];
 
   if (can(permissions, PERMISSION.financeRead)) {
-    const [accounts, ledger, comm, categories] = await Promise.all([
+    const [accounts, ledger, comm, categories, centers] = await Promise.all([
       getFinanceAccounts(organizationId),
       getFinanceLedger(organizationId),
       supabase.from("commissions").select("amount").eq("organization_id", organizationId).eq("status", "pending"),
       getFinanceCategories(organizationId),
+      getFinanceCostCenters(organizationId),
     ]);
     const monthStart = `${monthKey(today)}-01`;
-    const budgets = budgetStatus({ categories, movements: ledger.movements, from: monthStart, to: today, today });
+    const budgets = [
+      ...budgetStatus({ categories, movements: ledger.movements, from: monthStart, to: today, today }),
+      ...areaBudgetStatus({ costCenters: centers, entries: ledger.entries, movements: ledger.movements, from: monthStart, to: today, today }).map((b) => ({
+        ...b,
+        categoryId: `area-${b.categoryId}`,
+        name: `área ${b.name}`,
+      })),
+    ];
     const since = new Date(Date.now() - 86_400_000).toISOString();
     const extra = ledger.entries.filter((e) => e.kind === "expense" && e.nature === "extraordinary" && e.status !== "cancelled" && e.createdAt >= since);
     const proj = projection(accounts, ledger.entries, ledger.movements, today, 4).slice(1);
