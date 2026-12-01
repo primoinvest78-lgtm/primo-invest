@@ -23,7 +23,7 @@ export function RelationshipSummary({
             href={item.href}
             className="flex min-h-[54px] items-center justify-between gap-4 rounded-xl border border-border bg-muted/60 p-3.5 transition-colors duration-150 hover:border-primary/40 hover:bg-muted"
           >
-            <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+            <span className="min-w-0 flex-1 line-clamp-2 break-words text-sm font-medium text-foreground">
               {item.label}
             </span>
 

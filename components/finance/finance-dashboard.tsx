@@ -349,9 +349,29 @@ export function FinanceDashboard({
         <KpiCard index={3} label="Resultado do período" value={cur.result} delta={month || category ? undefined : variation(cur.result, prev.result)} icon={Scale} tone={cur.result >= 0 ? "income" : "expense"} href="/financeiro/resultado" />
         <KpiCard index={4} label="A pagar em 7 dias" value={due7} icon={CalendarClock} tone="warning" sub={overduePay ? `${formatCurrencyBRL(overduePay)} atrasado` : "nada atrasado"} href="/financeiro/contas-a-pagar?situacao=7d" />
         <KpiCard index={5} label="A receber atrasado" value={overdueRec} icon={TriangleAlert} tone={overdueRec ? "expense" : undefined} href="/financeiro/contas-a-receber?situacao=overdue" />
-        <KpiCard index={6} label="Custos fixos no período" value={fixedTotal} delta={month || category ? undefined : variation(fixedTotal, prevFixed)} deltaGoodWhenUp={false} icon={Lock} tone="expense" sub="existem todo mês" href="/financeiro/despesas?natureza=fixed&situacao=settled" />
-        <KpiCard index={7} label="Custos variáveis no período" value={variableTotal} delta={month || category ? undefined : variation(variableTotal, prevVariable)} deltaGoodWhenUp={false} icon={Shuffle} tone="expense" sub={otherNature ? `+ ${formatCurrencyBRL(otherNature)} extraordinários/bens/sem tipo` : "acompanham o movimento"} href="/financeiro/despesas?natureza=variable&situacao=settled" />
+        <KpiCard index={6} label="Despesas fixas (custos fixos)" value={fixedTotal} delta={month || category ? undefined : variation(fixedTotal, prevFixed)} deltaGoodWhenUp={false} icon={Lock} tone="expense" sub="existem todo mês" href="/financeiro/despesas?natureza=fixed&situacao=settled" />
+        <KpiCard index={7} label="Despesas variáveis (custos variáveis)" value={variableTotal} delta={month || category ? undefined : variation(variableTotal, prevVariable)} deltaGoodWhenUp={false} icon={Shuffle} tone="expense" sub={otherNature ? `+ ${formatCurrencyBRL(otherNature)} extraordinários/bens/sem tipo` : "acompanham o movimento"} href="/financeiro/despesas?natureza=variable&situacao=settled" />
       </div>
+
+      {/* Custos fixos × variáveis (pedido do item 3.5) */}
+      <Visual index={0} title="Custos fixos × custos variáveis — mês a mês" subtitle="Despesas pagas, separadas pelo tipo · fixas existem todo mês; variáveis acompanham o movimento" href="/financeiro/despesas?situacao=settled" hrefLabel="Despesas →">
+        <div className="h-[260px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={natureByMonth} margin={{ left: 0, right: 8, top: 8 }}>
+              <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
+              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={TICK} />
+              <YAxis tickLine={false} axisLine={false} tick={TICK} width={48} tickFormatter={kfmt} />
+              <Tooltip contentStyle={TOOLTIP} formatter={(v, n) => [formatCurrencyBRL(Number(v)), NATURE_NAME[String(n)] ?? String(n)]} />
+              <Legend formatter={(v) => NATURE_NAME[String(v)] ?? String(v)} wrapperStyle={{ fontSize: 11 }} />
+              <Bar dataKey="fixed" stackId="n" fill={NAVY} maxBarSize={34} />
+              <Bar dataKey="variable" stackId="n" fill={MINT} maxBarSize={34} />
+              <Bar dataKey="extraordinary" stackId="n" fill="var(--warning)" maxBarSize={34} />
+              <Bar dataKey="asset" stackId="n" fill="var(--info)" maxBarSize={34} />
+              <Bar dataKey="none" stackId="n" fill="var(--card-beige-muted-foreground)" fillOpacity={0.45} radius={[4, 4, 0, 0]} maxBarSize={34} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Visual>
 
       {/* Visuais */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
@@ -406,24 +426,6 @@ export function FinanceDashboard({
           )}
         </Visual>
 
-        <Visual index={2} className="xl:col-span-3" title="Custos fixos × variáveis por mês" subtitle="Despesas pagas, separadas pelo tipo · fixas existem todo mês; variáveis acompanham o movimento" href="/financeiro/despesas?situacao=settled" hrefLabel="Despesas →">
-          <div className="h-[260px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={natureByMonth} margin={{ left: 0, right: 8, top: 8 }}>
-                <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={TICK} />
-                <YAxis tickLine={false} axisLine={false} tick={TICK} width={48} tickFormatter={kfmt} />
-                <Tooltip contentStyle={TOOLTIP} formatter={(v, n) => [formatCurrencyBRL(Number(v)), NATURE_NAME[String(n)] ?? String(n)]} />
-                <Legend formatter={(v) => NATURE_NAME[String(v)] ?? String(v)} wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="fixed" stackId="n" fill={NAVY} maxBarSize={34} />
-                <Bar dataKey="variable" stackId="n" fill={MINT} maxBarSize={34} />
-                <Bar dataKey="extraordinary" stackId="n" fill="var(--warning)" maxBarSize={34} />
-                <Bar dataKey="asset" stackId="n" fill="var(--info)" maxBarSize={34} />
-                <Bar dataKey="none" stackId="n" fill="var(--card-beige-muted-foreground)" fillOpacity={0.45} radius={[4, 4, 0, 0]} maxBarSize={34} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Visual>
 
         <Visual index={3} title="Resultado acumulado" subtitle="Soma mês a mês do resultado realizado" href="/financeiro/resultado" hrefLabel="Resultado →">
           <div className="h-[220px] w-full">

@@ -31,7 +31,7 @@ export function CenterRequestsSection({ requests }: { requests: DocumentRequestL
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className={["h-2 w-2 shrink-0 rounded-full", STATUS_DOT[request.status] ?? "bg-muted-foreground"].join(" ")} />
-                <p className="truncate text-sm font-semibold text-foreground">{request.title}</p>
+                <p className="line-clamp-2 break-words text-sm font-semibold text-foreground">{request.title}</p>
                 <span className="shrink-0 text-xs font-medium text-card-beige-muted-foreground">
                   {requestStatusLabel(request.status)}
                 </span>

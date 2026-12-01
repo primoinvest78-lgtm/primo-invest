@@ -14,7 +14,7 @@ function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-label font-bold uppercase text-card-beige-muted-foreground">{label}</dt>
-      <dd className="mt-1 truncate text-body-sm font-semibold text-foreground">{value}</dd>
+      <dd className="mt-1 line-clamp-2 break-words text-body-sm font-semibold text-foreground">{value}</dd>
     </div>
   );
 }

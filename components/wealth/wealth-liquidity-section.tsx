@@ -34,7 +34,7 @@ export function WealthLiquiditySection({ overview }: { overview: WealthOverview 
               className="flex items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-3 transition-colors duration-150 hover:bg-black/10"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">
+                <p className="line-clamp-2 break-words text-sm font-semibold text-foreground">
                   <Link href={`/patrimonio/contas/${account.id}`} className="hover:text-primary hover:underline">
                     {account.accountName ?? account.institutionName ?? "Conta"}
                   </Link>

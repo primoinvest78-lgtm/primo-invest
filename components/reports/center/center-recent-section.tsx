@@ -24,8 +24,8 @@ function ReportRow({ report, index }: { report: ReportListItem; index: number })
         </span>
 
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-body font-bold text-foreground">{report.title}</span>
-          <span className="block truncate text-caption text-card-beige-muted-foreground">
+          <span className="block line-clamp-2 break-words text-body font-bold text-foreground">{report.title}</span>
+          <span className="block line-clamp-2 break-words text-caption text-card-beige-muted-foreground">
             {REPORT_TYPE_LABEL[report.type]}
             {report.clientName ? ` · ${report.clientName}` : " · toda a carteira"}
             {" · "}
@@ -136,10 +136,10 @@ export function CenterRecentSection({ reports }: { reports: ReportListItem[] }) 
                   className="flex items-center justify-between gap-3 px-4 py-3"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-body-sm font-bold text-foreground">
+                    <span className="block line-clamp-2 break-words text-body-sm font-bold text-foreground">
                       {report.title}
                     </span>
-                    <span className="block truncate text-caption text-card-beige-muted-foreground">
+                    <span className="block line-clamp-2 break-words text-caption text-card-beige-muted-foreground">
                       {REPORT_TYPE_LABEL[report.type]}
                     </span>
                   </span>

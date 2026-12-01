@@ -126,7 +126,7 @@ export default async function ClienteCartaPage({ params }: { params: Promise<{ i
             {documents.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3 py-2">
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-foreground">{d.name}</span>
+                  <span className="block line-clamp-2 break-words text-sm font-semibold text-foreground">{d.name}</span>
                   <span className="block text-[11px] text-card-beige-muted-foreground">
                     {d.docType ? CREDIT_LETTER_DOC_TYPE_LABEL[d.docType] ?? d.docType : "Documento"} · {formatDate(d.createdAt)}
                   </span>

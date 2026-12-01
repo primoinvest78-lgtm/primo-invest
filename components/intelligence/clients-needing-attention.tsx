@@ -75,7 +75,7 @@ export function ClientsNeedingAttention({ insights }: { insights: Insight[] }) {
               render={<Link href={`/inteligencia/${group.clientId}`} />}
               className="h-auto w-full justify-between gap-2 rounded-2xl px-4 py-3"
             >
-              <span className="min-w-0 truncate text-left font-semibold text-foreground">{group.clientName}</span>
+              <span className="min-w-0 line-clamp-2 break-words text-left font-semibold text-foreground">{group.clientName}</span>
               <span className="flex shrink-0 items-center gap-2">
                 {group.criticalCount > 0 ? (
                   <span className="rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-[10px] font-bold uppercase text-destructive">

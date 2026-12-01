@@ -88,7 +88,7 @@ export function SyncHistorySection({ runs }: { runs: SyncRun[] }) {
                       {syncRunStatusLabel(run.status)}
                     </span>
                   </td>
-                  <td className="max-w-[260px] truncate px-3 py-2 text-caption text-card-beige-muted-foreground">
+                  <td className="max-w-[260px] line-clamp-2 break-words px-3 py-2 text-caption text-card-beige-muted-foreground">
                     {run.errorMessage ?? "—"}
                   </td>
                 </tr>

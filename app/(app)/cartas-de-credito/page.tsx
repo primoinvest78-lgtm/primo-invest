@@ -14,11 +14,11 @@ const NAV_LINK =
 function Indicator({ label, value, hint, href }: { label: string; value: string; hint?: string; href: string }) {
   return (
     <Link href={href} className="card-premium block rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/70">
-      <p className="truncate text-label font-bold uppercase text-card-beige-muted-foreground">{label}</p>
-      <p className="mt-2 truncate text-lg font-bold text-foreground">
+      <p className="line-clamp-2 break-words text-label font-bold uppercase text-card-beige-muted-foreground">{label}</p>
+      <p className="mt-2 line-clamp-2 break-words text-lg font-bold text-foreground">
         <AnimatedNumber value={value} />
       </p>
-      {hint ? <p className="mt-1 truncate text-[11px] text-card-beige-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-1 line-clamp-2 break-words text-[11px] text-card-beige-muted-foreground">{hint}</p> : null}
     </Link>
   );
 }

@@ -54,7 +54,7 @@ export function GoalCard({
             href={`/patrimonio/metas/${goal.id}`}
             className="group flex items-center gap-1.5 text-h2 font-bold text-foreground hover:text-primary"
           >
-            <span className="truncate">{goal.name}</span>
+            <span className="line-clamp-2 break-words">{goal.name}</span>
             <ChevronRight className="h-4 w-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
           </Link>
           <p className="mt-1 text-xs font-medium uppercase text-card-beige-muted-foreground">

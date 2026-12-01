@@ -136,7 +136,7 @@ export function CenterCharts({ reports }: { reports: ReportListItem[] }) {
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: CHART_SEQUENCE[index % CHART_SEQUENCE.length] }}
                     />
-                    <span className="truncate text-body-sm font-medium text-card-beige-muted-foreground">
+                    <span className="line-clamp-2 break-words text-body-sm font-medium text-card-beige-muted-foreground">
                       {entry.label}
                     </span>
                   </span>

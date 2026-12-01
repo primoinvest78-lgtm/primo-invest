@@ -58,7 +58,7 @@ function OpportunityMiniCard({
     >
       <div className="flex items-start justify-between gap-2">
         <Link href={`/oportunidades/${opp.id}`} className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground hover:text-accent">{opp.title}</p>
+          <p className="line-clamp-2 break-words text-sm font-semibold text-foreground hover:text-accent">{opp.title}</p>
         </Link>
         <span
           className={[

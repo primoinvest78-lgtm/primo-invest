@@ -34,7 +34,7 @@ function PriorityColumn({
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5">
           <Icon className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={2} />
-          <span className="truncate text-[11px] font-bold uppercase text-card-beige-muted-foreground">
+          <span className="line-clamp-2 break-words text-[11px] font-bold uppercase text-card-beige-muted-foreground">
             {title}
           </span>
         </div>
@@ -51,7 +51,7 @@ function PriorityColumn({
             <Link
               key={opp.id}
               href={`/oportunidades/${opp.id}`}
-              className="block truncate rounded-lg px-2 py-1.5 text-xs font-semibold text-foreground transition-colors duration-150 hover:bg-black/10 hover:text-primary"
+              className="block line-clamp-2 break-words rounded-lg px-2 py-1.5 text-xs font-semibold text-foreground transition-colors duration-150 hover:bg-black/10 hover:text-primary"
             >
               {opp.title}
               {opp.estimatedValue ? (

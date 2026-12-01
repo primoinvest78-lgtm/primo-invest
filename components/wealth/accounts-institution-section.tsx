@@ -68,7 +68,7 @@ export function AccountsInstitutionSection({ accounts }: { accounts: AccountDeta
                   <Landmark className="h-4.5 w-4.5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold text-foreground">{inst.institutionName}</p>
+                  <p className="line-clamp-2 break-words font-bold text-foreground">{inst.institutionName}</p>
                   <p className="text-xs font-medium uppercase text-card-beige-muted-foreground">
                     {inst.accountCount} {inst.accountCount === 1 ? "conta" : "contas"}
                   </p>

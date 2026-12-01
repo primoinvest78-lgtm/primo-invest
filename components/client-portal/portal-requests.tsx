@@ -78,7 +78,7 @@ export function PortalRequests({
             {submissions.slice(0, 10).map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/10 px-3 py-2">
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-foreground">{s.title}</span>
+                  <span className="block line-clamp-2 break-words text-sm font-semibold text-foreground">{s.title}</span>
                   <span className="block text-[11px] text-card-beige-muted-foreground">
                     {s.fileName} · {formatDate(s.createdAt)}
                   </span>

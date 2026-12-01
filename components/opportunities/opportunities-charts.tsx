@@ -167,7 +167,7 @@ export function OpportunitiesCharts({
                 key={reason}
                 className="flex items-center justify-between gap-2 rounded-lg border border-black/10 bg-black/5 px-3 py-2 text-sm"
               >
-                <span className="truncate font-medium text-foreground">{reason}</span>
+                <span className="line-clamp-2 break-words font-medium text-foreground">{reason}</span>
                 <span className="shrink-0 font-bold text-card-beige-muted-foreground">{count}</span>
               </div>
             ))}

@@ -45,7 +45,7 @@ export function ClientOpportunitiesTab({ client }: { client: ClientProfile }) {
                 className="card-premium flex items-center justify-between gap-3 rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground">{opp.title}</p>
+                  <p className="line-clamp-2 break-words text-sm font-semibold text-foreground">{opp.title}</p>
                   <p className="text-xs font-medium uppercase text-card-beige-muted-foreground">
                     {opp.expected_close_date ? formatDate(opp.expected_close_date) : "Sem previsão"}
                   </p>

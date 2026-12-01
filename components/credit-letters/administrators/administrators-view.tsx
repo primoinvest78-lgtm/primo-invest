@@ -150,8 +150,8 @@ export function AdministratorsView({ administrators, canEdit }: { administrators
                     <Building2 className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-foreground">{a.name}</p>
-                    <p className="truncate text-xs text-card-beige-muted-foreground">{a.legalName ?? "Razão social não informada"}</p>
+                    <p className="line-clamp-2 break-words text-sm font-bold text-foreground">{a.name}</p>
+                    <p className="line-clamp-2 break-words text-xs text-card-beige-muted-foreground">{a.legalName ?? "Razão social não informada"}</p>
                   </div>
                 </div>
                 <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${a.status === "ACTIVE" ? "border-success/35 bg-success/10 text-success" : "border-black/15 text-card-beige-muted-foreground"}`}>

@@ -252,8 +252,8 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
                       <span className="flex min-w-0 items-center gap-3">
                         <Icon className="h-4 w-4 shrink-0 text-card-beige-muted-foreground" />
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-foreground">{item.title}</span>
-                          <span className="block truncate text-xs text-card-beige-muted-foreground">
+                          <span className="block line-clamp-2 break-words text-sm font-semibold text-foreground">{item.title}</span>
+                          <span className="block line-clamp-2 break-words text-xs text-card-beige-muted-foreground">
                             {SEVERITY_LABEL[item.severity]} · {SOURCE_LABEL[item.source]} · {item.detail}
                           </span>
                         </span>

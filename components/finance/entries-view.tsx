@@ -56,6 +56,7 @@ export function EntriesView({
   initial = {},
   situations = ["open", "overdue", "today", "7d", "30d", "partial", "settled", "cancelled", "all"],
   dueSummary = false,
+  natureSummary = false,
 }: {
   entries: FinanceEntry[];
   movements: FinanceMovement[];
@@ -72,6 +73,8 @@ export function EntriesView({
   situations?: Situation[];
   /** Faixa de vencimentos clicável no topo (Contas a pagar / a receber). */
   dueSummary?: boolean;
+  /** Faixa Fixas · Variáveis · Extraordinárias · Compra de bens · Sem tipo (tela Despesas). */
+  natureSummary?: boolean;
 }) {
   const [status, setStatus] = useState<string>(initial.focusId ? "all" : (initial.situation ?? "open"));
   const [kind, setKind] = useState<string>(lockKind ?? initial.kind ?? ALL);
@@ -129,8 +132,60 @@ export function EntriesView({
     open: "Total em aberto",
   };
 
+  const thisMonth = today.slice(0, 7);
+  const natureBuckets = natureSummary
+    ? ([...(Object.keys(NATURE_LABEL) as FinanceNature[]), "none"] as (FinanceNature | "none")[]).map((n) => {
+        const list = entries.filter(
+          (e) => e.kind === "expense" && e.status !== "cancelled" && (e.competenceDate || e.dueDate).slice(0, 7) === thisMonth && (n === "none" ? !e.nature : e.nature === n),
+        );
+        return { n, count: list.length, total: list.reduce((acc, e) => acc + e.amount, 0) };
+      })
+    : [];
+  const NATURE_HELP: Record<FinanceNature | "none", string> = {
+    fixed: "existem todo mês",
+    variable: "acompanham o movimento",
+    extraordinary: "fora do comum",
+    asset: "bens da empresa",
+    none: "falta classificar",
+  };
+
   return (
     <div className="space-y-4">
+      {natureSummary ? (
+        <section className="space-y-2">
+          <p className="px-1 text-xs font-bold uppercase tracking-[0.12em] text-card-beige-muted-foreground">
+            Custos fixos e variáveis — despesas deste mês ({monthLabel(thisMonth)}) por tipo · clique para filtrar
+          </p>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            {natureBuckets.map((b, i) => (
+              <motion.button
+                key={b.n}
+                type="button"
+                onClick={() => {
+                  setNature(nature === b.n ? ALL : b.n);
+                  setStatus("all");
+                }}
+                aria-pressed={nature === b.n}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: i * 0.04 }}
+                className={[
+                  "card-premium rounded-2xl p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg",
+                  nature === b.n ? "ring-2 ring-primary" : "",
+                ].join(" ")}
+              >
+                <span className="block text-[11px] font-bold uppercase tracking-[0.1em] text-card-beige-muted-foreground">
+                  {b.n === "none" ? "Sem tipo" : b.n === "fixed" ? "Despesas fixas" : b.n === "variable" ? "Despesas variáveis" : NATURE_LABEL[b.n]}
+                </span>
+                <span className={`mt-1 block text-xl font-bold tabular-nums ${b.n === "none" && b.count ? "text-warning" : "text-foreground"}`}>{formatCurrencyBRL(b.total)}</span>
+                <span className="block text-[11px] text-card-beige-muted-foreground">
+                  {b.count} {b.count === 1 ? "despesa" : "despesas"} · {NATURE_HELP[b.n]}
+                </span>
+              </motion.button>
+            ))}
+          </div>
+        </section>
+      ) : null}
       {dueSummary ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {buckets.map((b, i) => (

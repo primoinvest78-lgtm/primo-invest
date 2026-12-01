@@ -92,7 +92,7 @@ export function EvidenceQueue({
             ) : (
               filtered.map((evidence) => (
                 <tr key={evidence.id} className="border-b border-black/10 last:border-b-0">
-                  <td className="max-w-[220px] truncate px-4 py-3 font-semibold text-foreground">{evidence.documentName ?? "Comprovante"}</td>
+                  <td className="max-w-[220px] line-clamp-2 break-words px-4 py-3 font-semibold text-foreground">{evidence.documentName ?? "Comprovante"}</td>
                   <td className="px-4 py-3 text-card-beige-muted-foreground">{evidence.clientHint ?? "Não informado"}</td>
                   <td className="px-4 py-3 text-foreground">{evidence.extractedAmount !== null ? formatCurrencyBRL(evidence.extractedAmount) : "—"}</td>
                   <td className="px-4 py-3 text-card-beige-muted-foreground">{evidence.extractedDate ? formatDate(evidence.extractedDate) : "—"}</td>

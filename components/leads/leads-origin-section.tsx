@@ -47,7 +47,7 @@ export function LeadsOriginSection({ leads, onSelect }: { leads: LeadListItem[];
           onClick={() => onSelect?.(entry.source)}
           className="flex w-full items-center justify-between gap-2 rounded-lg border border-black/10 bg-black/5 px-3 py-2 text-left text-sm transition-colors enabled:cursor-pointer enabled:hover:border-primary/60 enabled:hover:bg-primary/10"
         >
-          <span className="truncate font-medium text-foreground">{entry.source}</span>
+          <span className="line-clamp-2 break-words font-medium text-foreground">{entry.source}</span>
           <span className="shrink-0 font-bold text-card-beige-muted-foreground">{entry.count}</span>
         </button>
       ))}

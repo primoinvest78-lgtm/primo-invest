@@ -32,10 +32,10 @@ function Kpi({
 }) {
   return (
     <div className="card-premium rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5">
-      <p className="truncate text-label font-bold uppercase text-card-beige-muted-foreground">
+      <p className="line-clamp-2 break-words text-label font-bold uppercase text-card-beige-muted-foreground">
         {label}
       </p>
-      <p className={["mt-2 truncate text-lg font-bold", valueClassName ?? "text-foreground"].join(" ")}>
+      <p className={["mt-2 line-clamp-2 break-words text-lg font-bold", valueClassName ?? "text-foreground"].join(" ")}>
         {animate ? <AnimatedNumber value={value} /> : value}
       </p>
     </div>
@@ -164,7 +164,7 @@ export function OverviewTab({
                     className="flex items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-2.5 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-foreground">
+                      <p className="line-clamp-2 break-words font-semibold text-foreground">
                         {account.account_name ?? "Conta"}
                       </p>
                       <p className="text-xs text-card-beige-muted-foreground">
@@ -194,7 +194,7 @@ export function OverviewTab({
                   className="flex items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-2.5 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-destructive/40"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-foreground">{liability.name}</p>
+                    <p className="line-clamp-2 break-words font-semibold text-foreground">{liability.name}</p>
                     <p className="text-xs text-card-beige-muted-foreground">
                       {liability.liability_type ?? "—"}
                     </p>

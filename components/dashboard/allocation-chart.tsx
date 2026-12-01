@@ -65,7 +65,7 @@ export function AllocationChart({ data }: { data: AllocationItem[] }) {
                 className="h-2.5 w-2.5 shrink-0 rounded-full shadow-ring-primary-sm"
                 style={{ backgroundColor: chartColors[index] }}
               />
-              <span className="truncate text-sm font-medium text-card-beige-muted-foreground">
+              <span className="line-clamp-2 break-words text-sm font-medium text-card-beige-muted-foreground">
                 {item.name}
               </span>
             </div>

@@ -141,7 +141,7 @@ export default async function LiabilityDetailPage({
                 className="flex items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-2.5 text-sm"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-foreground">{doc.name}</p>
+                  <p className="line-clamp-2 break-words font-semibold text-foreground">{doc.name}</p>
                   <p className="text-xs text-card-beige-muted-foreground">
                     {doc.documentType ?? "—"} · {formatDate(doc.createdAt)}
                   </p>

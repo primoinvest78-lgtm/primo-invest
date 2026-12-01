@@ -95,7 +95,7 @@ function TaskRow({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <p className="truncate text-sm font-semibold text-foreground">{task.title}</p>
+            <p className="line-clamp-2 break-words text-sm font-semibold text-foreground">{task.title}</p>
             <div className="flex shrink-0 items-center gap-2">
               <span
                 className={[

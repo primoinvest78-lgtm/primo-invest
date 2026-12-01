@@ -76,8 +76,8 @@ export function MyDay({ data, firstName }: { data: MyDayData; firstName: string 
                       {item.score >= 70 ? <AlertTriangle className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold text-secondary-foreground">{item.title}</span>
-                      <span className="block truncate text-xs text-secondary-foreground/75">
+                      <span className="block line-clamp-2 break-words text-sm font-semibold text-secondary-foreground">{item.title}</span>
+                      <span className="block line-clamp-2 break-words text-xs text-secondary-foreground/75">
                         {MY_DAY_LABEL[item.kind]} · {item.reason}
                       </span>
                     </span>

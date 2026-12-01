@@ -554,7 +554,7 @@ export function GeneratorView({
                     >
                       {active ? <Check className="h-3.5 w-3.5" /> : null}
                     </span>
-                    <span className="min-w-0 truncate text-body-sm font-semibold text-foreground">
+                    <span className="min-w-0 line-clamp-2 break-words text-body-sm font-semibold text-foreground">
                       {section.label}
                     </span>
                   </motion.button>

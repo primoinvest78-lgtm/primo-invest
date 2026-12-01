@@ -74,8 +74,8 @@ export default async function BuscaPage({ searchParams }: { searchParams: Promis
                       className="group flex items-center justify-between gap-3 rounded-xl border border-black/10 px-3.5 py-2.5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/5"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-foreground">{h.title}</span>
-                        <span className="block truncate text-xs text-card-beige-muted-foreground">{h.subtitle}</span>
+                        <span className="block line-clamp-2 break-words text-sm font-semibold text-foreground">{h.title}</span>
+                        <span className="block line-clamp-2 break-words text-xs text-card-beige-muted-foreground">{h.subtitle}</span>
                       </span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-card-beige-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                     </Link>

@@ -24,7 +24,7 @@ export function PipelineSummary({ stages }: { stages: (PipelineStage & { href: s
                   className="h-2.5 w-2.5 shrink-0 rounded-full shadow-ring-primary-md"
                   style={{ backgroundColor: accent }}
                 />
-                <span className="truncate text-[11px] font-semibold text-card-beige-muted-foreground">
+                <span className="line-clamp-2 break-words text-[11px] font-semibold text-card-beige-muted-foreground">
                   {stage.name}
                 </span>
               </div>
@@ -36,7 +36,7 @@ export function PipelineSummary({ stages }: { stages: (PipelineStage & { href: s
                 <div className="text-label font-bold uppercase text-muted-foreground">
                   Valor
                 </div>
-                <div className="mt-2 truncate text-sm font-bold text-foreground">
+                <div className="mt-2 line-clamp-2 break-words text-sm font-bold text-foreground">
                   {stage.value}
                 </div>
               </Link>

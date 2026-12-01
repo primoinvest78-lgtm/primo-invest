@@ -127,7 +127,7 @@ export function DocumentsSummaryPanel({
             {documents.map((d) => (
               <li key={d.id} className={`flex items-center gap-2 text-sm ${d.status === "archived" ? "opacity-60" : ""}`}>
                 <FileText className="h-4 w-4 shrink-0 text-card-beige-muted-foreground" />
-                <span className="min-w-0 truncate text-foreground">{d.name}</span>
+                <span className="min-w-0 line-clamp-2 break-words text-foreground">{d.name}</span>
                 <span className="shrink-0 text-[11px] text-card-beige-muted-foreground">
                   {d.docType ? CREDIT_LETTER_DOC_TYPE_LABEL[d.docType] : "Sem tipo"}{d.clientVisible ? " · liberado ao cliente" : ""}
                 </span>

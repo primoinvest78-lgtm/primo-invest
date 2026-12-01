@@ -110,7 +110,7 @@ export function CatalogGrid({ integrations }: { integrations: IntegrationRow[] }
                 </div>
                 <div>
                   <p className="text-caption text-card-beige-muted-foreground">Última sincronização</p>
-                  <p className="mt-0.5 truncate text-body-sm font-bold text-foreground">
+                  <p className="mt-0.5 line-clamp-2 break-words text-body-sm font-bold text-foreground">
                     {integration.lastSyncedAt ? formatDateTime(integration.lastSyncedAt) : "—"}
                   </p>
                 </div>

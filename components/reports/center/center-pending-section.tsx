@@ -117,11 +117,11 @@ export function CenterPendingSection({ scheduled }: { scheduled: ReportListItem[
                 <div className="min-w-0">
                   <Link
                     href={`/relatorios/${report.id}`}
-                    className="block truncate text-body font-bold text-foreground underline-offset-4 hover:text-primary hover:underline"
+                    className="block line-clamp-2 break-words text-body font-bold text-foreground underline-offset-4 hover:text-primary hover:underline"
                   >
                     {report.title}
                   </Link>
-                  <p className="truncate text-caption text-card-beige-muted-foreground">
+                  <p className="line-clamp-2 break-words text-caption text-card-beige-muted-foreground">
                     {REPORT_TYPE_LABEL[report.type]}
                     {report.clientName ? ` · ${report.clientName}` : ""}
                     {report.schedule

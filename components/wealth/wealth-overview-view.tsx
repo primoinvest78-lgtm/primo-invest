@@ -73,7 +73,7 @@ export function WealthOverviewView({
                   className="flex items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-3 transition-colors duration-150 hover:bg-black/10"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-foreground">
+                    <p className="line-clamp-2 break-words text-sm font-semibold text-foreground">
                       <Link href={`/patrimonio/contas/${account.id}`} className="hover:text-primary hover:underline">
                         {account.accountName ?? account.institutionName ?? "Conta"}
                       </Link>
@@ -117,7 +117,7 @@ export function WealthOverviewView({
                   className="flex items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-3 transition-colors duration-150 hover:bg-black/10"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-foreground">
+                    <p className="line-clamp-2 break-words text-sm font-semibold text-foreground">
                       <Link
                         href={`/patrimonio/passivos/${liability.id}`}
                         className="hover:text-primary hover:underline"
@@ -170,7 +170,7 @@ export function WealthOverviewView({
                     className="block rounded-xl border border-black/10 bg-black/5 p-3 transition-colors duration-150 hover:bg-black/10"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-foreground">{goal.name}</span>
+                      <span className="line-clamp-2 break-words text-sm font-semibold text-foreground">{goal.name}</span>
                       <span className="shrink-0 text-xs font-medium text-card-beige-muted-foreground">
                         {pct.toFixed(0)}%
                       </span>
@@ -199,12 +199,12 @@ export function WealthOverviewView({
                   {client.id ? (
                     <Link
                       href={`/clientes/${client.id}`}
-                      className="truncate text-sm font-semibold text-accent hover:underline"
+                      className="line-clamp-2 break-words text-sm font-semibold text-accent hover:underline"
                     >
                       {client.name}
                     </Link>
                   ) : (
-                    <span className="truncate text-sm font-semibold text-foreground">{client.name}</span>
+                    <span className="line-clamp-2 break-words text-sm font-semibold text-foreground">{client.name}</span>
                   )}
                   <span className="shrink-0 text-sm font-semibold text-foreground">
                     {formatCurrencyBRL(client.total)}

@@ -127,13 +127,13 @@ export function AttentionFeed({ signals }: { signals: CrmSignal[] }) {
                       <Icon className="h-3.5 w-3.5" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-body-sm font-bold text-foreground">
+                      <p className="line-clamp-2 break-words text-body-sm font-bold text-foreground">
                         {signal.title}
                         <span className="ml-2 text-caption font-semibold uppercase text-card-beige-muted-foreground">
                           {KIND_LABEL[signal.kind]}
                         </span>
                       </p>
-                      <p className="truncate text-caption text-card-beige-muted-foreground">
+                      <p className="line-clamp-2 break-words text-caption text-card-beige-muted-foreground">
                         {signal.reason}
                         {signal.ownerName ? ` · ${signal.ownerName}` : ""}
                       </p>

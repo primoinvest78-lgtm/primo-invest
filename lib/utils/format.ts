@@ -15,12 +15,13 @@ export function formatDate(value: string | null | undefined): string {
     const [, year, month, day] = dateOnly;
     return new Intl.DateTimeFormat("pt-BR").format(new Date(Number(year), Number(month) - 1, Number(day)));
   }
-  return new Intl.DateTimeFormat("pt-BR").format(new Date(value));
+  // Data com hora: sempre no fuso de Brasília (servidor e navegador mostram igual).
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(value));
 }
 
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(
+  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(
     new Date(value),
   );
 }

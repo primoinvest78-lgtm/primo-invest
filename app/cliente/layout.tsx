@@ -33,7 +33,7 @@ export default async function ClientPortalLayout({ children }: { children: React
             <Image src={LOGO_SRC} alt="Primo Invest" width={40} height={40} className="rounded-lg object-cover" priority />
             <span className="min-w-0">
               <span className="block text-[10px] font-bold uppercase tracking-wider text-primary">Área do Cliente</span>
-              <span className="block truncate text-sm font-semibold text-secondary-foreground">{identity.clientName}</span>
+              <span className="block line-clamp-2 break-words text-sm font-semibold text-secondary-foreground">{identity.clientName}</span>
             </span>
           </Link>
           <PortalSignOut />

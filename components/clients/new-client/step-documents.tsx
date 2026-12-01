@@ -255,7 +255,7 @@ function DocumentRow({
               </span>
             ) : null}
           </span>
-          <span className="mt-0.5 block truncate text-xs text-card-beige-muted-foreground">
+          <span className="mt-0.5 block line-clamp-2 break-words text-xs text-card-beige-muted-foreground">
             {[category, doc.type, DOC_REQUIREMENT_LABEL[doc.requirement]].filter(Boolean).join(" · ")}
             {doc.file ? ` · ${doc.file.name}` : ""}
           </span>
@@ -321,7 +321,7 @@ function DocumentRow({
                 {doc.file ? (
                   <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/[0.05] px-3 py-2 text-xs">
                     <Paperclip className="size-3.5 text-primary" aria-hidden />
-                    <span className="min-w-0 flex-1 truncate font-medium text-foreground">{doc.file.name}</span>
+                    <span className="min-w-0 flex-1 line-clamp-2 break-words font-medium text-foreground">{doc.file.name}</span>
                     <span className="text-card-beige-muted-foreground">{(doc.file.size / 1024 / 1024).toFixed(1)} MB</span>
                     <Button type="button" size="icon-xs" variant="ghost" aria-label="Remover arquivo" onClick={() => onChange({ file: null })}>
                       <X aria-hidden />

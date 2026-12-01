@@ -70,7 +70,7 @@ export function TasksPriorityPanel({ tasks }: { tasks: TaskItem[] }) {
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-black/10"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground">{task.title}</p>
+                  <p className="line-clamp-2 break-words text-sm font-semibold text-foreground">{task.title}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     {task.dueAt ? (
                       <span className="text-xs font-medium text-card-beige-muted-foreground">

@@ -21,7 +21,7 @@ function ConcentrationList({ title, entries }: { title: string; entries: Concent
           {entries.slice(0, 5).map((entry, index) => (
             <div key={entry.label}>
               <div className="mb-1 flex items-center justify-between text-sm">
-                <span className="truncate font-medium text-foreground">{entry.label}</span>
+                <span className="line-clamp-2 break-words font-medium text-foreground">{entry.label}</span>
                 <span className="shrink-0 font-semibold text-foreground">{entry.pct.toFixed(1)}%</span>
               </div>
               <AllocationBar

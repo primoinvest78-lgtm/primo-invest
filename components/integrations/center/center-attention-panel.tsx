@@ -77,13 +77,13 @@ export function CenterAttentionPanel({ alerts }: { alerts: IntegrationAlert[] })
               ].join(" ")}
             >
               <div className="min-w-0">
-                <p className="truncate text-body-sm font-bold text-foreground">
+                <p className="line-clamp-2 break-words text-body-sm font-bold text-foreground">
                   {ALERT_TYPE_LABEL[alert.alertType as keyof typeof ALERT_TYPE_LABEL] ?? alert.alertType}
                   <span className="ml-2 text-caption font-semibold uppercase text-card-beige-muted-foreground">
                     {ALERT_SEVERITY_LABEL[alert.severity as keyof typeof ALERT_SEVERITY_LABEL] ?? alert.severity}
                   </span>
                 </p>
-                <p className="truncate text-caption text-card-beige-muted-foreground">
+                <p className="line-clamp-2 break-words text-caption text-card-beige-muted-foreground">
                   {alert.message} · {formatRelativeTime(alert.createdAt)}
                 </p>
               </div>

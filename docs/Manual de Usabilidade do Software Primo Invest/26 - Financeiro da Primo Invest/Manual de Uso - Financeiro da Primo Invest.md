@@ -53,7 +53,7 @@ Para ver o módulo funcionando antes de lançar dados reais, quem pode lançar n
 - **Saldo em conta hoje** → Contas;
 - **Entradas no período** → Receitas quitadas; **Saídas no período** → Despesas quitadas; **Resultado do período** → Resultado e relatórios;
 - **A pagar em 7 dias** → Contas a pagar já filtradas em *Vencem em 7 dias*; **A receber atrasado** → Contas a receber filtradas em *Vencidos/atrasados*.
-- **Custos fixos no período** e **Custos variáveis no período** → Despesas pagas daquele tipo. Mostram quanto foi pago em despesas *Fixas* (existem todo mês) e *Variáveis* (acompanham o movimento), com a variação em relação ao período anterior; o cartão dos variáveis também mostra quanto foi para extraordinárias, compra de bens ou despesas sem tipo.
+- **Despesas fixas (custos fixos)** e **Despesas variáveis (custos variáveis)** — na segunda fileira de cartões → Despesas pagas daquele tipo. Mostram quanto foi pago em despesas *Fixas* (existem todo mês) e *Variáveis* (acompanham o movimento), com a variação em relação ao período anterior; o cartão dos variáveis também mostra quanto foi para extraordinárias, compra de bens ou despesas sem tipo.
 
 O que cada cartão mostra:
 
@@ -66,7 +66,7 @@ O que cada cartão mostra:
 
 - **Entradas × Saídas por mês** — colunas verdes (entradas) e vermelhas (saídas) do realizado, e a linha azul-marinho do resultado;
 - **Despesas por categoria** — rosca com o que foi efetivamente pago no período;
-- **Custos fixos × variáveis por mês** — colunas empilhadas com as despesas pagas em cada mês, separadas em Fixas, Variáveis, Extraordinárias, Compra de bens e Sem tipo. Mostra se o custo que existe todo mês está crescendo;
+- **Custos fixos × custos variáveis — mês a mês** (logo abaixo dos cartões) — colunas empilhadas com as despesas pagas em cada mês, separadas em Fixas, Variáveis, Extraordinárias, Compra de bens e Sem tipo. Mostra se o custo que existe todo mês está crescendo;
 - **Resultado acumulado** — a soma, mês a mês, do resultado;
 - **Receitas por categoria** — barras com o que foi efetivamente recebido no período;
 - **Previsto × Realizado** — por mês, o resultado do que ainda está em aberto (cinza) e do que já foi pago e recebido (verde);
@@ -105,6 +105,8 @@ As cinco telas usam a mesma lista, cada uma com um recorte:
 Em **Contas a pagar** e **Contas a receber**, o topo tem cinco faixas clicáveis — **Vencidas** (ou *Em atraso*), **Vencem hoje**, **Próximos 7 dias**, **Próximos 30 dias** e **Total em aberto** — com o valor e a quantidade. Clicar numa faixa filtra a lista.
 
 Nas telas de Receitas e Despesas o botão de cadastro já vem como **Nova receita** ou **Nova despesa**.
+
+No topo da tela **Despesas** fica a faixa **Custos fixos e variáveis**: cinco quadros com as despesas do mês atual (pela competência) por tipo — **Despesas fixas**, **Despesas variáveis**, **Extraordinária**, **Compra de bens** e **Sem tipo** (o que falta classificar) — com valor e quantidade. Clicar num quadro mostra só aquele tipo; clicar de novo tira o filtro.
 
 ### 3.1 Filtros
 

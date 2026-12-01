@@ -113,7 +113,7 @@ export default async function ConsorciosPage() {
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-black/5 px-3.5 py-3 transition-colors duration-150 hover:bg-black/10"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground hover:text-primary">
+                  <p className="line-clamp-2 break-words text-sm font-semibold text-foreground hover:text-primary">
                     {contract.administratorName ?? "—"} · {contract.contractNumber ?? "—"}
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-card-beige-muted-foreground">

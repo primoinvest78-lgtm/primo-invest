@@ -24,7 +24,7 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-1 text-sm">
       <dt className="shrink-0 text-xs text-card-beige-muted-foreground">{label}</dt>
-      <dd className="min-w-0 truncate text-right font-medium text-foreground">{value || "—"}</dd>
+      <dd className="min-w-0 line-clamp-2 break-words text-right font-medium text-foreground">{value || "—"}</dd>
     </div>
   );
 }
@@ -198,7 +198,7 @@ export function StepReview({
             {included.slice(0, 6).map((d) => (
               <span key={d.key} className="inline-flex items-center gap-1 text-[11px] text-card-beige-muted-foreground">
                 <StatusPill status={effective(d.status, !!d.file)} />
-                <span className="max-w-[140px] truncate">{d.name}</span>
+                <span className="max-w-[140px] line-clamp-2 break-words">{d.name}</span>
               </span>
             ))}
           </div>

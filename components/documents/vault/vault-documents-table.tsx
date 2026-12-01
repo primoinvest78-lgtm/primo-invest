@@ -60,7 +60,7 @@ export function VaultDocumentsTable({
                       <div className="flex items-center gap-2">
                         <FileText className="h-4 w-4 shrink-0 text-accent" />
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-foreground">{doc.name}</p>
+                          <p className="line-clamp-2 break-words font-semibold text-foreground">{doc.name}</p>
                           {doc.versionCount > 1 ? (
                             <p className="text-xs text-card-beige-muted-foreground">{doc.versionCount} versões</p>
                           ) : null}

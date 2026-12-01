@@ -160,7 +160,7 @@ export function ShareDialog({ report }: { report: ReportDetail }) {
                     className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-body-sm font-semibold text-foreground">
+                      <span className="block line-clamp-2 break-words text-body-sm font-semibold text-foreground">
                         {share.sharedWithName ?? SHARE_AUDIENCE_LABEL[share.audience]}
                         {share.canDownload ? " · pode baixar" : ""}
                       </span>

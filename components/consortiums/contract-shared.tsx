@@ -31,8 +31,8 @@ export function Kpi({
 }) {
   return (
     <div className="card-premium rounded-2xl p-4">
-      <p className="truncate text-label font-bold uppercase text-card-beige-muted-foreground">{label}</p>
-      <p className={["mt-2 truncate text-lg font-bold", valueClassName ?? "text-foreground"].join(" ")}>
+      <p className="line-clamp-2 break-words text-label font-bold uppercase text-card-beige-muted-foreground">{label}</p>
+      <p className={["mt-2 line-clamp-2 break-words text-lg font-bold", valueClassName ?? "text-foreground"].join(" ")}>
         {animate ? <AnimatedNumber value={value} /> : value}
       </p>
     </div>

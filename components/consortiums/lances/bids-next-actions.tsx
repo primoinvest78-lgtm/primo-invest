@@ -19,7 +19,7 @@ export function BidsNextActions({ tasks }: { tasks: TaskItem[] }) {
             className="flex items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-2.5 text-sm transition-colors duration-150 hover:bg-black/10"
           >
             <div className="min-w-0">
-              <p className="truncate font-semibold text-foreground">{task.title}</p>
+              <p className="line-clamp-2 break-words font-semibold text-foreground">{task.title}</p>
               <p className="text-xs text-card-beige-muted-foreground">
                 {task.consortiumContractLabel ?? "—"}
                 {task.clientName ? ` · ${task.clientName}` : ""}

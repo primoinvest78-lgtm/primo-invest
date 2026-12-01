@@ -66,7 +66,7 @@ export default async function DocumentosCartasPage({ searchParams }: { searchPar
                     href={`/cartas-de-credito/documentos?carta=${l.id}`}
                     className="flex items-center justify-between gap-3 rounded-xl border border-black/10 border-l-4 border-l-warning bg-black/5 px-3.5 py-2.5 transition-colors hover:bg-black/10"
                   >
-                    <span className="min-w-0 truncate text-sm font-semibold text-foreground">{l.clientName ?? "Sem cliente"}</span>
+                    <span className="min-w-0 line-clamp-2 break-words text-sm font-semibold text-foreground">{l.clientName ?? "Sem cliente"}</span>
                     <span className="shrink-0 text-xs text-card-beige-muted-foreground">
                       {l.administratorName ?? "—"}{l.groupNumber ? ` · Grupo ${l.groupNumber}` : ""}
                     </span>

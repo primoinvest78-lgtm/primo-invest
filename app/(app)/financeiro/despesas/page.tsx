@@ -9,6 +9,7 @@ export default async function DespesasPage({ searchParams }: { searchParams: Pro
       searchParams={searchParams}
       lockKind="expense"
       defaultSituation="all"
+      natureSummary
     />
   );
 }

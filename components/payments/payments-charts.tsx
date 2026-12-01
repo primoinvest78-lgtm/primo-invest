@@ -60,7 +60,7 @@ export function PaymentsCharts({ data, onSelectTab }: { data: PaymentDashboardDa
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: colors[index] }} />
-                <span className="truncate text-body-sm font-medium text-card-beige-muted-foreground">{entry.label}</span>
+                <span className="line-clamp-2 break-words text-body-sm font-medium text-card-beige-muted-foreground">{entry.label}</span>
               </span>
               <span className="shrink-0 text-body-sm font-bold text-foreground">
                 {entry.value}

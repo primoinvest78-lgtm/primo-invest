@@ -74,7 +74,7 @@ export function MeetingPrepPanel({ prep }: { prep: MeetingPreparation }) {
           <ul className="space-y-2">
             {prep.openTasks.map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-body-sm text-foreground">{t.title}</span>
+                <span className="min-w-0 line-clamp-2 break-words text-body-sm text-foreground">{t.title}</span>
                 <span className="shrink-0 text-caption text-card-beige-muted-foreground">
                   {t.dueAt ? formatDate(t.dueAt) : "Sem prazo"} · {PRIORITY_LABEL[t.priority] ?? t.priority}
                 </span>
@@ -93,7 +93,7 @@ export function MeetingPrepPanel({ prep }: { prep: MeetingPreparation }) {
               <li key={o.id} className="flex items-center justify-between gap-2">
                 <Button
                   variant="link"
-                  className="h-auto min-w-0 truncate p-0 text-body-sm"
+                  className="h-auto min-w-0 line-clamp-2 break-words p-0 text-body-sm"
                   nativeButton={false}
                   render={<Link href={`/oportunidades/${o.id}`} />}
                 >
@@ -115,7 +115,7 @@ export function MeetingPrepPanel({ prep }: { prep: MeetingPreparation }) {
           <ul className="space-y-2">
             {prep.goals.map((g) => (
               <li key={g.id} className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-body-sm text-foreground">{g.name}</span>
+                <span className="min-w-0 line-clamp-2 break-words text-body-sm text-foreground">{g.name}</span>
                 <span className="flex shrink-0 items-center gap-2 text-caption text-card-beige-muted-foreground">
                   {g.progressPct.toFixed(0)}%
                   {g.atRisk ? (

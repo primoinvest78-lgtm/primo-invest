@@ -405,7 +405,7 @@ export function NewClientWizard({
                           </span>
                           <span
                             className={cn(
-                              "hidden truncate text-xs font-semibold lg:block",
+                              "hidden line-clamp-2 break-words text-xs font-semibold lg:block",
                               current ? "text-secondary-foreground" : "text-secondary-foreground/60",
                             )}
                           >

@@ -116,7 +116,7 @@ export function InvestmentDetailDialog({
                         className="flex items-center justify-between gap-2 rounded-lg border border-black/10 bg-black/5 px-3 py-2 text-sm"
                       >
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-foreground">
+                          <p className="line-clamp-2 break-words font-semibold text-foreground">
                             {MOVEMENT_TYPE_LABEL[m.transactionType] ?? m.transactionType}
                           </p>
                           <p className="text-xs text-card-beige-muted-foreground">

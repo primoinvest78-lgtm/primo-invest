@@ -33,10 +33,10 @@ function Kpi({
         href ? "hover:border-primary/60 hover:shadow-card" : "",
       ].join(" ")}
     >
-      <p className="truncate text-label font-bold uppercase text-card-beige-muted-foreground">
+      <p className="break-words text-label font-bold uppercase text-card-beige-muted-foreground">
         {label}
       </p>
-      <p className={["mt-3 truncate text-h2 font-bold", valueClassName ?? "text-foreground"].join(" ")}>
+      <p className={["mt-3 break-words text-h2 font-bold", valueClassName ?? "text-foreground"].join(" ")}>
         {animate ? <AnimatedNumber value={value} /> : value}
       </p>
     </motion.div>

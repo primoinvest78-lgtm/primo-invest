@@ -73,13 +73,13 @@ export function KpiCard({
       {/* MAIN CONTENT */}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-label font-bold uppercase text-card-beige-muted-foreground">
+          <p className="break-words text-label font-bold uppercase text-card-beige-muted-foreground">
             {title}
           </p>
 
           <p
             ref={valueRef}
-            className="mt-3 truncate text-kpi font-heading font-bold text-foreground"
+            className="mt-3 break-words text-kpi font-heading font-bold text-foreground"
           >
             {animateValueWithGsap ? `${value.match(/^[^\d]*/)?.[0] ?? ""}0` : value}
           </p>
@@ -98,7 +98,7 @@ export function KpiCard({
           <>
             <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-primary/25 bg-primary/15 px-2.5 py-1.5 text-[11px] font-bold text-foreground">
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
-              <span className="truncate">{change}</span>
+              <span className="break-words">{change}</span>
             </span>
 
             {formattedDelta ? (

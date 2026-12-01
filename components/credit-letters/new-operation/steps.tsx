@@ -96,7 +96,7 @@ export function StepClient({ form, set, clients }: StepProps & { clients: Client
           <span className="flex min-w-0 items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
             <span className="min-w-0">
-              <span className="block truncate text-sm font-bold text-foreground">{selected.fullName}</span>
+              <span className="block line-clamp-2 break-words text-sm font-bold text-foreground">{selected.fullName}</span>
               <span className="block text-xs text-card-beige-muted-foreground">{selected.document ?? "CPF/CNPJ não informado"}</span>
             </span>
           </span>
@@ -130,7 +130,7 @@ export function StepClient({ form, set, clients }: StepProps & { clients: Client
             >
               <span className="flex min-w-0 items-center gap-2">
                 <UserRound className="h-4 w-4 shrink-0 text-card-beige-muted-foreground" />
-                <span className="truncate text-sm font-semibold text-foreground">{c.fullName}</span>
+                <span className="line-clamp-2 break-words text-sm font-semibold text-foreground">{c.fullName}</span>
               </span>
               <span className="shrink-0 text-xs tabular-nums text-card-beige-muted-foreground">{c.document ?? "—"}</span>
             </button>

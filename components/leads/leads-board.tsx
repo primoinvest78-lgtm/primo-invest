@@ -59,7 +59,7 @@ function LeadCard({
     >
       <div className="flex items-start justify-between gap-2">
         <Link href={`/leads/${lead.id}`} className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground hover:text-accent">
+          <p className="line-clamp-2 break-words text-sm font-semibold text-foreground hover:text-accent">
             {lead.name}
           </p>
         </Link>
@@ -89,7 +89,7 @@ function LeadCard({
 
       {lead.nextTask ? (
         <div className="mt-2 rounded-lg border border-black/10 bg-black/5 px-2 py-1.5">
-          <p className="truncate text-xs font-semibold text-foreground">{lead.nextTask.title}</p>
+          <p className="line-clamp-2 break-words text-xs font-semibold text-foreground">{lead.nextTask.title}</p>
           {lead.nextTask.dueAt ? (
             <p className="text-[11px] font-medium text-card-beige-muted-foreground">
               {formatDate(lead.nextTask.dueAt)}

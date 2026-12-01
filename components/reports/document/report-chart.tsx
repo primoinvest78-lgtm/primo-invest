@@ -221,7 +221,7 @@ export function ReportChartView({ chart }: { chart: ReportChart }) {
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: colors[index] }}
               />
-              <span className="truncate text-body-sm font-medium text-card-beige-muted-foreground">
+              <span className="line-clamp-2 break-words text-body-sm font-medium text-card-beige-muted-foreground">
                 {entry.label}
               </span>
             </span>

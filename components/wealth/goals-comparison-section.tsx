@@ -25,7 +25,7 @@ function ComparisonRow({ goal, delay }: { goal: GoalDetail; delay: number }) {
       className="block rounded-xl p-2 -m-2 transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
-        <span className="min-w-0 truncate font-semibold text-foreground">{goal.name}</span>
+        <span className="min-w-0 line-clamp-2 break-words font-semibold text-foreground">{goal.name}</span>
         <span className="shrink-0 text-xs font-medium text-card-beige-muted-foreground">
           {remaining > 0 ? `faltam ${formatCurrencyBRL(remaining)}` : "concluída"}
         </span>

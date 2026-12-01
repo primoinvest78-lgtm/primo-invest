@@ -116,7 +116,7 @@ export function DocumentsTab({
               >
                 <FileText className="h-4 w-4 shrink-0 text-accent" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-foreground">{doc.name}</p>
+                  <p className="line-clamp-2 break-words text-sm font-semibold text-foreground">{doc.name}</p>
                   <p className="text-xs text-card-beige-muted-foreground">
                     {formatDate(doc.created_at)} ·{" "}
                     {doc.document_versions[0]

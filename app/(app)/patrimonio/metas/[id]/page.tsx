@@ -155,7 +155,7 @@ export default async function GoalDetailPage({
                 className="flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-black/5 px-4 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-foreground">
+                  <p className="line-clamp-2 break-words font-semibold text-foreground">
                     {account.accountName ?? "Conta"}
                   </p>
                   <p className="text-xs text-card-beige-muted-foreground">

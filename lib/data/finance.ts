@@ -265,8 +265,8 @@ export async function getFinanceClosures(organizationId: string): Promise<Financ
   const ids = [...new Set(rows.flatMap((r) => [r.closed_by, r.reopened_by]).filter((x): x is string => Boolean(x)))];
   const names = new Map<string, string>();
   if (ids.length) {
-    const { data: people } = await supabase.from("profiles").select("id, full_name, email").in("id", ids);
-    for (const p of (people ?? []) as { id: string; full_name: string | null; email: string | null }[]) names.set(p.id, p.full_name || p.email || "—");
+    const { data: people } = await supabase.from("profiles").select("id, full_name").in("id", ids);
+    for (const p of (people ?? []) as { id: string; full_name: string | null }[]) if (p.full_name) names.set(p.id, p.full_name);
   }
   return rows.map((r) => ({
     month: r.month.slice(0, 7),

@@ -106,7 +106,7 @@ export function ContractOverviewTab({
                 href="/tarefas"
                 className="flex items-center justify-between gap-2 rounded-xl border border-black/10 bg-black/5 px-3.5 py-2.5 text-sm transition-colors duration-150 hover:bg-black/10"
               >
-                <span className="min-w-0 truncate font-semibold text-foreground">{task.title}</span>
+                <span className="min-w-0 line-clamp-2 break-words font-semibold text-foreground">{task.title}</span>
                 <span className="shrink-0 text-xs text-card-beige-muted-foreground">
                   {task.dueAt ? formatDate(task.dueAt) : "Sem prazo"}
                 </span>

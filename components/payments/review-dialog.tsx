@@ -191,7 +191,7 @@ export function ReviewDialog({
                     <li key={exception.id} className="flex items-center justify-between gap-2 rounded-2xl border border-destructive/40 bg-destructive/[0.06] px-3 py-2">
                       <div className="min-w-0">
                         <p className="text-body-sm font-semibold text-destructive">{PAYMENT_EXCEPTION_LABEL[exception.exceptionType]}</p>
-                        {exception.details ? <p className="truncate text-caption text-card-beige-muted-foreground">{exception.details}</p> : null}
+                        {exception.details ? <p className="line-clamp-2 break-words text-caption text-card-beige-muted-foreground">{exception.details}</p> : null}
                       </div>
                       {exception.status === "aberta" ? (
                         <Button size="sm" variant="outline" disabled={pending} onClick={() => handleResolveException(exception.id)}>
@@ -325,7 +325,7 @@ function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <p className="text-caption font-bold uppercase text-card-beige-muted-foreground">{label}</p>
-      <p className="truncate text-foreground">{value}</p>
+      <p className="line-clamp-2 break-words text-foreground">{value}</p>
     </div>
   );
 }

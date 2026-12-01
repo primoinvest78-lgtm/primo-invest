@@ -35,7 +35,7 @@ export function RecentActivity({ entries, members }: { entries: AuditLogEntry[];
               whileHover={{ y: -2 }}
               className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border px-4 py-3 transition-all duration-200"
             >
-              <p className="min-w-0 truncate text-body-sm text-foreground">
+              <p className="min-w-0 line-clamp-2 break-words text-body-sm text-foreground">
                 <span className="font-semibold">{memberNameById(members, entry.userId)}</span>{" "}
                 {auditActionLabel(entry.action).toLowerCase()} em{" "}
                 <span className="font-semibold">{moduleLabelForTable(entry.tableName)}</span>

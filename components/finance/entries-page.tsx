@@ -38,6 +38,7 @@ export async function EntriesPage({
   defaultSituation = "open",
   situations,
   dueSummary,
+  natureSummary,
 }: {
   active: string;
   title: string;
@@ -47,6 +48,7 @@ export async function EntriesPage({
   defaultSituation?: Situation;
   situations?: Situation[];
   dueSummary?: boolean;
+  natureSummary?: boolean;
 }) {
   const [{ organizationId, permissions }, sp] = await Promise.all([requireActiveMembership(), searchParams]);
   const canRead = can(permissions, PERMISSION.financeRead);
@@ -71,6 +73,7 @@ export async function EntriesPage({
           initial={initial}
           situations={situations}
           dueSummary={dueSummary}
+          natureSummary={natureSummary}
         />
       ) : null}
     </FinanceShell>

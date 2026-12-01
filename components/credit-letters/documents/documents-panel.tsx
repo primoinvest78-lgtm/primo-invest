@@ -181,7 +181,7 @@ function DocumentRow({ doc, contractId, canEdit, index }: { doc: CreditLetterDoc
       <span className="flex min-w-0 items-center gap-2">
         <FileText className="h-4 w-4 shrink-0 text-card-beige-muted-foreground" />
         <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-foreground">{doc.name}</span>
+          <span className="block line-clamp-2 break-words text-sm font-semibold text-foreground">{doc.name}</span>
           <span className="block text-xs text-card-beige-muted-foreground">
             {doc.docType ? CREDIT_LETTER_DOC_TYPE_LABEL[doc.docType] : "Sem tipo"} · {formatDateTime(doc.createdAt)}
             {archived ? " · arquivado" : ""}

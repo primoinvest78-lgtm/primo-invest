@@ -33,13 +33,13 @@ function Kpi({
         href={href}
         className="card-premium block rounded-2xl p-4 transition-all duration-200 hover:border-primary/60 hover:shadow-card"
       >
-        <p className="truncate text-label font-bold uppercase text-card-beige-muted-foreground">
+        <p className="break-words text-label font-bold uppercase text-card-beige-muted-foreground">
           {label}
         </p>
-        <p className={["mt-2 truncate text-lg font-bold", valueClassName ?? "text-foreground"].join(" ")}>
+        <p className={["mt-2 break-words text-lg font-bold", valueClassName ?? "text-foreground"].join(" ")}>
           <AnimatedNumber value={value} />
         </p>
-        {sub ? <p className="mt-1 truncate text-caption text-card-beige-muted-foreground">{sub}</p> : null}
+        {sub ? <p className="mt-1 break-words text-caption text-card-beige-muted-foreground">{sub}</p> : null}
       </Link>
     </motion.div>
   );

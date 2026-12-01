@@ -27,7 +27,7 @@ export function GoalsSummary({ items }: { items: (GoalItem & { id?: string })[] 
           const content = (
             <>
               <div className="flex min-w-0 items-center justify-between gap-4">
-                <span className="min-w-0 truncate text-sm font-semibold text-foreground">
+                <span className="min-w-0 line-clamp-2 break-words text-sm font-semibold text-foreground">
                   {item.label}
                 </span>
 

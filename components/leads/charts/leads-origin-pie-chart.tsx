@@ -53,7 +53,7 @@ export function LeadsOriginPieChart({ data, onSelect }: { data: { source: string
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: colors[index] }}
               />
-              <span className="truncate font-medium text-foreground">{entry.source}</span>
+              <span className="line-clamp-2 break-words font-medium text-foreground">{entry.source}</span>
             </div>
             <span className="shrink-0 font-bold text-card-beige-muted-foreground">
               {entry.count}
