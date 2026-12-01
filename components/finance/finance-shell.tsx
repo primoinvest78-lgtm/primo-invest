@@ -11,6 +11,7 @@ const TABS = [
   { href: "/financeiro/orcamento", label: "Orçamento" },
   { href: "/financeiro/resultado", label: "Resultado e relatórios" },
   { href: "/financeiro/retrato", label: "Retrato financeiro" },
+  { href: "/financeiro/contadora", label: "IA contadora" },
   { href: "/financeiro/fechamento", label: "Fechamento do mês" },
   { href: "/financeiro/lancamentos", label: "Todos os lançamentos" },
   { href: "/financeiro/comissoes", label: "Comissões" },

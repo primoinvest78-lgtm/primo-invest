@@ -278,7 +278,7 @@ export function AssemblyWorkspace({
             </div>
           ) : ws.lottery ? (
             <div className="space-y-3">
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                 {ws.lottery.prizes.map((p, i) => (
                   <div key={i} className="rounded-xl border border-black/10 px-2 py-2 text-center transition-transform hover:-translate-y-0.5">
                     <p className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">{i + 1}º prêmio</p>

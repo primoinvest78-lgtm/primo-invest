@@ -106,8 +106,8 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
         </Select>
       </div>
 
-      <div className="overflow-hidden card-premium rounded-2xl">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto card-premium rounded-2xl">
+        <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-black/10 bg-black/5 text-left">
               <th className="px-4 py-3 text-label font-bold uppercase text-card-beige-muted-foreground">

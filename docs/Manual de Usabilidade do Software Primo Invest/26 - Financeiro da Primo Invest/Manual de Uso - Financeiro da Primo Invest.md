@@ -273,6 +273,16 @@ Menu **Gestão Financeira → Retrato financeiro**. Junta **todos os números** 
 
 Só aparece para quem tem **"Ver o financeiro da Primo Invest"**; o arquivo segue a mesma regra. Só entra o dinheiro da Primo Invest.
 
+### 7.1 IA contadora
+
+Menu **Gestão Financeira → IA contadora**. A contadora operacional lê o Retrato financeiro e **só sugere e explica** — nada é gravado sem alguém clicar em **Aplicar**. Não dá recomendação de investimento nem parecer fiscal; imposto e lei continuam com o contador responsável. Cada análise usa a IA e tem um custo pequeno (centavos).
+
+- **Parecer do período:** escolha *Este mês*, *Mês anterior*, *Últimos 3 meses* ou *Últimos 12 meses* e clique em **Gerar parecer** (cerca de 20 segundos). Vem um resumo, os destaques, os alertas e o que fazer.
+- **Sugestões de classificação:** **Buscar sugestões** lista as despesas sem tipo (fixa, variável, extraordinária, compra de bens) ou sem área, com a sugestão e o motivo. **Aplicar** grava aquela sugestão (a área recebe 100% do valor). Mês fechado continua bloqueado.
+- **Pergunte à contadora:** escreva uma pergunta sobre o caixa dos últimos 12 meses e clique em **Perguntar**.
+
+Se aparecer *"A IA ainda não está ativada"*, o administrador precisa ativar a AI Gateway no painel da Vercel.
+
 ## 8. Fechamento do mês
 
 Menu **Gestão Financeira → Fechamento do mês**. Serve para conferir o mês, guardar os números e **travar** o que já aconteceu — o primeiro passo para o trabalho de contadoria (e, no futuro, para a IA contadora).
@@ -442,6 +452,7 @@ Não. Parcela de cliente é em **Pagamentos**. Aqui entra só o dinheiro da Prim
 
 - Pronto: painel, lançamentos (com repetição mensal, pagamento e recebimento inteiro ou parcial, quitação com juros ou desconto, histórico de pagamentos, estorno de cada pagamento, cancelamento com estorno automático e comprovante), situação calculada (prevista, a vencer, vencida, parcial, paga, cancelada), tipo da despesa, data de competência, forma de pagamento, centros de custo com divisão entre áreas, transferências entre contas próprias, resultado gerencial nos regimes de caixa e de competência, fluxo de caixa, planilhas para o contador, comissões da equipe, contas e categorias.
 - Pronto (Etapa 4d): **Centro de comando** do Dashboard com os cartões *Saldo em conta*, *A pagar em 7 dias*, *A receber atrasado* e *Comissões a aprovar* (valores em aberto contam só o que falta), e os alertas da Gestão Financeira na lista *Atenção agora* (manual 01, seção 4.4.1); **Relatório Financeiro** na Central de Relatórios (manual 19), visível só para quem vê o financeiro.
+- Pronto (01/12/2026, quinta parte): **IA contadora** (parecer do período, sugestões de classificação com Aplicar, perguntas) e ajustes de celular em Clientes, Assembleias e Contas do Patrimônio.
 - Pronto (01/12/2026, quarta parte): lançamento **ligado a uma operação de carta** e **Criar lembrete** em Tarefas. Fornecedor como cadastro próprio não foi feito de propósito (seria coisa de ERP); o campo Fornecedor já sugere e preenche pelo histórico.
 - Pronto (01/12/2026, terceira parte): **orçamento por área**, **evolução mês a mês por área** e **receita das operações de carta** (percentual sobre o crédito, sem duplicar, com origem identificada).
 - Pronto (01/12/2026, segunda parte): **12 relatórios gerenciais** com filtros e planilha; tela **Orçamento**; gráfico de receitas × despesas por **mês, trimestre ou ano**; **Evolução do caixa**; atalho para os lançamentos da categoria clicada; repetição **personalizada**; **histórico de vencimento e valor** nas observações; **Lançado por** no histórico.

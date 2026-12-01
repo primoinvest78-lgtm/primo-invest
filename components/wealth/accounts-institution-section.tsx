@@ -74,7 +74,7 @@ export function AccountsInstitutionSection({ accounts }: { accounts: AccountDeta
                   </p>
                 </div>
               </div>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
+              <div className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
                 <div>
                   <p className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">
                     Saldo
