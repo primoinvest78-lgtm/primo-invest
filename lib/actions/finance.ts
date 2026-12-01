@@ -694,6 +694,51 @@ export async function loadCostSamples(): Promise<Result> {
       const { error: mErr } = await supabase.from("finance_movements").insert(pays);
       if (mErr) return { ok: false, error: friendly(mErr, "Não foi possível registrar os pagamentos de exemplo.") };
     }
+    // Receitas de exemplo no mesmo período, para o caixa de exemplo ficar realista.
+    const { data: incCat } = await supabase
+      .from("finance_categories")
+      .select("id")
+      .eq("organization_id", organizationId)
+      .eq("kind", "income")
+      .ilike("name", "Receitas comerciais")
+      .maybeSingle();
+    if (incCat) {
+      const incomes = months.map((m, i) => ({ m, amount: [22000, 26500, 24000][i], due: m === thisMonth ? today : `${m}-25` }));
+      const { data: incIns, error: iErr } = await supabase
+        .from("finance_entries")
+        .insert(
+          incomes.map((x) => ({
+            organization_id: organizationId,
+            kind: "income",
+            description: "Receitas comerciais do mês (exemplo de custo)",
+            category_id: incCat.id,
+            account_id: acc.id,
+            amount: x.amount,
+            due_date: x.due,
+            payment_method: "transferencia",
+            counterparty: "Clientes de exemplo",
+            is_sample: true,
+            notes: "Dado de exemplo — use \"Remover exemplos\" na Visão geral para apagar.",
+          })),
+        )
+        .select("id");
+      if (!iErr && incIns) {
+        await supabase.from("finance_movements").insert(
+          (incIns as { id: string }[]).map((x, i) => ({
+            organization_id: organizationId,
+            kind: "payment",
+            entry_id: x.id,
+            account_id: acc.id,
+            direction: "in",
+            amount: incomes[i].amount,
+            moved_on: incomes[i].due,
+            settles_entry: true,
+            method: "transferencia",
+            is_sample: true,
+          })),
+        );
+      }
+    }
     const created = rows.length;
     revalidateFinance();
     return created ? { ok: true } : { ok: false, error: "Nenhum exemplo criado." };
