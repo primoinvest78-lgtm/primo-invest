@@ -41,6 +41,7 @@ import {
 } from "../../utils/finance.ts";
 import { csvDate, toCsv } from "../../utils/csv.ts";
 import { buildFinancialSnapshot, SNAPSHOT_VERSION } from "../../utils/finance-snapshot.ts";
+import { buildReport, REPORTS } from "../../utils/finance-reports.ts";
 
 const acc: FinanceAccount = { id: "a1", name: "Banco", kind: "bank", bankName: null, openingBalance: 1000, openingDate: "2026-11-01", isActive: true };
 const cash: FinanceAccount = { id: "a2", name: "Caixa", kind: "cash", bankName: null, openingBalance: 0, openingDate: "2026-11-01", isActive: true };
@@ -430,5 +431,25 @@ describe("Gestão Financeira — repetição, orçamento e resumo (auditoria)", 
     assert.ok(r.some((l) => l.startsWith("As despesas pagas aumentaram 500%")));
     assert.ok(r.some((l) => l.includes("superávit")));
     assert.ok(r.some((l) => l.includes("Há 1 conta a pagar vencida")));
+  });
+});
+
+describe("Gestão Financeira — 12 relatórios (item 11)", () => {
+  const input = { accounts: [acc], categories: [], costCenters: [], entries, movements, from: "2026-10-01", to: "2026-11-30", today: "2026-11-18" };
+  it("os 12 existem e todos geram planilha com cabeçalho e período", () => {
+    assert.equal(REPORTS.length, 12);
+    for (const r of REPORTS) {
+      const out = buildReport(r.key, input);
+      assert.ok(String(out.rows[0][0]).startsWith("Primo Invest — "), r.key);
+      assert.equal(out.rows[1][0], "Período: 01/10/2026 a 30/11/2026");
+    }
+  });
+  it("os números batem com os cálculos das telas", () => {
+    const fluxo = buildReport("fluxo", input).rows;
+    assert.deepEqual(fluxo.at(-1), ["nov/26", 0, 500, 300, 1000, 1200]);
+    const cat = buildReport("despesas-categoria", input).rows;
+    assert.deepEqual(cat.at(-1), ["Total", 350, 100]);
+    const pagar = buildReport("contas-pagar", input).rows;
+    assert.equal(pagar.at(-1)![8], 600);
   });
 });

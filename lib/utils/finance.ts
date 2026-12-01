@@ -87,6 +87,8 @@ export type FinanceEntry = {
   createdAt: string;
   /** Criado por "Carregar exemplos". */
   isSample?: boolean;
+  /** Quem lançou (responsável pelo lançamento). */
+  createdByName?: string | null;
 };
 
 export type FinanceMovement = {
@@ -1014,7 +1016,7 @@ export function byCostCenter(
 
 /* ---------- Repetição de lançamentos (5.3) ---------- */
 
-export type RepeatEvery = "week" | "month" | "quarter" | "semester" | "year";
+export type RepeatEvery = "week" | "month" | "quarter" | "semester" | "year" | "custom";
 
 export const REPEAT_LABEL: Record<RepeatEvery, string> = {
   week: "Toda semana",
@@ -1022,11 +1024,14 @@ export const REPEAT_LABEL: Record<RepeatEvery, string> = {
   quarter: "A cada 3 meses (trimestral)",
   semester: "A cada 6 meses (semestral)",
   year: "Todo ano",
+  custom: "Personalizada (a cada N meses)",
 };
 
 /** Data da repetição número i (0 = a primeira), mantendo o dia do mês. */
-export function repeatDate(date: string, every: RepeatEvery, i: number): string {
+export function repeatDate(date: string, every: RepeatEvery, i: number, intervalMonths = 1): string {
   switch (every) {
+    case "custom":
+      return addMonths(date, Math.max(1, Math.trunc(intervalMonths)) * i);
     case "week":
       return addDays(date, 7 * i);
     case "quarter":

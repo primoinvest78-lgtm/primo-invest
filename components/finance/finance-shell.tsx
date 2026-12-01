@@ -8,6 +8,7 @@ const TABS = [
   { href: "/financeiro/contas-a-pagar", label: "Contas a pagar" },
   { href: "/financeiro/contas-a-receber", label: "Contas a receber" },
   { href: "/financeiro/fluxo-de-caixa", label: "Fluxo de caixa" },
+  { href: "/financeiro/orcamento", label: "Orçamento" },
   { href: "/financeiro/resultado", label: "Resultado e relatórios" },
   { href: "/financeiro/retrato", label: "Retrato financeiro" },
   { href: "/financeiro/fechamento", label: "Fechamento do mês" },

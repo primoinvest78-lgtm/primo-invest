@@ -14,6 +14,7 @@ import {
   ComposedChart,
   Legend,
   Line,
+  LineChart,
   Pie,
   PieChart,
   ReferenceLine,
@@ -33,6 +34,7 @@ import {
   daysBetween,
   monthsBetween,
   byCategory,
+  cashFlow,
   dueWithin,
   isOverdue,
   KIND_LABEL,
@@ -264,6 +266,8 @@ export function FinanceDashboard({
   const [kind, setKind] = useState<"all" | FinanceKind>("all");
   const [month, setMonth] = useState<string | null>(null);
   const [category, setCategory] = useState<string | null>(null);
+  // 3.2: receitas × despesas por mês, trimestre ou ano.
+  const [grain, setGrain] = useState<"mes" | "trimestre" | "ano">("mes");
 
   const { from, to, months, prevFrom, prevTo } = useMemo(() => {
     const r = periodRange(period, today, custom);
@@ -323,6 +327,26 @@ export function FinanceDashboard({
     category ? baseMov.filter((m) => m.categoryName === category) : baseMov,
     months,
   );
+  const grainSeries = useMemo(() => {
+    if (grain === "mes") return series.map((p) => ({ key: p.key, label: p.label, income: p.income, expense: p.expense, result: p.result }));
+    const ms = lastMonths(today, grain === "trimestre" ? 24 : 36);
+    const raw = monthlySeries(category ? base.filter((e) => e.categoryName === category) : base, category ? baseMov.filter((m) => m.categoryName === category) : baseMov, ms);
+    const groups = new Map<string, { key: string; label: string; income: number; expense: number; result: number }>();
+    for (const p of raw) {
+      const [y, m] = p.key.split("-");
+      const key = grain === "trimestre" ? `${y}-T${Math.floor((Number(m) - 1) / 3) + 1}` : y;
+      const label = grain === "trimestre" ? `${key.split("-")[1]}/${y.slice(2)}` : y;
+      const g = groups.get(key) ?? { key, label, income: 0, expense: 0, result: 0 };
+      g.income += p.income;
+      g.expense += p.expense;
+      g.result += p.result;
+      groups.set(key, g);
+    }
+    return [...groups.values()].map((g) => ({ ...g, income: Math.round(g.income * 100) / 100, expense: Math.round(g.expense * 100) / 100, result: Math.round(g.result * 100) / 100 }));
+  }, [grain, series, today, base, baseMov, category]);
+  // 3.3: evolução do saldo (dinheiro nas contas) no fim de cada mês.
+  const balanceEvolution = cashFlow(scopeAccounts, movements, lastMonths(today, 12)).map((f) => ({ label: f.label, saldo: f.closing }));
+  const categoryId = category ? (categories.find((c) => c.name === category)?.id ?? null) : null;
   const cumulative = series.map((p, i) => ({
     label: p.label,
     key: p.key,
@@ -346,7 +370,6 @@ export function FinanceDashboard({
   const prevFixed = prevNatures.find((n) => n.nature === "fixed")?.total ?? 0;
   const prevVariable = prevNatures.find((n) => n.nature === "variable")?.total ?? 0;
   const natureByMonth = natureSeries(category ? baseMov.filter((m) => m.categoryName === category) : baseMov, months);
-  const otherNature = natures.filter((n) => n.nature !== "fixed" && n.nature !== "variable").reduce((s, n) => s + n.total, 0);
 
   // Item 3.1 — os 8 indicadores principais.
   const assetTotal = natures.find((n) => n.nature === "asset")?.total ?? 0;
@@ -445,6 +468,14 @@ export function FinanceDashboard({
             <button type="button" onClick={() => setCategory(null)} className="inline-flex items-center gap-1 rounded-full border border-primary/50 bg-primary/10 px-2.5 py-1 font-semibold text-foreground">
               {category} <X className="h-3 w-3" />
             </button>
+          ) : null}
+          {category ? (
+            <Link
+              href={categoryId ? `/financeiro/lancamentos?situacao=settled&categoria=${categoryId}` : "/financeiro/lancamentos?situacao=settled"}
+              className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 font-bold text-primary-foreground"
+            >
+              Ver os lançamentos de {category} →
+            </Link>
           ) : null}
           <button type="button" onClick={() => { setMonth(null); setCategory(null); }} className="font-semibold text-accent hover:underline">
             Limpar
@@ -629,11 +660,11 @@ export function FinanceDashboard({
       </Visual>
 
       {/* 3.6 Orçamento previsto × realizado */}
-      <Visual index={0} title="Orçamento previsto × realizado" subtitle={`Por categoria de despesa · ${suffix} · atenção a partir de 80%; acima de 100% = estourou`} href="/financeiro/categorias" hrefLabel="Definir orçamentos →">
+      <Visual index={0} title="Orçamento previsto × realizado" subtitle={`Por categoria de despesa · ${suffix} · atenção a partir de 80%; acima de 100% = estourou`} href="/financeiro/orcamento" hrefLabel="Orçamento →">
         {budgets.length === 0 ? (
           <p className="py-6 text-center text-body-sm text-card-beige-muted-foreground">
             Nenhuma categoria com orçamento. Defina o <strong>Orçamento/mês</strong> das despesas em{" "}
-            <Link href="/financeiro/categorias" className="font-semibold text-accent hover:underline">Categorias e centros de custo</Link>.
+            <Link href="/financeiro/orcamento" className="font-semibold text-accent hover:underline">Orçamento</Link>.
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -685,21 +716,37 @@ export function FinanceDashboard({
 
       {/* Visuais */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <Visual index={0} className="xl:col-span-2" title="Entradas × Saídas por mês" subtitle="Realizado (pagamentos e recebimentos) · linha = resultado · clique num mês para filtrar" href="/financeiro/fluxo-de-caixa" hrefLabel="Fluxo de caixa →">
+        <Visual index={0} className="xl:col-span-2" title={`Receitas × Despesas × Resultado — por ${grain === "mes" ? "mês" : grain === "trimestre" ? "trimestre" : "ano"}`} subtitle={grain === "mes" ? "Realizado (pagamentos e recebimentos) · linha = resultado · clique num mês para filtrar" : "Realizado (pagamentos e recebimentos) · linha = resultado"} href="/financeiro/fluxo-de-caixa" hrefLabel="Fluxo de caixa →">
+          <div className="mb-2 flex gap-1" role="group" aria-label="Agrupar por">
+            {(["mes", "trimestre", "ano"] as const).map((g) => (
+              <button
+                key={g}
+                type="button"
+                aria-pressed={grain === g}
+                onClick={() => {
+                  setGrain(g);
+                  if (g !== "mes") setMonth(null);
+                }}
+                className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${grain === g ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary/60"}`}
+              >
+                {g === "mes" ? "Mês" : g === "trimestre" ? "Trimestre" : "Ano"}
+              </button>
+            ))}
+          </div>
           <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={series} margin={{ left: 0, right: 8, top: 8 }} onClick={(s) => { const k = (s as { activePayload?: { payload: { key: string } }[] })?.activePayload?.[0]?.payload.key; if (k) setMonth(month === k ? null : k); }}>
+              <ComposedChart data={grainSeries} margin={{ left: 0, right: 8, top: 8 }} onClick={(s) => { if (grain !== "mes") return; const k = (s as { activePayload?: { payload: { key: string } }[] })?.activePayload?.[0]?.payload.key; if (k) setMonth(month === k ? null : k); }}>
                 <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
                 <XAxis dataKey="label" tickLine={false} axisLine={false} tick={TICK} />
                 <YAxis tickLine={false} axisLine={false} tick={TICK} width={48} tickFormatter={kfmt} />
-                <Tooltip contentStyle={TOOLTIP} formatter={(v, n) => [formatCurrencyBRL(Number(v)), n === "income" ? "Entradas" : n === "expense" ? "Saídas" : "Resultado"]} />
-                <Legend formatter={(v) => (v === "income" ? "Entradas" : v === "expense" ? "Saídas" : "Resultado")} wrapperStyle={{ fontSize: 11 }} />
+                <Tooltip contentStyle={TOOLTIP} formatter={(v, n) => [formatCurrencyBRL(Number(v)), n === "income" ? "Receitas" : n === "expense" ? "Despesas" : "Resultado"]} />
+                <Legend formatter={(v) => (v === "income" ? "Receitas" : v === "expense" ? "Despesas" : "Resultado")} wrapperStyle={{ fontSize: 11 }} />
                 <ReferenceLine y={0} stroke="var(--border)" />
                 <Bar dataKey="income" fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={26} cursor="pointer">
-                  {series.map((s) => <Cell key={s.key} fillOpacity={!month || month === s.key ? 1 : 0.3} />)}
+                  {grainSeries.map((s) => <Cell key={s.key} fillOpacity={!month || month === s.key ? 1 : 0.3} />)}
                 </Bar>
                 <Bar dataKey="expense" fill={EXPENSE} radius={[4, 4, 0, 0]} maxBarSize={26} cursor="pointer">
-                  {series.map((s) => <Cell key={s.key} fillOpacity={!month || month === s.key ? 1 : 0.3} />)}
+                  {grainSeries.map((s) => <Cell key={s.key} fillOpacity={!month || month === s.key ? 1 : 0.3} />)}
                 </Bar>
                 <Line type="monotone" dataKey="result" stroke={NAVY} strokeWidth={2.5} dot={{ r: 3, fill: NAVY }} />
               </ComposedChart>
@@ -736,6 +783,21 @@ export function FinanceDashboard({
           )}
         </Visual>
 
+
+        <Visual index={3} className="xl:col-span-3" title="Evolução do caixa" subtitle="Saldo das contas no fim de cada mês (últimos 12 meses) — mostra quando o caixa cresceu ou caiu" href="/financeiro/fluxo-de-caixa" hrefLabel="Fluxo de caixa →">
+          <div className="h-[240px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={balanceEvolution} margin={{ left: 0, right: 8, top: 8 }}>
+                <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={TICK} />
+                <YAxis tickLine={false} axisLine={false} tick={TICK} width={52} tickFormatter={kfmt} />
+                <Tooltip contentStyle={TOOLTIP} formatter={(v) => [formatCurrencyBRL(Number(v)), "Saldo no fim do mês"]} />
+                <ReferenceLine y={0} stroke={EXPENSE} strokeDasharray="4 4" />
+                <Line type="monotone" dataKey="saldo" stroke={NAVY} strokeWidth={2.5} dot={{ r: 3, fill: NAVY }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </Visual>
 
         <Visual index={3} title="Resultado acumulado" subtitle="Soma mês a mês do resultado realizado" href="/financeiro/resultado" hrefLabel="Resultado →">
           <div className="h-[220px] w-full">

@@ -164,6 +164,8 @@ export type NewEntryInput = EntryClassification & {
   /** Repetição: de quanto em quanto tempo e quantos lançamentos ao todo (1 = não repete). */
   repeatEvery: RepeatEvery;
   repeatCount: number;
+  /** Só na repetição personalizada: de quantos em quantos meses (1 a 24). */
+  repeatIntervalMonths?: number;
   /** Já pago/recebido: registra o pagamento logo após criar (só o primeiro, se repetir). */
   settledNow: boolean;
   settledOn: string | null;
@@ -183,6 +185,7 @@ export async function createFinanceEntries(input: NewEntryInput): Promise<Result
     if (!isDate(input.dueDate)) return { ok: false, error: "Informe o vencimento." };
     const repeat = Math.min(Math.max(Math.trunc(input.repeatCount || 1), 1), 60);
     const every: RepeatEvery = input.repeatEvery ?? "month";
+    const interval = Math.min(Math.max(Math.trunc(input.repeatIntervalMonths || 1), 1), 24);
     if (input.settledNow && (!input.accountId || !isDate(input.settledOn))) {
       return { ok: false, error: "Para lançar já pago, escolha a conta e a data do pagamento." };
     }
@@ -195,8 +198,8 @@ export async function createFinanceEntries(input: NewEntryInput): Promise<Result
       category_id: input.categoryId,
       account_id: input.accountId,
       amount: input.amount,
-      due_date: repeatDate(input.dueDate, every, i),
-      competence_date: competence ? repeatDate(competence, every, i) : null,
+      due_date: repeatDate(input.dueDate, every, i, interval),
+      competence_date: competence ? repeatDate(competence, every, i, interval) : null,
       nature: input.kind === "expense" ? input.nature : null,
       payment_method: input.paymentMethod,
       counterparty: input.counterparty.trim() || null,
@@ -252,11 +255,12 @@ export async function updateFinanceEntry(
   },
 ): Promise<Result> {
   return run(async () => {
-    const { organizationId } = await guard();
+    const { organizationId, fullName } = await guard();
+    const who = fullName || "Alguém da equipe";
     const supabase = await createClient();
     const { data: current, error: rErr } = await supabase
       .from("finance_entries")
-      .select("id, kind, status")
+      .select("id, kind, status, due_date, amount, notes")
       .eq("id", input.id)
       .eq("organization_id", organizationId)
       .maybeSingle();
@@ -279,6 +283,18 @@ export async function updateFinanceEntry(
       if (!(input.amount > 0)) return { ok: false, error: "Informe um valor maior que zero." };
       if (!isDate(input.dueDate)) return { ok: false, error: "Informe o vencimento." };
       patch = { ...classification, amount: input.amount, due_date: input.dueDate, account_id: input.accountId };
+      // Histórico visível: cada troca de vencimento ou de valor fica registrada nas observações.
+      const changes: string[] = [];
+      const br = (iso: string) => iso.split("-").reverse().join("/");
+      const money = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      if (current.due_date !== input.dueDate) changes.push(`vencimento de ${br(current.due_date)} para ${br(input.dueDate)}`);
+      if (Math.abs(Number(current.amount) - input.amount) > 0.004) changes.push(`valor de ${money(Number(current.amount))} para ${money(input.amount)}`);
+      if (changes.length) {
+        const { todayInBrasilia } = await import("@/lib/utils/date-br");
+        const line = `[${br(todayInBrasilia())}] ${who} alterou ${changes.join(" e ")}.`;
+        const base = (classification.notes ?? "").trim();
+        patch.notes = (base ? `${base}\n${line}` : line).slice(-2000);
+      }
     }
     const { data, error } = await supabase
       .from("finance_entries")

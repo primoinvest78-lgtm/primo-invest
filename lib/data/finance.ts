@@ -95,6 +95,7 @@ type RawEntry = {
   cancel_reason: string | null;
   created_at: string;
   is_sample: boolean | null;
+  created_by: string | null;
   category: { name: string } | null;
   account: { name: string } | null;
   allocations: { cost_center_id: string; share: number | string }[] | null;
@@ -126,7 +127,7 @@ async function fetchEntries(organizationId: string): Promise<RawEntry[]> {
     .select(
       `id, kind, description, category_id, account_id, amount, due_date, competence_date, nature, payment_method,
        status, settled_on, settled_amount, counterparty, client_id, contract_id, document_id, recurrence_group_id,
-       recurrence_index, notes, cancel_reason, created_at, is_sample,
+       recurrence_index, notes, cancel_reason, created_at, is_sample, created_by,
        category:finance_categories!finance_entries_category_id_fkey(name),
        account:finance_accounts!finance_entries_account_id_fkey(name),
        allocations:finance_entry_allocations!finance_entry_allocations_entry_id_fkey(cost_center_id, share)`,
@@ -157,6 +158,15 @@ async function fetchMovements(organizationId: string): Promise<RawMovement[]> {
 /** Lançamentos e movimentações lidos juntos (o "já pago" vem das movimentações). */
 export async function getFinanceLedger(organizationId: string): Promise<{ entries: FinanceEntry[]; movements: FinanceMovement[] }> {
   const [rawEntries, rawMovements] = await Promise.all([fetchEntries(organizationId), fetchMovements(organizationId)]);
+
+  // Responsável: nome de quem lançou.
+  const creatorIds = [...new Set(rawEntries.map((e) => e.created_by).filter((x): x is string => Boolean(x)))];
+  const creatorName = new Map<string, string>();
+  if (creatorIds.length) {
+    const supabase = await createClient();
+    const { data: people } = await supabase.from("profiles").select("id, full_name").in("id", creatorIds);
+    for (const p of (people ?? []) as { id: string; full_name: string | null }[]) if (p.full_name) creatorName.set(p.id, p.full_name);
+  }
 
   const paid = new Map<string, number>();
   for (const m of rawMovements) {
@@ -193,6 +203,7 @@ export async function getFinanceLedger(organizationId: string): Promise<{ entrie
     cancelReason: e.cancel_reason,
     createdAt: e.created_at,
     isSample: Boolean(e.is_sample),
+    createdByName: e.created_by ? creatorName.get(e.created_by) ?? null : null,
   }));
 
   const byId = new Map(entries.map((e) => [e.id, e]));

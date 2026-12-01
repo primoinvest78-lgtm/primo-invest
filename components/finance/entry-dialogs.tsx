@@ -150,6 +150,7 @@ export function EntryFormDialog({
   const [notes, setNotes] = useState(entry?.notes ?? "");
   const [repeatEvery, setRepeatEvery] = useState<string>("none");
   const [repeatCount, setRepeatCount] = useState("12");
+  const [repeatInterval, setRepeatInterval] = useState("2");
   const [settledNow, setSettledNow] = useState(false);
   const [settledOn, setSettledOn] = useState(today);
   const initialSplit = useMemo<SplitRow[]>(() => {
@@ -259,6 +260,7 @@ export function EntryFormDialog({
             dueDate,
             repeatEvery: repeatEvery === "none" ? "month" : (repeatEvery as RepeatEvery),
             repeatCount: repeatEvery === "none" ? 1 : Math.min(Math.max(Math.trunc(Number(repeatCount) || 1), 1), 60),
+            repeatIntervalMonths: repeatEvery === "custom" ? Math.min(Math.max(Math.trunc(Number(repeatInterval) || 1), 1), 24) : undefined,
             settledNow,
             settledOn: settledNow ? settledOn : null,
           });
@@ -479,6 +481,11 @@ export function EntryFormDialog({
                     </SelectContent>
                   </Select>
                 </Field>
+                {repeatEvery === "custom" ? (
+                  <Field label="A cada quantos meses" hint="Ex.: 2 = bimestral; 4 = quadrimestral (de 1 a 24).">
+                    <Input id="fin-repeat-interval" type="number" min={1} max={24} value={repeatInterval} onChange={(e) => setRepeatInterval(e.target.value)} />
+                  </Field>
+                ) : null}
                 {repeatEvery !== "none" ? (
                   <Field label="Quantas vezes, ao todo" hint="De 2 a 60. Depois dá para alterar o valor das próximas ou encerrar pelo botão Repetição.">
                     <Input id="fin-repeat-count" type="number" min={2} max={60} value={repeatCount} onChange={(e) => setRepeatCount(e.target.value)} />
@@ -721,10 +728,23 @@ export function CancelEntryDialog({ entry }: { entry: FinanceEntry }) {
 
 export function MovementHistory({ entry, movements, canWrite }: { entry: FinanceEntry; movements: FinanceMovement[]; canWrite: boolean }) {
   const list = movements.filter((m) => m.entryId === entry.id).sort((a, b) => a.movedOn.localeCompare(b.movedOn) || a.createdAt.localeCompare(b.createdAt));
+  const responsible = (
+    <p className="mb-2 text-[11px] text-card-beige-muted-foreground">
+      Lançado por <strong className="text-foreground">{entry.createdByName ?? "—"}</strong> em {formatDate(entry.createdAt.slice(0, 10))}.
+      {entry.notes && /\] .+ alterou /.test(entry.notes) ? " Alterações de vencimento e valor ficam registradas nas observações." : ""}
+    </p>
+  );
   if (list.length === 0) {
-    return <p className="text-xs text-card-beige-muted-foreground">Nenhum {entry.kind === "income" ? "recebimento" : "pagamento"} registrado ainda.</p>;
+    return (
+      <>
+        {responsible}
+        <p className="text-xs text-card-beige-muted-foreground">Nenhum {entry.kind === "income" ? "recebimento" : "pagamento"} registrado ainda.</p>
+      </>
+    );
   }
   return (
+    <>
+    {responsible}
     <ul className="space-y-1.5">
       {list.map((m) => (
         <li key={m.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-xs ${m.status === "reversed" ? "opacity-70" : ""}`}>
@@ -752,6 +772,7 @@ export function MovementHistory({ entry, movements, canWrite }: { entry: Finance
         </li>
       ))}
     </ul>
+    </>
   );
 }
 
