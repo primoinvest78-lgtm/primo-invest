@@ -40,6 +40,7 @@ Além disso, o acesso de cada pessoa é **Permanente** ou **Provisório** (com d
 - O **e-mail** dos colegas fica protegido: ele só aparece aqui, na aba **Usuários**, para quem tem perfil **Administrador** ou **Gestor**.
 - Clientes da **Área do Cliente** e pessoas de fora da Primo Invest não veem nenhum dado da equipe.
 - Pessoa sem nome cadastrado aparece como **"Sem nome"**.
+- No primeiro acesso, o nome vem do cadastro da conta Google. Para corrigir, a própria pessoa usa **Meu nome** no menu da conta, ou o **Administrador** clica no **lápis** ao lado do nome, na aba **Usuários** (veja a seção 2.2).
 
 ---
 
@@ -60,6 +61,7 @@ A tela tem seis abas: **Dashboard**, **Usuários**, **Perfis e permissões**, **
 
 Tabela **Equipe da Primo Invest** com **Nome**, **E-mail**, **Perfil**, **Status**, **Acesso**, **Último acesso**, **Criado em**, **Responsável** (quem adicionou) e **Atividades**.
 
+- **Nome** — o **lápis** ao lado do nome (só para Administrador) abre a janela para corrigir como a pessoa é chamada no sistema (de 2 a 80 letras). Clique em **Salvar**.
 - **Perfil** — escolha na lista para mudar o perfil da pessoa. O sistema **não deixa a Primo Invest sem nenhum Administrador ativo**.
 - **Status** — o botão ao lado liga/desliga (**Ativar** / **Desativar**) o acesso.
 - **Convite pendente** — mostra o botão verde **Ativar acesso** (veja a seção 3).

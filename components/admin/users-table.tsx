@@ -1,9 +1,10 @@
 "use client";
 
-import { CalendarPlus, Infinity as InfinityIcon, Loader2, Power, PowerOff, TimerOff } from "lucide-react";
+import { CalendarPlus, Infinity as InfinityIcon, Loader2, Pencil, Power, PowerOff, TimerOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { MemberNameEditButton } from "@/components/account/name-dialog";
 import { AddUserDialog } from "@/components/admin/add-user-dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -191,7 +192,23 @@ export function UsersTable({
             ) : (
               members.map((member) => (
                 <tr key={member.memberId} className="border-b border-black/10 last:border-b-0">
-                  <td className="px-4 py-3 font-semibold text-foreground">{member.fullName ?? "Sem nome"}</td>
+                  <td className="px-4 py-3 font-semibold text-foreground">
+                    <div className="flex items-center gap-1.5">
+                      <span>{member.fullName ?? "Sem nome"}</span>
+                      {canManage ? (
+                        <MemberNameEditButton
+                          memberId={member.memberId}
+                          currentName={member.fullName}
+                          personLabel={member.email ?? "pessoa da equipe"}
+                          trigger={(open) => (
+                            <Button size="icon-sm" variant="ghost" onClick={open} aria-label="Editar nome" title="Editar nome">
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                        />
+                      ) : null}
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-card-beige-muted-foreground">{member.email}</td>
                   <td className="px-4 py-3">
                     <RoleSelect member={member} disabled={!canManage} />

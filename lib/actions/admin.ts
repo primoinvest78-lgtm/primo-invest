@@ -206,3 +206,42 @@ export async function updateOrganization(input: {
 
   revalidateAdmin();
 }
+
+const NAME_ERROR: Record<string, string> = {
+  invalid_name: "Escreva um nome entre 2 e 80 letras.",
+  not_found: "Pessoa não encontrada.",
+};
+
+function nameResult(data: unknown, error: { code?: string; message?: string } | null) {
+  if (error) {
+    // Função ainda não criada no banco (SQL de 01/12 não aplicado).
+    if (error.code === "PGRST202") {
+      return { ok: false, message: "A troca de nome ainda não foi ativada no banco de dados." };
+    }
+    console.error("[nome] falhou:", error.code, error.message);
+    return { ok: false, message: "Não foi possível salvar o nome." };
+  }
+  if (data !== "updated") return { ok: false, message: NAME_ERROR[data as string] ?? "Não foi possível salvar o nome." };
+  revalidatePath("/", "layout");
+  return { ok: true, message: null };
+}
+
+/** Cada pessoa troca o próprio nome (usado na saudação e no sistema todo). */
+export async function setMyName(name: string) {
+  await requireActiveMembership();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("set_my_name", { p_name: name });
+  return nameResult(data, error);
+}
+
+/** Administrador corrige o nome de alguém da equipe. */
+export async function setMemberName(memberId: string, name: string) {
+  const { organizationId } = await requireActiveMembership();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_set_member_name", {
+    p_org_id: organizationId,
+    p_member_id: memberId,
+    p_name: name,
+  });
+  return nameResult(data, error);
+}

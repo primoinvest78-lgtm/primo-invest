@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, LogOut, Menu, Moon, Search, ShieldCheck, Sun } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Moon, Search, ShieldCheck, Sun, UserPen } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { NameDialog } from "@/components/account/name-dialog";
 import type { AppShellUser } from "@/components/dashboard/app-shell";
 import { isAppRole, ROLE_LABEL } from "@/lib/admin/roles";
 import type { Theme } from "@/lib/hooks/use-theme";
@@ -32,6 +33,7 @@ export function DashboardHeader({
   const isLight = theme === "light";
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [nameOpen, setNameOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
   // Sempre o usuário de verdade — nunca um placeholder. Sem nome
@@ -163,6 +165,17 @@ export function DashboardHeader({
                 />
 
                 <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-60 overflow-hidden rounded-xl border border-border bg-card shadow-card-lg">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setNameOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                  >
+                    <UserPen className="h-4 w-4" />
+                    Meu nome
+                  </button>
                   <Link
                     href="/verificacao?ativar=1"
                     onClick={() => setMenuOpen(false)}
@@ -182,6 +195,7 @@ export function DashboardHeader({
                 </div>
               </>
             ) : null}
+            <NameDialog open={nameOpen} onOpenChange={setNameOpen} currentName={user.fullName ?? null} />
           </div>
         </div>
       </div>

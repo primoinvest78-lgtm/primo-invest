@@ -118,7 +118,7 @@ Ao clicar, você é levado ao **Central de Relatórios** (módulo de Relatórios
 
 ### 4.3 Resumo operacional (faixa azul-marinho)
 
-Mostra uma saudação de acordo com o horário de Brasília — *"Bom dia"* até 12h, *"Boa tarde"* até 18h e *"Boa noite"* depois disso — com o seu primeiro nome (por exemplo, *"Boa tarde, Ana"*) e a frase *"Veja o que precisa da sua atenção hoje"*, seguida do período escolhido.
+Mostra uma saudação de acordo com o horário de Brasília — *"Bom dia"* até 12h, *"Boa tarde"* até 18h e *"Boa noite"* depois disso — com o seu primeiro nome (por exemplo, *"Boa tarde, Ana"*) e a frase *"Veja o que precisa da sua atenção hoje"*, seguida do período escolhido. Para trocar o nome, use **Meu nome** no menu da conta (canto superior direito). Sem nome cadastrado, aparece só a saudação.
 
 À direita aparece o indicador **Ambiente: Produção** (indicador, não botão).
 

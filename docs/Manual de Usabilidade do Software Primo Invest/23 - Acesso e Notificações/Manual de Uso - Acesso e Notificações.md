@@ -97,7 +97,8 @@ Como liberar ou estender: veja o manual de **Administração**, seções *"Convi
 Depois de entrar, toda tela tem:
 
 - **Menu lateral** — os módulos, agrupados. No celular, abre pelo botão **☰** (*Abrir menu*).
-- **Barra superior** — título da tela, campo de **busca geral** (Enter abre a página Busca com clientes, cartas, leads, oportunidades e documentos), botão de **tema claro/escuro**, indicador de ambiente (*Produção*), o **sino de notificações** e o **menu do usuário** (com o seu nome e perfil). No menu do usuário fica o botão **Sair**.
+- **Barra superior** — título da tela, campo de **busca geral** (Enter abre a página Busca com clientes, cartas, leads, oportunidades e documentos), botão de **tema claro/escuro**, indicador de ambiente (*Produção*), o **sino de notificações** e o **menu do usuário** (com o seu nome e perfil). No menu do usuário ficam **Meu nome**, **Verificação em duas etapas** e **Sair**.
+- **Meu nome** — troca como você é chamado no sistema (na saudação do Dashboard, no menu e nos registros). No primeiro acesso, o nome vem do cadastro da conta Google; escreva o nome certo (de 2 a 80 letras) e clique em **Salvar**.
 
 Detalhes no manual do **Dashboard**, seção 3.
 
