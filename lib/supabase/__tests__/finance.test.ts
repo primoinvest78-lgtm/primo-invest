@@ -429,6 +429,6 @@ describe("Gestão Financeira — repetição, orçamento e resumo (auditoria)", 
     const r = managementSummary({ movements, entries, accounts: [acc], from: "2026-11-01", to: "2026-11-30", prevFrom: "2026-10-01", prevTo: "2026-10-31", today: "2026-11-18" });
     assert.ok(r.some((l) => l.startsWith("As despesas pagas aumentaram 500%")));
     assert.ok(r.some((l) => l.includes("superávit")));
-    assert.ok(r.some((l) => l.includes("1 conta(s) a pagar vencida(s)")));
+    assert.ok(r.some((l) => l.includes("Há 1 conta a pagar vencida")));
   });
 });

@@ -1129,7 +1129,8 @@ export function managementSummary(input: {
   }
   const overduePay = entries.filter((e) => e.kind === "expense" && isOverdue(e, today));
   if (overduePay.length) {
-    out.push(`Há ${overduePay.length} conta(s) a pagar vencida(s), somando ${fmt(overduePay.reduce((s, e) => s + remaining(e), 0))}.`);
+    const n = overduePay.length;
+    out.push(`${n === 1 ? "Há 1 conta a pagar vencida" : `Há ${n} contas a pagar vencidas`}, somando ${fmt(overduePay.reduce((s, e) => s + remaining(e), 0))}.`);
   }
   const over = (input.budgets ?? []).filter((b) => b.status === "estourou");
   if (over.length) out.push(`Orçamento estourado em: ${over.map((b) => b.name).join(", ")}.`);

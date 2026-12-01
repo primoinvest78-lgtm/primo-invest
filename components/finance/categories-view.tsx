@@ -59,10 +59,10 @@ function CategoryRow({ c, canWrite }: { c: FinanceCategory; canWrite: boolean })
           value={name}
           onChange={(e) => setName(e.target.value)}
           onBlur={() => name.trim() && name.trim() !== c.name && save({ name })}
-          className="h-8 min-w-0 flex-1"
+          className={c.kind === "expense" ? "h-8 w-full font-semibold" : "h-8 min-w-[10rem] flex-1"}
         />
       ) : (
-        <span className="flex-1 font-semibold text-foreground">{c.name}</span>
+        <span className={c.kind === "expense" ? "w-full font-semibold text-foreground" : "flex-1 font-semibold text-foreground"}>{c.name}</span>
       )}
       {c.kind === "expense" ? (
         canWrite ? (
@@ -125,7 +125,7 @@ function CenterRow({ c, canWrite }: { c: FinanceCostCenter; canWrite: boolean })
           value={name}
           onChange={(e) => setName(e.target.value)}
           onBlur={() => name.trim() && name.trim() !== c.name && save({ name })}
-          className="h-8 min-w-0 flex-1"
+          className="h-8 min-w-[10rem] flex-1"
         />
       ) : (
         <span className="flex-1 font-semibold text-foreground">{c.name}</span>
