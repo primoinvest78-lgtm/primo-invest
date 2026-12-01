@@ -131,6 +131,7 @@ Os dados só são compartilhados quando necessário e com quem tem dever de prot
 1. **Provedores de tecnologia (operadores)**, que tratam os dados apenas sob nossas instruções:
    - **Supabase** — banco de dados, armazenamento de arquivos e autenticação;
    - **Vercel** — hospedagem da aplicação;
+   - **Vercel AI Gateway e Anthropic** — IA contadora da Gestão Financeira: recebem apenas os números financeiros da própria Primo Invest (que podem incluir o nome de quem paga ou recebe um lançamento), somente quando alguém da equipe pede uma análise; nada é gravado pela IA;
    - **Google** — somente quando o usuário escolhe **Entrar com Google**.
 2. **Administradoras de consórcio, instituições financeiras, corretoras e custodiantes**, para executar o serviço contratado pelo cliente.
 3. **Autoridades** (Banco Central, CVM, Receita Federal, COAF, Poder Judiciário, ANPD), quando houver obrigação legal ou ordem de autoridade competente.
