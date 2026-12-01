@@ -12,7 +12,7 @@ export default async function ResultadoPage() {
   return (
     <FinanceShell
       active="/financeiro/resultado"
-      title="Resultado e caixa"
+      title="Resultado e relatórios"
       description="Resultado gerencial do ano por categoria, fluxo de caixa mês a mês e planilhas prontas para enviar ao contador."
       canRead={canRead}
     >
