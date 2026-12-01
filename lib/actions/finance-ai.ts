@@ -44,7 +44,7 @@ function aiError(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e);
   console.error("[ia-contadora]", msg);
   if (/auth|unauthorized|401|403|oidc|api key/i.test(msg)) return "A IA ainda não está ativada na Vercel (AI Gateway). Peça ao administrador para ativar.";
-  if (/credit|balance|budget|402|insufficient/i.test(msg)) return "Os créditos da IA acabaram. Recarregue na Vercel (AI Gateway) e tente de novo.";
+  if (/credit|balance|budget|402|insufficient/i.test(msg)) return "A conta da Vercel está sem créditos de IA. O administrador precisa ativar ou recarregar os créditos em Vercel → AI Gateway.";
   if (/rate|429/i.test(msg)) return "Muitas perguntas seguidas. Aguarde um minuto e tente de novo.";
   return "A IA não respondeu agora. Tente de novo em instantes.";
 }
