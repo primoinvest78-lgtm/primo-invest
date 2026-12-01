@@ -328,3 +328,30 @@ export async function getFinanceClosures(organizationId: string): Promise<Financ
     reopenReason: r.reopen_reason,
   }));
 }
+
+export type OperationOption = { id: string; label: string; clientId: string | null };
+
+/** Operações de carta (para ligar um lançamento a uma operação). */
+export async function getOperationOptions(organizationId: string): Promise<OperationOption[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("consortium_contracts")
+    .select("id, group_number, quota_number, client_id, status")
+    .eq("organization_id", organizationId)
+    .neq("status", "cancelled")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) return [];
+  const rows = (data ?? []) as { id: string; group_number: string | null; quota_number: string | null; client_id: string | null }[];
+  const ids = [...new Set(rows.map((r) => r.client_id).filter((x): x is string => Boolean(x)))];
+  const names = new Map<string, string>();
+  if (ids.length) {
+    const { data: cs } = await supabase.from("clients").select("id, full_name").in("id", ids);
+    for (const c of (cs ?? []) as { id: string; full_name: string }[]) names.set(c.id, c.full_name);
+  }
+  return rows.map((r) => ({
+    id: r.id,
+    label: `Grupo ${r.group_number ?? "?"}, cota ${r.quota_number ?? "?"}${r.client_id && names.get(r.client_id) ? ` — ${names.get(r.client_id)}` : ""}`,
+    clientId: r.client_id,
+  }));
+}

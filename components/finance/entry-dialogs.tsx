@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, CheckCircle2, ChevronDown, FileUp, Loader2, Paperclip, Pencil, Plus, Repeat, Trash2, Undo2 } from "lucide-react";
+import { Ban, BellPlus, CheckCircle2, ChevronDown, FileUp, Loader2, Paperclip, Pencil, Plus, Repeat, Trash2, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 
@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   attachFinanceReceipt,
   cancelFinanceEntry,
+  createDueReminder,
   createFinanceEntries,
   manageRecurrence,
   registerFinancePayment,
@@ -120,6 +121,7 @@ export function EntryFormDialog({
   lockKind = false,
   triggerLabel,
   history = [],
+  operations = [],
 }: {
   categories: FinanceCategory[];
   accounts: FinanceAccount[];
@@ -132,6 +134,8 @@ export function EntryFormDialog({
   triggerLabel?: string;
   /** Lançamentos já feitos: fornecedor conhecido preenche como da última vez (A3). */
   history?: FinanceEntry[];
+  /** Operações de carta para ligar o lançamento (item 14). */
+  operations?: { id: string; label: string; clientId: string | null }[];
 }) {
   const router = useRouter();
   const editing = Boolean(entry);
@@ -162,6 +166,7 @@ export function EntryFormDialog({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [learned, setLearned] = useState<{ from: FinanceEntry; undo: () => void } | null>(null);
+  const [contractId, setContractId] = useState<string>(entry?.contractId ?? NONE);
 
   /**
    * A3 (versão simples, sem cadastro de regras): ao sair do campo
@@ -247,6 +252,7 @@ export function EntryFormDialog({
       counterparty,
       notes,
       allocations: alloc.list,
+      ...(paidEntry ? {} : { contractId: contractId === NONE ? null : contractId, clientId: operations.find((o) => o.id === contractId)?.clientId ?? null }),
     };
     setSaving(true);
     try {
@@ -390,6 +396,17 @@ export function EntryFormDialog({
             <Field label="Competência (mês a que pertence)" hint="Em branco = mesmo dia do vencimento. Ex.: aluguel de novembro pago em 5 de dezembro → competência em novembro.">
               <Input id="fin-competence" type="date" value={competence} onChange={(e) => setCompetence(e.target.value)} />
             </Field>
+            {operations.length ? (
+              <Field label="Operação de carta (opcional)" wide hint="Liga o lançamento a uma operação — ex.: uma despesa comercial daquela venda. O cliente da operação fica ligado também.">
+                <Select value={contractId} onValueChange={(v) => setContractId(String(v ?? NONE))} disabled={paidEntry}>
+                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>Nenhuma</SelectItem>
+                    {operations.map((o) => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </Field>
+            ) : null}
             <div className="space-y-2 sm:col-span-2">
               <label className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">Área da empresa (centro de custo)</label>
               {!splitting ? (
@@ -902,5 +919,32 @@ export function RecurrenceDialog({ entry, group }: { entry: FinanceEntry; group:
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/* ───────────────────────── Lembrete em Tarefas (item 14) ───────────────────────── */
+
+export function ReminderButton({ entryId }: { entryId: string }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  async function create() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await createDueReminder({ entryId });
+      setMsg(r.ok ? { ok: true, text: "Lembrete criado em Tarefas." } : { ok: false, text: r.error });
+    } catch (err) {
+      reportActionError(err, "Não foi possível criar o lembrete.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <Button variant="ghost" size="sm" onClick={create} disabled={busy} title="Cria uma tarefa para você com a data do vencimento">
+        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BellPlus className="h-3.5 w-3.5" />} Criar lembrete
+      </Button>
+      {msg ? <span className={`text-[11px] ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</span> : null}
+    </>
   );
 }

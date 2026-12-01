@@ -12,6 +12,7 @@ import {
   MovementHistory,
   PaymentDialog,
   RecurrenceDialog,
+  ReminderButton,
   ReceiptButton,
   StageBadge,
 } from "@/components/finance/entry-dialogs";
@@ -62,6 +63,7 @@ export function EntriesView({
   situations = ["open", "overdue", "today", "7d", "30d", "partial", "settled", "cancelled", "all"],
   dueSummary = false,
   natureSummary = false,
+  operations = [],
 }: {
   entries: FinanceEntry[];
   movements: FinanceMovement[];
@@ -80,6 +82,8 @@ export function EntriesView({
   dueSummary?: boolean;
   /** Faixa Fixas · Variáveis · Extraordinárias · Compra de bens · Sem tipo (tela Despesas). */
   natureSummary?: boolean;
+  /** Operações de carta para o campo do formulário (item 14). */
+  operations?: { id: string; label: string; clientId: string | null }[];
 }) {
   const [status, setStatus] = useState<string>(initial.focusId ? "all" : (initial.situation ?? "open"));
   const [kind, setKind] = useState<string>(lockKind ?? initial.kind ?? ALL);
@@ -287,6 +291,7 @@ export function EntriesView({
             costCenters={costCenters}
             today={today}
             history={entries}
+            operations={operations}
             defaultKind={lockKind ?? "expense"}
             lockKind={Boolean(lockKind)}
             triggerLabel={lockKind === "income" ? "Nova receita" : lockKind === "expense" ? "Nova despesa" : undefined}
@@ -358,9 +363,9 @@ export function EntriesView({
                       {e.description}
                       <StageBadge entry={e} today={today} />
                       {e.isSample ? <span className="rounded-full border border-primary/50 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Exemplo</span> : null}
-                      {e.origin === "operacao" && e.contractId ? (
+                      {e.contractId ? (
                         <Link href={`/cartas-de-credito/carteira/${e.contractId}`} className="rounded-full bg-info/15 px-2 py-0.5 text-[10px] font-bold uppercase text-foreground hover:underline">
-                          Da operação de carta →
+                          {e.origin === "operacao" ? "Da operação de carta →" : "Ligada à operação de carta →"}
                         </Link>
                       ) : null}
                     </p>
@@ -390,11 +395,12 @@ export function EntriesView({
                     </span>
                     {canWrite && e.status === "planned" ? <PaymentDialog entry={e} accounts={accounts} today={today} /> : null}
                     {canWrite && e.status !== "cancelled" ? (
-                      <EntryFormDialog categories={categories} accounts={accounts} costCenters={costCenters} today={today} entry={e} />
+                      <EntryFormDialog categories={categories} accounts={accounts} costCenters={costCenters} today={today} entry={e} operations={operations} />
                     ) : null}
                     {canWrite && e.status === "planned" && e.recurrenceGroupId ? (
                       <RecurrenceDialog entry={e} group={entries.filter((x) => x.recurrenceGroupId === e.recurrenceGroupId)} />
                     ) : null}
+                    {canWrite && e.status === "planned" ? <ReminderButton entryId={e.id} /> : null}
                     {canWrite && e.status !== "cancelled" ? <ReceiptButton entry={e} organizationId={organizationId} /> : null}
                     {!canWrite && e.documentId ? <span className="inline-flex items-center gap-1 text-xs text-card-beige-muted-foreground"><Paperclip className="h-3 w-3" /> comprovante</span> : null}
                     {canWrite && e.status !== "cancelled" ? <CancelEntryDialog entry={e} /> : null}

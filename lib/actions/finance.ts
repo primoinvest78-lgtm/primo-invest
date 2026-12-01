@@ -157,6 +157,9 @@ type EntryClassification = {
   notes: string;
   /** Divisão por centro de custo (percentuais somando 100); vazio = sem divisão. */
   allocations: FinanceAllocation[];
+  /** Operação de carta ligada (opcional) e o cliente dela. */
+  contractId?: string | null;
+  clientId?: string | null;
 };
 
 export type NewEntryInput = EntryClassification & {
@@ -207,6 +210,8 @@ export async function createFinanceEntries(input: NewEntryInput): Promise<Result
       payment_method: input.paymentMethod,
       counterparty: input.counterparty.trim() || null,
       notes: input.notes.trim() || null,
+      contract_id: input.contractId ?? null,
+      client_id: input.contractId ? (input.clientId ?? null) : null,
       recurrence_group_id: group,
       recurrence_index: group ? i + 1 : null,
     }));
@@ -285,7 +290,13 @@ export async function updateFinanceEntry(
     if (current.status === "planned") {
       if (!(input.amount > 0)) return { ok: false, error: "Informe um valor maior que zero." };
       if (!isDate(input.dueDate)) return { ok: false, error: "Informe o vencimento." };
-      patch = { ...classification, amount: input.amount, due_date: input.dueDate, account_id: input.accountId };
+      patch = {
+        ...classification,
+        amount: input.amount,
+        due_date: input.dueDate,
+        account_id: input.accountId,
+        ...(input.contractId !== undefined ? { contract_id: input.contractId, client_id: input.contractId ? (input.clientId ?? null) : null } : {}),
+      };
       // Histórico visível: cada troca de vencimento ou de valor fica registrada nas observações.
       const changes: string[] = [];
       const br = (iso: string) => iso.split("-").reverse().join("/");
@@ -809,4 +820,47 @@ export async function generateOperationIncome(): Promise<Result & { created?: nu
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Não foi possível concluir." };
   }
+}
+
+/** Item 14: cria uma tarefa em Tarefas lembrando o vencimento de um lançamento em aberto. */
+export async function createDueReminder(input: { entryId: string }): Promise<Result> {
+  return run(async () => {
+    const { organizationId, userId } = await guard();
+    const supabase = await createClient();
+    const { data: e, error } = await supabase
+      .from("finance_entries")
+      .select("id, kind, description, amount, due_date, status, client_id, contract_id")
+      .eq("id", input.entryId)
+      .eq("organization_id", organizationId)
+      .maybeSingle();
+    if (error || !e) return { ok: false, error: "Lançamento não encontrado." };
+    if (e.status !== "planned") return { ok: false, error: "Só dá para criar lembrete de lançamento em aberto." };
+    const marker = `[financeiro:${e.id}]`;
+    const { data: existing } = await supabase
+      .from("tasks")
+      .select("id")
+      .eq("organization_id", organizationId)
+      .ilike("description", `%${marker}%`)
+      .not("status", "in", "(completed,cancelled)")
+      .limit(1);
+    if (existing && existing.length) return { ok: false, error: "Já existe um lembrete em aberto para este lançamento (veja em Tarefas)." };
+    const { todayInBrasilia } = await import("@/lib/utils/date-br");
+    const br = (iso: string) => iso.split("-").reverse().join("/");
+    const money = Number(e.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const { error: tErr } = await supabase.from("tasks").insert({
+      organization_id: organizationId,
+      assigned_to: userId,
+      title: `${e.kind === "income" ? "Receber" : "Pagar"}: ${e.description}`.slice(0, 200),
+      description: `Vencimento ${br(e.due_date)} · ${money}. Abrir na Gestão Financeira: /financeiro/lancamentos?id=${e.id} ${marker}`,
+      due_at: `${e.due_date}T09:00:00-03:00`,
+      priority: e.due_date < todayInBrasilia() ? "high" : "normal",
+      status: "pending",
+      category: e.kind === "income" ? "cobranca" : "outro",
+      client_id: e.client_id,
+      consortium_contract_id: e.contract_id,
+    });
+    if (tErr) return { ok: false, error: friendly(tErr, "Não foi possível criar o lembrete.") };
+    revalidatePath("/tarefas");
+    return { ok: true };
+  });
 }

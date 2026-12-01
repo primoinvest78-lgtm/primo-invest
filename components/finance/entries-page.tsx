@@ -1,7 +1,7 @@
 import { EntriesView } from "@/components/finance/entries-view";
 import { FinanceShell } from "@/components/finance/finance-shell";
 import { can, PERMISSION } from "@/lib/auth/permissions";
-import { getFinanceData } from "@/lib/data/finance";
+import { getFinanceData, getOperationOptions } from "@/lib/data/finance";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 import { isSituation, NATURE_LABEL, type FinanceKind, type FinanceNature, type Situation } from "@/lib/utils/finance";
@@ -55,7 +55,7 @@ export async function EntriesPage({
 }) {
   const [{ organizationId, permissions }, sp] = await Promise.all([requireActiveMembership(), searchParams]);
   const canRead = can(permissions, PERMISSION.financeRead);
-  const data = canRead ? await getFinanceData(organizationId) : null;
+  const [data, operations] = canRead ? await Promise.all([getFinanceData(organizationId), getOperationOptions(organizationId)]) : [null, []];
   const initial = parseFilters(sp);
   if (!initial.situation) initial.situation = defaultSituation;
   return (
@@ -78,6 +78,7 @@ export async function EntriesPage({
           situations={situations}
           dueSummary={dueSummary}
           natureSummary={natureSummary}
+          operations={operations}
         />
       ) : null}
     </FinanceShell>
