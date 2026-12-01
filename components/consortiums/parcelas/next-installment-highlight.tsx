@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import type { ConsortiumInstallment } from "@/lib/data/consortiums";
 import { daysFromToday, isEffectivelyOverdue, installmentStatusLabel } from "@/lib/utils/installment-helpers";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
@@ -46,7 +47,7 @@ export function NextInstallmentHighlight({ installments }: { installments: Conso
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-3xl font-bold text-foreground">{formatCurrencyBRL(featured.amount)}</p>
+          <p className="text-3xl font-bold text-foreground"><AnimatedNumber value={formatCurrencyBRL(featured.amount)} /></p>
           <p className="mt-1 text-sm text-card-beige-muted-foreground">
             {featured.contractLabel} · parcela {featured.installmentNumber}
           </p>

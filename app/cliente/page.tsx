@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PortalRequests } from "@/components/client-portal/portal-requests";
 import { getPortalLetters, getPortalRequests, getPortalSubmissions, getPortalUploadPrefix } from "@/lib/data/client-portal";
 import { todayInBrasilia } from "@/lib/utils/date-br";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { STATEMENT_SOURCE_LABEL, labelOf } from "@/lib/utils/credit-letter-labels";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 
@@ -42,7 +43,7 @@ export default async function ClientePage() {
                   </span>
                 </div>
                 <p className="mt-4 text-[10px] font-bold uppercase text-card-beige-muted-foreground">Crédito</p>
-                <p className="text-xl font-bold tabular-nums text-foreground">{l.creditAmount === null ? "—" : formatCurrencyBRL(l.creditAmount)}</p>
+                <p className="text-xl font-bold tabular-nums text-foreground">{l.creditAmount === null ? "—" : <AnimatedNumber value={formatCurrencyBRL(l.creditAmount)} />}</p>
                 <p className="mt-2 text-xs text-card-beige-muted-foreground">
                   {l.statement
                     ? `Valores conforme ${labelOf(STATEMENT_SOURCE_LABEL, l.statement.source).toLowerCase()} de ${formatDate(l.statement.referenceDate)}`

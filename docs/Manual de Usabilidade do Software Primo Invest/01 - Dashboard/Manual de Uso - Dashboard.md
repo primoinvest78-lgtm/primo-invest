@@ -185,7 +185,7 @@ Os seis cartões da **Gestão Financeira** só aparecem para quem tem a permiss�
 
 ### 4.4.2 Os quatro indicadores de relacionamento e patrimônio (cartões)
 
-Logo abaixo ficam quatro cartões com os números mais importantes. Ao abrir a página, os valores "sobem" de zero até o valor real — é só uma animação de apresentação.
+Logo abaixo ficam quatro cartões com os números mais importantes. Ao abrir a página, os valores "sobem" de zero até o valor real — é só uma animação de apresentação, e o número final é sempre o valor exato. O mesmo efeito aparece nos indicadores de destaque de todos os módulos. No celular, cada número começa a contar quando aparece na tela, conforme você rola a página. Ao sair do módulo e voltar, a contagem acontece de novo; quando um dado se atualiza sozinho, o número vai do valor antigo ao novo, sem voltar a zero.
 
 **Todos os quatro cartões são clicáveis.** Clique no cartão para ir direto ao módulo de onde o número vem.
 

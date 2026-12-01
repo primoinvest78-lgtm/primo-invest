@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { csvDate, downloadCsv, type CsvCell } from "@/lib/utils/csv";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 import {
   allocationAmounts,
@@ -213,7 +214,7 @@ export function EntriesView({
                 <span className="block text-[11px] font-bold uppercase tracking-[0.1em] text-card-beige-muted-foreground">
                   {b.n === "none" ? "Sem tipo" : b.n === "fixed" ? "Despesas fixas" : b.n === "variable" ? "Despesas variáveis" : NATURE_LABEL[b.n]}
                 </span>
-                <span className={`mt-1 block text-xl font-bold tabular-nums ${b.n === "none" && b.count ? "text-warning" : "text-foreground"}`}>{formatCurrencyBRL(b.total)}</span>
+                <span className={`mt-1 block text-xl font-bold tabular-nums ${b.n === "none" && b.count ? "text-warning" : "text-foreground"}`}><AnimatedNumber value={formatCurrencyBRL(b.total)} /></span>
                 <span className="block text-[11px] text-card-beige-muted-foreground">
                   {b.count} {b.count === 1 ? "despesa" : "despesas"} · {NATURE_HELP[b.n]}
                 </span>
@@ -240,7 +241,7 @@ export function EntriesView({
             >
               <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-card-beige-muted-foreground">{BUCKET_LABEL[b.sit]}</span>
               <span className={`mt-1 block text-xl font-bold tabular-nums ${b.sit === "overdue" && b.count ? "text-destructive" : "text-foreground"}`}>
-                {formatCurrencyBRL(b.total)}
+                <AnimatedNumber value={formatCurrencyBRL(b.total)} />
               </span>
               <span className="block text-[11px] text-card-beige-muted-foreground">{b.count} {b.count === 1 ? "lançamento" : "lançamentos"} · ver lista</span>
             </motion.button>

@@ -1,10 +1,10 @@
 "use client";
 
-import { gsap } from "gsap";
 import { ArrowUpRight, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+
+import { AnimatedNumber } from "@/components/ui/animated-number";
 
 export type KpiCardProps = {
   title: string;
@@ -12,7 +12,7 @@ export type KpiCardProps = {
   change?: string | null;
   delta?: number | null;
   icon: LucideIcon;
-  /** Anima o valor em contagem crescente (0 até o valor real) via GSAP. */
+  /** Anima o valor em contagem crescente (0 até o valor real) — usa o AnimatedNumber central. */
   animateValueWithGsap?: boolean;
   /** Quando informado, o card inteiro vira um link pro destino de origem do dado. */
   href?: string;
@@ -32,33 +32,6 @@ export function KpiCard({
       ? null
       : `${delta >= 0 ? "+" : ""}${delta.toFixed(delta % 1 === 0 ? 0 : 2).replace(".", ",")}%`;
 
-  const valueRef = useRef<HTMLParagraphElement>(null);
-
-  useEffect(() => {
-    if (!animateValueWithGsap || !valueRef.current) return;
-
-    const prefixMatch = value.match(/^[^\d]*/);
-    const prefix = prefixMatch ? prefixMatch[0] : "";
-    const numericTarget = Number(value.replace(/[^\d]/g, ""));
-
-    const counter = { current: 0 };
-    const tween = gsap.to(counter, {
-      current: numericTarget,
-      duration: 1.4,
-      ease: "power2.out",
-      onUpdate: () => {
-        if (!valueRef.current) return;
-        valueRef.current.textContent = `${prefix}${new Intl.NumberFormat("pt-BR").format(
-          Math.round(counter.current),
-        )}`;
-      },
-    });
-
-    return () => {
-      tween.kill();
-    };
-  }, [animateValueWithGsap, value]);
-
   const content = (
     <motion.article
       initial={{ opacity: 0, y: 10 }}
@@ -77,11 +50,8 @@ export function KpiCard({
             {title}
           </p>
 
-          <p
-            ref={valueRef}
-            className="mt-3 break-words text-kpi font-heading font-bold text-foreground"
-          >
-            {animateValueWithGsap ? `${value.match(/^[^\d]*/)?.[0] ?? ""}0` : value}
+          <p className="mt-3 break-words text-kpi font-heading font-bold text-foreground">
+            {animateValueWithGsap ? <AnimatedNumber value={value} /> : value}
           </p>
         </div>
 

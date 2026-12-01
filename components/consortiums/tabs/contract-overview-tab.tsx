@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Badge } from "@/components/ui/badge";
 import { Kpi } from "@/components/consortiums/contract-shared";
 import type { ConsortiumContract, ConsortiumInstallment } from "@/lib/data/consortiums";
@@ -83,9 +84,9 @@ export function ContractOverviewTab({
         </div>
         <div className="mb-2 flex items-end justify-between gap-2">
           <span className="text-2xl font-bold text-foreground">
-            {contract.paidInstallments} de {contract.totalInstallments} parcelas
+            <AnimatedNumber value={String(contract.paidInstallments)} /> de {contract.totalInstallments} parcelas
           </span>
-          <span className="text-sm font-semibold text-card-beige-muted-foreground">{pct.toFixed(0)}%</span>
+          <span className="text-sm font-semibold text-card-beige-muted-foreground"><AnimatedNumber value={`${pct.toFixed(0)}%`} /></span>
         </div>
         <div className="h-4 overflow-hidden rounded-full bg-black/10">
           <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />

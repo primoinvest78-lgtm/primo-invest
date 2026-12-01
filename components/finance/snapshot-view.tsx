@@ -10,6 +10,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis
 import { kfmt, NAVY, Slicer, TICK, TOOLTIP, Visual } from "@/components/finance/finance-dashboard";
 import { Input } from "@/components/ui/input";
 import { formatCurrencyBRL, formatDate, formatDateTime } from "@/lib/utils/format";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { addDays, addMonths, monthKey } from "@/lib/utils/finance";
 import type { FinancialSnapshot, Metric } from "@/lib/utils/finance-snapshot";
 
@@ -59,7 +60,7 @@ function MetricCard({ m, index, tone }: { m: Metric; index: number; tone?: "inco
       className="card-premium flex flex-col rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
     >
       <p className="break-words text-[12px] font-semibold leading-snug text-foreground">{m.descricao}</p>
-      <p className={`mt-1 text-xl font-bold tabular-nums ${color}`}>{formatCurrencyBRL(m.valor)}</p>
+      <p className={`mt-1 text-xl font-bold tabular-nums ${color}`}><AnimatedNumber value={formatCurrencyBRL(m.valor)} /></p>
       <p className="mt-2 flex-1 break-words text-[11px] leading-snug text-card-beige-muted-foreground">
         <span className="font-semibold">Origem:</span> {m.regra} · <span className="italic">{REGIME_LABEL[m.regime]}</span>
       </p>

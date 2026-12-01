@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 
 import { PanelAction } from "@/components/ui/panel-action";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import type { ConsortiumInstallment } from "@/lib/data/consortiums";
 import { formatCurrencyBRL } from "@/lib/utils/format";
 
@@ -24,7 +25,7 @@ export function InstallmentsProgressSection({ installments }: { installments: Co
       <p className="mb-4 text-sm text-card-beige-muted-foreground">Total pago × saldo restante</p>
 
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
-        <span className="text-2xl font-bold text-primary">{formatCurrencyBRL(totalPaid)}</span>
+        <span className="text-2xl font-bold text-primary"><AnimatedNumber value={formatCurrencyBRL(totalPaid)} /></span>
         <span className="text-sm font-semibold text-card-beige-muted-foreground">
           restam {formatCurrencyBRL(outstanding)}
         </span>
