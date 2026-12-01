@@ -636,8 +636,11 @@ export async function loadCostSamples(): Promise<Result> {
       const targets = p.monthly ? months : [months[1]];
       for (const m of targets) {
         const due = `${m}-${String(p.day).padStart(2, "0")}`;
-        // Pago se já venceu (até hoje); senão fica em aberto (a pagar).
-        const isPaid = due <= today;
+        // Pago se já venceu; no mês atual, o que vence até o dia 10 entra pago hoje
+        // (para os cartões do mês já mostrarem valores). O resto fica a pagar.
+        const earlyThisMonth = m === thisMonth && p.day <= 10 && due > today;
+        const isPaid = due <= today || earlyThisMonth;
+        const paidOn = due <= today ? due : today;
         // Variáveis mudam um pouco de mês a mês.
         const factor = p.nature === "variable" ? [0.8, 1.15, 1][months.indexOf(m)] ?? 1 : 1;
         const amount = Math.round(p.amount * factor * 100) / 100;
@@ -670,7 +673,7 @@ export async function loadCostSamples(): Promise<Result> {
             account_id: acc.id,
             direction: "out",
             amount,
-            moved_on: due,
+            moved_on: paidOn,
             settles_entry: true,
             method: "pix",
             is_sample: true,
