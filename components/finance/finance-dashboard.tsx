@@ -39,6 +39,9 @@ import {
   lastMonths,
   monthKey,
   monthlySeries,
+  budgetStatus,
+  managementSummary,
+  matchesSituation,
   natureSeries,
   byNature,
   periodTotals,
@@ -47,6 +50,7 @@ import {
   totalBalance,
   variation,
   type FinanceAccount,
+  type FinanceCategory,
   type FinanceEntry,
   type FinanceMovement,
   type FinanceKind,
@@ -243,11 +247,13 @@ export function Empty({ text }: { text: string }) {
  */
 export function FinanceDashboard({
   accounts,
+  categories = [],
   entries,
   movements,
   today,
 }: {
   accounts: FinanceAccount[];
+  categories?: FinanceCategory[];
   entries: FinanceEntry[];
   movements: FinanceMovement[];
   today: string;
@@ -353,6 +359,21 @@ export function FinanceDashboard({
   const sumLeft = (list: FinanceEntry[]) => list.reduce((acc, e) => acc + remaining(e), 0);
   const toPay = sumLeft(openPay);
   const toReceive = sumLeft(openRec);
+
+  // 3.6 orçamento · 3.7 vencimentos · 15 resumo gerencial
+  const budgets = budgetStatus({ categories, movements: baseMov, from, to, today });
+  const bucket = (kind: "income" | "expense", sit: "overdue" | "today" | "7d" | "30d") => {
+    const list = filtered.filter((e) => e.kind === kind && matchesSituation(e, sit, today));
+    return { count: list.length, total: sumLeft(list) };
+  };
+  const dueBuckets = [
+    { key: "overdue", label: "Contas vencidas", ...bucket("expense", "overdue"), href: "/financeiro/contas-a-pagar?situacao=overdue", danger: true },
+    { key: "today", label: "Vencem hoje", ...bucket("expense", "today"), href: "/financeiro/contas-a-pagar?situacao=today", danger: false },
+    { key: "7d", label: "Vencem nos próximos 7 dias", ...bucket("expense", "7d"), href: "/financeiro/contas-a-pagar?situacao=7d", danger: false },
+    { key: "30d", label: "Vencem nos próximos 30 dias", ...bucket("expense", "30d"), href: "/financeiro/contas-a-pagar?situacao=30d", danger: false },
+    { key: "rec", label: "A receber em atraso", ...bucket("income", "overdue"), href: "/financeiro/contas-a-receber?situacao=overdue", danger: true },
+  ];
+  const summary = managementSummary({ movements: baseMov, entries: base, accounts: scopeAccounts, from, to, prevFrom, prevTo, today, budgets });
 
   const hasData = entries.length > 0;
 
@@ -531,6 +552,55 @@ export function FinanceDashboard({
         />
       </div>
 
+      {/* 3.8 Resultado mensal · 3.7 Painel de vencimentos · 15 Resumo gerencial */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <Visual index={0} title={`Resultado ${suffix}`} subtitle="Só o que foi efetivamente recebido e pago" href="/financeiro/resultado" hrefLabel="Resultado →">
+          <dl className="space-y-1.5 text-sm">
+            <div className="flex justify-between gap-2"><dt>Receitas realizadas</dt><dd className="font-semibold tabular-nums text-success">{formatCurrencyBRL(cur.income)}</dd></div>
+            <div className="flex justify-between gap-2"><dt>(−) Despesas realizadas</dt><dd className="font-semibold tabular-nums text-destructive">{formatCurrencyBRL(cur.expense)}</dd></div>
+            {assetTotal ? (
+              <div className="flex justify-between gap-2 text-[12px] text-card-beige-muted-foreground"><dt>(+) Compras de bens (fora do operacional)</dt><dd className="tabular-nums">{formatCurrencyBRL(assetTotal)}</dd></div>
+            ) : null}
+            <div className="flex justify-between gap-2 border-t border-border pt-1.5"><dt className="font-bold">(=) Resultado operacional</dt><dd className={`font-bold tabular-nums ${operational >= 0 ? "text-success" : "text-destructive"}`}>{formatCurrencyBRL(operational)}</dd></div>
+          </dl>
+          <p className={`mt-3 rounded-lg px-3 py-2 text-sm font-bold ${operational >= 0 ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
+            {operational >= 0 ? "Superávit no período" : "Déficit no período"}
+          </p>
+          <p className="mt-2 text-[11px] text-card-beige-muted-foreground">Resultado não é saldo bancário: o saldo disponível hoje é {formatCurrencyBRL(balance)}.</p>
+        </Visual>
+
+        <Visual index={1} title="Painel de vencimentos" subtitle="O que ainda falta pagar e receber · clique para ver" href="/financeiro/contas-a-pagar" hrefLabel="Contas a pagar →">
+          <ul className="space-y-1.5">
+            {dueBuckets.map((b) => (
+              <li key={b.key}>
+                <Link href={b.href} className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm transition-all hover:-translate-y-0.5 hover:border-primary/60 ${b.danger && b.count ? "border-destructive/40 bg-destructive/10" : "border-border/60"}`}>
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-foreground">{b.label}</span>
+                    <span className="block text-[11px] text-card-beige-muted-foreground">{b.count} {b.count === 1 ? "lançamento" : "lançamentos"}</span>
+                  </span>
+                  <span className={`shrink-0 font-bold tabular-nums ${b.danger && b.count ? "text-destructive" : "text-foreground"}`}>{formatCurrencyBRL(b.total)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Visual>
+
+        <Visual index={2} title="Resumo gerencial" subtitle="Montado automaticamente a partir dos lançamentos — sem inventar nada">
+          {summary.length === 0 ? (
+            <p className="py-6 text-center text-body-sm text-card-beige-muted-foreground">Ainda não há dados suficientes para um resumo neste período.</p>
+          ) : (
+            <ul className="space-y-2 text-[13px] leading-snug text-foreground">
+              {summary.map((line) => (
+                <li key={line} className="flex gap-2">
+                  <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${line.startsWith("Previsão") ? "bg-warning" : "bg-primary"}`} aria-hidden />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Visual>
+      </div>
+
       {/* Custos fixos × variáveis (pedido do item 3.5) */}
       <Visual index={0} title="Custos fixos × custos variáveis — mês a mês" subtitle="Despesas pagas, separadas pelo tipo · fixas existem todo mês; variáveis acompanham o movimento" href="/financeiro/despesas?situacao=settled" hrefLabel="Despesas →">
         <div className="h-[260px] w-full">
@@ -549,6 +619,61 @@ export function FinanceDashboard({
             </BarChart>
           </ResponsiveContainer>
         </div>
+      </Visual>
+
+      {/* 3.6 Orçamento previsto × realizado */}
+      <Visual index={0} title="Orçamento previsto × realizado" subtitle={`Por categoria de despesa · ${suffix} · atenção a partir de 80%; acima de 100% = estourou`} href="/financeiro/categorias" hrefLabel="Definir orçamentos →">
+        {budgets.length === 0 ? (
+          <p className="py-6 text-center text-body-sm text-card-beige-muted-foreground">
+            Nenhuma categoria com orçamento. Defina o <strong>Orçamento/mês</strong> das despesas em{" "}
+            <Link href="/financeiro/categorias" className="font-semibold text-accent hover:underline">Categorias e centros de custo</Link>.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <div className="w-full" style={{ height: Math.max(180, budgets.length * 44) }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={budgets.map((b) => ({ name: b.name, orcado: b.budget, realizado: b.spent }))} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="4 4" />
+                  <XAxis type="number" tickLine={false} axisLine={false} tick={TICK} tickFormatter={kfmt} />
+                  <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} width={120} tick={{ ...TICK, fontSize: 12 }} />
+                  <Tooltip contentStyle={TOOLTIP} formatter={(v, n) => [formatCurrencyBRL(Number(v)), n === "orcado" ? "Orçado" : "Realizado"]} />
+                  <Legend formatter={(v) => (v === "orcado" ? "Orçado" : "Realizado")} wrapperStyle={{ fontSize: 11 }} />
+                  <Bar dataKey="orcado" fill="var(--chart-2)" radius={[0, 4, 4, 0]} maxBarSize={14} />
+                  <Bar dataKey="realizado" radius={[0, 4, 4, 0]} maxBarSize={14}>
+                    {budgets.map((b) => <Cell key={b.categoryId} fill={b.status === "estourou" ? EXPENSE : b.status === "atencao" ? "var(--warning)" : MINT} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-[10px] font-bold uppercase tracking-[0.1em] text-card-beige-muted-foreground">
+                    <th className="py-2 pr-3">Categoria</th>
+                    <th className="py-2 pr-3 text-right">Orçado</th>
+                    <th className="py-2 pr-3 text-right">Realizado</th>
+                    <th className="py-2 pr-3 text-right">Diferença</th>
+                    <th className="py-2 text-right">Usado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {budgets.map((b) => (
+                    <tr key={b.categoryId} className={`border-b border-border/60 ${b.status === "estourou" ? "bg-destructive/10" : b.status === "atencao" ? "bg-warning/10" : ""}`}>
+                      <td className="py-1.5 pr-3 font-semibold">{b.name}</td>
+                      <td className="py-1.5 pr-3 text-right tabular-nums">{formatCurrencyBRL(b.budget)}</td>
+                      <td className="py-1.5 pr-3 text-right tabular-nums">{formatCurrencyBRL(b.spent)}</td>
+                      <td className={`py-1.5 pr-3 text-right font-semibold tabular-nums ${b.difference < 0 ? "text-destructive" : "text-success"}`}>{formatCurrencyBRL(b.difference)}</td>
+                      <td className="py-1.5 text-right tabular-nums">
+                        {b.usedPct.toLocaleString("pt-BR")}%
+                        {b.projected !== null ? <span className="block text-[10px] text-card-beige-muted-foreground">projeção do mês: {formatCurrencyBRL(b.projected)}</span> : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </Visual>
 
       {/* Visuais */}

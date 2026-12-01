@@ -63,6 +63,18 @@ Cada cartão mostra o **valor em reais**, a **explicação curta** do que repres
 
 Previsto e realizado nunca se misturam: receitas, despesas, resultado, fixas e variáveis contam só o que foi **pago ou recebido**; contas a pagar e a receber contam só o que **ainda falta**.
 
+### 2.2.1 Resultado, vencimentos e resumo
+
+Logo abaixo dos cartões, três quadros:
+
+- **Resultado do mês** (acompanha o período) — *Receitas realizadas*, *(−) Despesas realizadas* e *(=) Resultado operacional* (compras de bens aparecem à parte, fora do operacional), com a faixa **Superávit no período** ou **Déficit no período**. Lembra que resultado não é saldo bancário e mostra o saldo disponível de hoje.
+- **Painel de vencimentos** — *Contas vencidas*, *Vencem hoje*, *Vencem nos próximos 7 dias*, *Vencem nos próximos 30 dias* e *A receber em atraso*, com valor e quantidade; cada linha abre a lista filtrada.
+- **Resumo gerencial** — frases montadas automaticamente a partir dos lançamentos, só quando há dados: se as despesas subiram ou caíram em relação ao período anterior e qual categoria mais aumentou, superávit ou déficit, contas vencidas, orçamentos estourados e, marcado como **Previsão**, quando o caixa previsto fica negativo ou a próxima semana concentra pagamentos. Nada é inventado: sem dados, aparece *"Ainda não há dados suficientes…"*.
+
+### 2.2.2 Orçamento previsto × realizado
+
+Para cada categoria de despesa com **Orçamento/mês** definido (seção 10.1): gráfico de barras (orçado × realizado) e tabela com **Orçado**, **Realizado**, **Diferença** e **Usado (%)**. O orçado acompanha o período (3 meses = 3 × o orçamento mensal). No mês atual aparece também a **projeção do mês** (o ritmo de gasto até hoje levado até o fim do mês). Linha amarela = a partir de 80%; vermelha = **estourou** (acima de 100%). Sem orçamento definido, o quadro mostra o atalho para as Categorias.
+
 ### 2.3 Gráficos
 
 - **Entradas × Saídas por mês** — colunas verdes (entradas) e vermelhas (saídas) do realizado, e a linha azul-marinho do resultado;
@@ -111,6 +123,9 @@ No topo da tela **Despesas** fica a faixa **Custos fixos e variáveis**: cinco q
 
 ### 3.1 Filtros
 
+**Baixar planilha desta lista** (ao lado da contagem) baixa a lista **exatamente como está filtrada** na tela, em planilha que abre no Excel: tipo, situação, descrição, categoria, tipo da despesa, área, fornecedor/pagador, competência, vencimento, valor, já pago, falta, conta, forma de pagamento, data de quitação e se é exemplo.
+
+
 **Buscar** (descrição, fornecedor/pagador, categoria), **Situação** (*Em aberto*, *Vencidos/atrasados*, *Vencem hoje*, *Vencem em 7 dias*, *Vencem em 30 dias*, *Parcialmente pagos*, *Quitados*, *Cancelados* ou *Todos*), **Tipo** (só em Todos os lançamentos), **Categoria**, **Tipo da despesa** (fixa, variável, extraordinária, compra de bens) e **Área** (centro de custo). Embaixo aparece quantos lançamentos a lista tem e o saldo deles — em aberto pelo que falta, quitados pelo que foi pago.
 
 Os filtros também vêm pelos atalhos do painel e do Dashboard: por exemplo, o alerta *contas a pagar atrasadas* abre Contas a pagar já em *Vencidos/atrasados*.
@@ -132,13 +147,14 @@ Ninguém precisa atualizar a situação à mão. A etiqueta ao lado da descriç�
 
 Botão verde **Novo lançamento** (ou **Nova receita** / **Nova despesa**). Em Todos os lançamentos, escolha **Despesa (dinheiro que sai)** ou **Receita (dinheiro que entra)**. Os campos ficam em quatro blocos — só os marcados com * são obrigatórios:
 
-1. **Informações principais** — **Descrição***, **Valor***, **Vencimento*** e **Categoria***.
+1. **Informações principais** — **Descrição***, **Fornecedor** (despesa) ou **Quem paga** (receita), **Valor***, **Vencimento*** e **Categoria***.
+   - **Fornecedor conhecido:** ao sair do campo Fornecedor/Quem paga num lançamento novo, se ele já apareceu antes, o sistema preenche **como no último lançamento dele** — categoria, tipo, área, forma de pagamento, conta e, se estiver vazia, a descrição — só nos campos ainda vazios. Aparece o aviso *"Preenchido como no último lançamento deste fornecedor (data). Confira os campos."* com **Desfazer**. O campo também sugere os nomes já usados enquanto você digita.
 2. **Classificação**
    - **Tipo da despesa** (só despesas): *Fixa* (existe todo mês, mesmo vendendo menos — aluguel, sistemas, salários fixos), *Variável* (acompanha o movimento — comissões, campanhas, taxas por venda), *Extraordinária* (fora do comum, não se repete) ou *Compra de bens* (um bem que fica na empresa — computador, móveis, equipamentos; não é despesa do dia a dia). **Ao escolher a categoria, o tipo sugerido dela é preenchido sozinho** — dá para trocar.
    - **Competência (mês a que pertence)** — em branco vale o dia do vencimento. Exemplo: o aluguel de novembro pago em 5 de dezembro tem competência em novembro.
    - **Área da empresa (centro de custo)** — uma área, ou **Dividir entre áreas**: informe quanto cabe a cada área em reais. A soma tem que bater com o valor do lançamento (a tela mostra "Divisão: R$ X de R$ Y" em verde quando bate). Exemplo: software de R$ 1.000,00 → Tecnologia R$ 600,00 e Comercial R$ 400,00.
-3. **Pagamento** — **Conta prevista** (ou *Definir no pagamento*), **Forma de pagamento** (Pix, boleto, transferência, cartão, dinheiro, débito automático, outro) e **Fornecedor** (despesa) ou **Quem paga** (receita). Em lançamento novo também aparecem:
-   - **Repetir todo mês** — cria de 2 a 36 lançamentos, um por mês, a partir do vencimento (a descrição ganha "(1/12)", "(2/12)"…; se o dia não existir no mês, vale o último dia — 31/01 vira 28/02);
+3. **Pagamento** — **Conta prevista** (ou *Definir no pagamento*) e **Forma de pagamento** (Pix, boleto, transferência, cartão, dinheiro, débito automático, outro). Em lançamento novo também aparecem:
+   - **Repetir** — *Toda semana*, *Todo mês*, *A cada 3 meses (trimestral)*, *A cada 6 meses (semestral)* ou *Todo ano*, e **Quantas vezes, ao todo** (2 a 60). Cria os lançamentos de uma vez, a partir do vencimento (a descrição ganha "(1/12)", "(2/12)"…; se o dia não existir no mês, vale o último dia — 31/01 vira 28/02). Exemplo: aluguel de R$ 2.500 todo dia 10 → *Todo mês*, 12 vezes;
    - **Já pago / Já recebido** — registra o pagamento logo depois de salvar (só no primeiro, se repetir). Exige a conta e a data.
 4. **Observações** — texto livre. O comprovante é anexado depois de salvar, pelo botão **Comprovante**.
 
@@ -151,6 +167,7 @@ Botão verde **Novo lançamento** (ou **Nova receita** / **Nova despesa**). Em T
 - **Editar** — em aberto: tudo pode mudar (o valor nunca pode ficar menor que o já pago). **Pago: só a descrição e a classificação** (categoria, tipo, competência, área, forma, fornecedor e observações) mudam; para mudar valor, datas ou conta, estorne o pagamento.
 - **Comprovante** — envia um PDF ou imagem. O arquivo fica no Cofre, numa pasta da Gestão Financeira que **só quem tem a permissão vê**. **Trocar comprovante** liga um arquivo novo.
 - **Cancelar** — exige **motivo** (mínimo 10 caracteres). Se já houver pagamentos registrados, **eles são estornados junto** (a tela avisa o valor). O lançamento fica no histórico como *Cancelado* e deixa de contar.
+- **Repetição** (só em lançamento em aberto que faz parte de uma repetição) — mostra *parte X de N* e quantos ainda estão em aberto. **Alterar o valor** muda o valor deste e dos próximos em aberto (os anteriores e os que já têm pagamento não mudam). **Encerrar** cancela, com motivo, este e os próximos em aberto (para pausar, encerre e lance de novo quando voltar). O histórico anterior fica como está.
 - **Histórico** — abre a lista de pagamentos/recebimentos daquele lançamento: data, conta, forma, valor e se quitou. Cada pagamento ativo tem o botão **Estornar** (com motivo): o valor sai do saldo da conta e do realizado, e o lançamento volta a ficar em aberto pelo que faltar. O pagamento estornado continua na lista, riscado, com o motivo.
 
 ---
@@ -319,6 +336,16 @@ Botão **Transferir entre contas**: escolha **Sai de**, **Entra em**, **Data**, 
 
 A lista **Transferências entre contas** mostra as últimas 20. **Estornar** (com motivo) desfaz os dois lados juntos; a transferência continua na lista, riscada, com o motivo.
 
+### 9.2 Conferir com o extrato
+
+Em cada conta, **Conferir com o extrato**: escolha a **Data do extrato** e digite o **Saldo no extrato**. A tela mostra o **Saldo no sistema** naquela data e a **Diferença**:
+
+- diferença zero → *"Conferido: o sistema bate com o extrato."*;
+- banco com valor **a mais** → provavelmente falta registrar um recebimento;
+- banco com valor **a menos** → provavelmente falta registrar um pagamento ou tarifa.
+
+Embaixo aparecem as **últimas 15 movimentações** da conta até a data, para achar o que falta. Nada é gravado — é só a conferência.
+
 A integração automática com bancos **ainda não existe**: os saldos vêm do que é registrado aqui.
 
 ---
@@ -333,6 +360,8 @@ Duas listas: **Categorias de receita** (de onde vem o dinheiro) e **Categorias d
 - Despesas: Pessoal, Comissões, Aluguel, Tecnologia, Marketing, Impostos e taxas, Jurídico e contábil, Tarifas bancárias, Serviços profissionais, Despesas administrativas, Comercial e vendas, Viagens e deslocamentos, Equipamentos e mobiliário, Outras despesas.
 
 Cada categoria de despesa tem um **tipo sugerido** (*Fixa*, *Variável*, *Extraordinária*, *Compra de bens* ou *Sem tipo sugerido*), escolhido na própria linha. Ele preenche sozinho o **tipo da despesa** quando a categoria é escolhida num lançamento novo. Os lançamentos que já existiam receberam o tipo sugerido da categoria deles.
+
+**Orçamento/mês R$** (só nas categorias de despesa): quanto a Primo Invest pretende gastar por mês naquela categoria. Digite o valor e clique fora do campo; deixe em branco para ficar *sem* orçamento. A Visão geral compara orçado × realizado (seção 2.2.2) e o sino avisa quando a categoria chega a **80%** do orçamento do mês e quando **estoura**.
 
 Para **renomear**, edite o nome e clique fora do campo. **Desativar** tira a categoria das escolhas, mas o histórico continua. **Adicionar** cria uma nova. Uma despesa nunca pode usar uma categoria de receita (o sistema recusa).
 
@@ -376,10 +405,10 @@ Não. Parcela de cliente é em **Pagamentos**. Aqui entra só o dinheiro da Prim
 
 - Pronto: painel, lançamentos (com repetição mensal, pagamento e recebimento inteiro ou parcial, quitação com juros ou desconto, histórico de pagamentos, estorno de cada pagamento, cancelamento com estorno automático e comprovante), situação calculada (prevista, a vencer, vencida, parcial, paga, cancelada), tipo da despesa, data de competência, forma de pagamento, centros de custo com divisão entre áreas, transferências entre contas próprias, resultado gerencial nos regimes de caixa e de competência, fluxo de caixa, planilhas para o contador, comissões da equipe, contas e categorias.
 - Pronto (Etapa 4d): **Centro de comando** do Dashboard com os cartões *Saldo em conta*, *A pagar em 7 dias*, *A receber atrasado* e *Comissões a aprovar* (valores em aberto contam só o que falta), e os alertas da Gestão Financeira na lista *Atenção agora* (manual 01, seção 4.4.1); **Relatório Financeiro** na Central de Relatórios (manual 19), visível só para quem vê o financeiro.
+- Pronto (auditoria de 01/12/2026): **orçamento mensal por categoria** com orçado × realizado e alertas de 80%/estouro; **Resultado do mês**, **Painel de vencimentos** e **Resumo gerencial** na Visão geral; **repetição** semanal, mensal, trimestral, semestral e anual com **Alterar o valor** e **Encerrar**; **Conferir com o extrato** em cada conta; **Baixar planilha** em todas as listas; **fornecedor conhecido** preenchendo como da última vez; aviso no sino de **despesa extraordinária** registrada.
 - Pronto: **Retrato financeiro** (todos os números com a origem, gasto por área, arquivo para baixar) e os **8 indicadores** do painel com os filtros Hoje, Esta semana, Este mês, Mês anterior, 3 e 6 meses, Este ano, Ano anterior e Período personalizado.
 - Pronto: **Fechamento do mês** (pendências contábeis com atalhos, retrato guardado, trava do mês e reabertura com motivo).
 - Pronto: **Dados de exemplo** (carregar e remover com um clique na Visão geral).
 - Pronto: telas de Receitas, Despesas, Contas a pagar e Contas a receber (com faixas de vencimento clicáveis), Fluxo de caixa dia a dia (realizado, previsto ou os dois), atalhos clicáveis em todos os cartões e gráficos do painel e do Dashboard.
-- Em construção (próximas fases da Gestão Financeira): repetição semanal, trimestral, semestral e anual com pausar e encerrar; conferência com o extrato do banco; orçamento previsto × realizado; novo painel com mais filtros de período; relatórios gerenciais com exportação.
 - Comissões: ainda não há pagamento parcelado da mesma comissão, nem tela para a própria pessoa da equipe ver só as suas comissões.
-- Ainda não há importação de extrato bancário nem integração automática com bancos.
+- Ainda não há importação de arquivo de extrato bancário nem integração automática com bancos (a conferência é manual, pela seção 9.2).

@@ -6,7 +6,8 @@ import { can, PERMISSION } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import {
-  addMonths,
+  repeatDate,
+  type RepeatEvery,
   closingChecklist,
   monthSnapshot,
   pendingCount,
@@ -95,6 +96,8 @@ export async function saveFinanceCategory(input: {
   name: string;
   isActive: boolean;
   defaultNature?: FinanceNature | null;
+  /** Orçamento mensal (só despesas). undefined = não mexe; null = sem orçamento. */
+  monthlyBudget?: number | null;
 }): Promise<Result> {
   return run(async () => {
     const { organizationId } = await guard();
@@ -103,13 +106,21 @@ export async function saveFinanceCategory(input: {
     const { error } = input.id
       ? await supabase
           .from("finance_categories")
-          .update({ name: input.name.trim(), is_active: input.isActive, default_nature: nature })
+          .update({
+            name: input.name.trim(),
+            is_active: input.isActive,
+            default_nature: nature,
+            ...(input.monthlyBudget !== undefined && input.kind === "expense" ? { monthly_budget: input.monthlyBudget } : {}),
+          })
           .eq("id", input.id)
           .eq("organization_id", organizationId)
       : await supabase
           .from("finance_categories")
           .insert({ organization_id: organizationId, kind: input.kind, name: input.name.trim(), default_nature: nature });
-    if (error) return { ok: false, error: friendly(error, "Não foi possível salvar a categoria.") };
+    if (error) {
+      if (error.code === "42703") return { ok: false, error: "O orçamento ainda não foi ativado no banco (falta rodar o comando do orçamento)." };
+      return { ok: false, error: friendly(error, "Não foi possível salvar a categoria.") };
+    }
     revalidateFinance();
     return { ok: true };
   });
@@ -150,8 +161,9 @@ export type NewEntryInput = EntryClassification & {
   accountId: string | null;
   amount: number;
   dueDate: string;
-  /** Repetir mensalmente: total de lançamentos (1 = não repete). */
-  repeatMonths: number;
+  /** Repetição: de quanto em quanto tempo e quantos lançamentos ao todo (1 = não repete). */
+  repeatEvery: RepeatEvery;
+  repeatCount: number;
   /** Já pago/recebido: registra o pagamento logo após criar (só o primeiro, se repetir). */
   settledNow: boolean;
   settledOn: string | null;
@@ -169,7 +181,8 @@ export async function createFinanceEntries(input: NewEntryInput): Promise<Result
     const { organizationId } = await guard();
     if (!(input.amount > 0)) return { ok: false, error: "Informe um valor maior que zero." };
     if (!isDate(input.dueDate)) return { ok: false, error: "Informe o vencimento." };
-    const repeat = Math.min(Math.max(Math.trunc(input.repeatMonths || 1), 1), 36);
+    const repeat = Math.min(Math.max(Math.trunc(input.repeatCount || 1), 1), 60);
+    const every: RepeatEvery = input.repeatEvery ?? "month";
     if (input.settledNow && (!input.accountId || !isDate(input.settledOn))) {
       return { ok: false, error: "Para lançar já pago, escolha a conta e a data do pagamento." };
     }
@@ -182,8 +195,8 @@ export async function createFinanceEntries(input: NewEntryInput): Promise<Result
       category_id: input.categoryId,
       account_id: input.accountId,
       amount: input.amount,
-      due_date: addMonths(input.dueDate, i),
-      competence_date: competence ? addMonths(competence, i) : null,
+      due_date: repeatDate(input.dueDate, every, i),
+      competence_date: competence ? repeatDate(competence, every, i) : null,
       nature: input.kind === "expense" ? input.nature : null,
       payment_method: input.paymentMethod,
       counterparty: input.counterparty.trim() || null,
@@ -278,6 +291,60 @@ export async function updateFinanceEntry(
     const { error: aErr } = await saveAllocations(supabase, input.id, input.allocations);
     revalidateFinance();
     if (aErr) return { ok: false, error: `Lançamento salvo, mas a divisão por área não: ${friendly(aErr, "tente de novo.")}` };
+    return { ok: true };
+  });
+}
+
+/**
+ * Repetição (5.3): "Alterar o valor desta e das próximas" ou "Encerrar a
+ * repetição" (cancela, com motivo, esta e as próximas que ainda estão em
+ * aberto e sem pagamento). O histórico anterior não muda.
+ */
+export async function manageRecurrence(input: {
+  groupId: string;
+  fromDueDate: string;
+  action: "amount" | "end";
+  amount?: number;
+  reason?: string;
+}): Promise<Result> {
+  return run(async () => {
+    const { organizationId } = await guard();
+    if (!isDate(input.fromDueDate)) return { ok: false, error: "Data inválida." };
+    const supabase = await createClient();
+    const { data: rows, error: rErr } = await supabase
+      .from("finance_entries")
+      .select("id, due_date")
+      .eq("organization_id", organizationId)
+      .eq("recurrence_group_id", input.groupId)
+      .eq("status", "planned")
+      .gte("due_date", input.fromDueDate)
+      .order("due_date");
+    if (rErr) return { ok: false, error: friendly(rErr, "Não foi possível ler a repetição.") };
+    const ids = ((rows ?? []) as { id: string }[]).map((r) => r.id);
+    if (!ids.length) return { ok: false, error: "Não há lançamentos em aberto nesta repetição a partir desta data." };
+    // Só os que ainda não receberam pagamento.
+    const { data: paid } = await supabase.from("finance_movements").select("entry_id").in("entry_id", ids).eq("status", "active");
+    const withPayment = new Set(((paid ?? []) as { entry_id: string }[]).map((p) => p.entry_id));
+    const target = ids.filter((id) => !withPayment.has(id));
+    if (!target.length) return { ok: false, error: "Os lançamentos restantes já têm pagamento registrado; altere um por um." };
+
+    if (input.action === "amount") {
+      if (!(Number(input.amount) > 0)) return { ok: false, error: "Informe o novo valor." };
+      const { error } = await supabase
+        .from("finance_entries")
+        .update({ amount: Math.round(Number(input.amount) * 100) / 100 })
+        .in("id", target)
+        .eq("organization_id", organizationId);
+      if (error) return { ok: false, error: friendly(error, "Não foi possível alterar o valor.") };
+    } else {
+      const reason = (input.reason ?? "").trim();
+      if (reason.length < 10) return { ok: false, error: "Informe o motivo (pelo menos 10 caracteres)." };
+      for (const id of target) {
+        const { error } = await supabase.rpc("finance_cancel_entry", { p_entry_id: id, p_reason: `Repetição encerrada: ${reason}` });
+        if (error) return { ok: false, error: friendly(error, "Não foi possível encerrar a repetição.") };
+      }
+    }
+    revalidateFinance();
     return { ok: true };
   });
 }

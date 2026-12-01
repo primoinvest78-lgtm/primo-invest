@@ -115,7 +115,7 @@ As notificações avisam **o que depende de você**. Clique num aviso para ir di
 - consórcios: regra aguardando aprovação, resultado oficial a verificar, assembleia a conferir, retificação, crédito em análise e anomalias críticas (governança);
 - **Resumo do dia** — suas tarefas atrasadas e as que vencem hoje.
 - **Avisos gerais da Primo Invest** (uma vez por dia, junto com os lembretes), conforme o que o seu perfil pode ver:
-  - quem vê a **Gestão Financeira**: contas a pagar **vencidas** e as que **vencem hoje**, **recebimentos atrasados**, **caixa previsto negativo** nas próximas 4 semanas e **comissões a aprovar** — cada aviso abre a lista já filtrada;
+  - quem vê a **Gestão Financeira**: contas a pagar **vencidas** e as que **vencem hoje**, **recebimentos atrasados**, **caixa previsto negativo** nas próximas 4 semanas, **comissões a aprovar**, **orçamento em 80%** ou **estourado** (por categoria, no mês) e **despesa extraordinária registrada** desde ontem — cada aviso abre a lista já filtrada;
   - **Administrador** e **Gestor**: **clientes novos** e **leads novos** desde ontem e **documentos enviados pelos clientes** esperando revisão.
 
 ### 5.2 O sino

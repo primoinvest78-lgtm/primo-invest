@@ -40,20 +40,22 @@ export async function getFinanceAccounts(organizationId: string): Promise<Financ
 
 export async function getFinanceCategories(organizationId: string): Promise<FinanceCategory[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("finance_categories")
-    .select("id, kind, name, is_active, suggested, default_nature")
-    .eq("organization_id", organizationId)
-    .order("sort_order")
-    .order("name");
+  const query = (cols: string) =>
+    supabase.from("finance_categories").select(cols).eq("organization_id", organizationId).order("sort_order").order("name");
+  // Orçamento mensal (coluna nova). Se o comando do banco ainda não rodou, lê sem ela.
+  let res = await query("id, kind, name, is_active, suggested, default_nature, monthly_budget");
+  if (res.error && res.error.code === "42703") res = await query("id, kind, name, is_active, suggested, default_nature");
+  const { data, error } = res;
   if (error) throw error;
-  return (data ?? []).map((c) => ({
+  type Row = { id: string; kind: "income" | "expense"; name: string; is_active: boolean; suggested: boolean; default_nature: string | null; monthly_budget?: number | string | null };
+  return ((data ?? []) as unknown as Row[]).map((c) => ({
     id: c.id,
     kind: c.kind,
     name: c.name,
     isActive: c.is_active,
     suggested: c.suggested,
     defaultNature: (c.default_nature ?? null) as FinanceNature | null,
+    monthlyBudget: c.monthly_budget === null || c.monthly_budget === undefined ? null : Number(c.monthly_budget),
   }));
 }
 

@@ -1,11 +1,11 @@
 import { can, PERMISSION, type PermissionList } from "@/lib/auth/permissions";
-import { getFinanceAccounts, getFinanceLedger } from "@/lib/data/finance";
+import { getFinanceAccounts, getFinanceCategories, getFinanceLedger } from "@/lib/data/finance";
 import { insertNotificationsOnce } from "@/lib/data/notifications";
 import { createClient } from "@/lib/supabase/server";
 import { bestEffort } from "@/lib/supabase/expect-rows";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 import { formatCurrencyBRL } from "@/lib/utils/format";
-import { matchesSituation, projection, remaining, type FinanceEntry } from "@/lib/utils/finance";
+import { budgetStatus, matchesSituation, monthKey, projection, remaining, type BudgetRow, type FinanceEntry } from "@/lib/utils/finance";
 
 /**
  * Avisos gerais da Primo Invest no sino (uma vez por dia por pessoa, junto
@@ -30,6 +30,9 @@ export function financeDrafts(input: {
   today: string;
   projectedMin: { balance: number; label: string } | null;
   pendingCommissions: { count: number; total: number };
+  budgets?: BudgetRow[];
+  /** Despesas extraordinárias cadastradas desde ontem. */
+  newExtraordinary?: { count: number; total: number };
 }): Draft[] {
   const { entries, today } = input;
   const out: Draft[] = [];
@@ -89,6 +92,27 @@ export function financeDrafts(input: {
       module: "Gestão Financeira",
     });
   }
+  for (const b of input.budgets ?? []) {
+    if (b.status === "ok") continue;
+    out.push({
+      key: `orcamento-${b.status}-${b.categoryId}`,
+      title: b.status === "estourou" ? `Orçamento estourado: ${b.name}` : `Orçamento em ${Math.floor(b.usedPct)}%: ${b.name}`,
+      message: `Pago no mês ${formatCurrencyBRL(b.spent)} de ${formatCurrencyBRL(b.budget)} orçados.`,
+      href: "/financeiro",
+      severity: b.status === "estourou" ? "critico" : "aviso",
+      module: "Gestão Financeira",
+    });
+  }
+  if (input.newExtraordinary?.count) {
+    out.push({
+      key: "extraordinaria",
+      title: plural(input.newExtraordinary.count, "1 despesa extraordinária registrada", "{n} despesas extraordinárias registradas"),
+      message: `${formatCurrencyBRL(input.newExtraordinary.total)} lançados como extraordinários desde ontem.`,
+      href: "/financeiro/despesas?natureza=extraordinary&situacao=all",
+      severity: "aviso",
+      module: "Gestão Financeira",
+    });
+  }
   return out;
 }
 
@@ -98,11 +122,16 @@ export async function syncInstitutionDigest(organizationId: string, userId: stri
   const drafts: Draft[] = [];
 
   if (can(permissions, PERMISSION.financeRead)) {
-    const [accounts, ledger, comm] = await Promise.all([
+    const [accounts, ledger, comm, categories] = await Promise.all([
       getFinanceAccounts(organizationId),
       getFinanceLedger(organizationId),
       supabase.from("commissions").select("amount").eq("organization_id", organizationId).eq("status", "pending"),
+      getFinanceCategories(organizationId),
     ]);
+    const monthStart = `${monthKey(today)}-01`;
+    const budgets = budgetStatus({ categories, movements: ledger.movements, from: monthStart, to: today, today });
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const extra = ledger.entries.filter((e) => e.kind === "expense" && e.nature === "extraordinary" && e.status !== "cancelled" && e.createdAt >= since);
     const proj = projection(accounts, ledger.entries, ledger.movements, today, 4).slice(1);
     const min = proj.reduce<{ balance: number; label: string } | null>((m, p) => (!m || p.balance < m.balance ? p : m), null);
     const pend = ((comm.data ?? []) as { amount: number | string }[]).map((c) => Number(c.amount));
@@ -112,6 +141,8 @@ export async function syncInstitutionDigest(organizationId: string, userId: stri
         today,
         projectedMin: accounts.length ? min : null,
         pendingCommissions: { count: pend.length, total: pend.reduce((a, b) => a + b, 0) },
+        budgets,
+        newExtraordinary: { count: extra.length, total: extra.reduce((a, e) => a + e.amount, 0) },
       }),
     );
   }

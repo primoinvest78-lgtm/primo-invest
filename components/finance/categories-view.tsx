@@ -37,8 +37,9 @@ function useSaver() {
 
 function CategoryRow({ c, canWrite }: { c: FinanceCategory; canWrite: boolean }) {
   const [name, setName] = useState(c.name);
+  const [budget, setBudget] = useState(c.monthlyBudget ? String(c.monthlyBudget).replace(".", ",") : "");
   const { busy, error, run } = useSaver();
-  const save = (next: { name?: string; isActive?: boolean; defaultNature?: FinanceNature | null }) =>
+  const save = (next: { name?: string; isActive?: boolean; defaultNature?: FinanceNature | null; monthlyBudget?: number | null }) =>
     run(() =>
       saveFinanceCategory({
         id: c.id,
@@ -46,6 +47,7 @@ function CategoryRow({ c, canWrite }: { c: FinanceCategory; canWrite: boolean })
         name: next.name ?? c.name,
         isActive: next.isActive ?? c.isActive,
         defaultNature: next.defaultNature !== undefined ? next.defaultNature : c.defaultNature,
+        monthlyBudget: next.monthlyBudget,
       }),
     );
 
@@ -73,6 +75,29 @@ function CategoryRow({ c, canWrite }: { c: FinanceCategory; canWrite: boolean })
           </Select>
         ) : c.defaultNature ? (
           <span className="text-[11px] font-semibold text-card-beige-muted-foreground">{NATURE_LABEL[c.defaultNature]}</span>
+        ) : null
+      ) : null}
+      {c.kind === "expense" ? (
+        canWrite ? (
+          <label className="flex items-center gap-1 text-[11px] text-card-beige-muted-foreground">
+            Orçamento/mês R$
+            <Input
+              aria-label={`Orçamento mensal de ${c.name}`}
+              inputMode="decimal"
+              value={budget}
+              placeholder="sem"
+              onChange={(e) => setBudget(e.target.value)}
+              onBlur={() => {
+                const raw = budget.trim();
+                const v = raw ? Number(raw.replace(/\./g, "").replace(",", ".")) : null;
+                if (raw && !(v !== null && Number.isFinite(v) && v >= 0)) return;
+                if ((v ?? null) !== (c.monthlyBudget ?? null)) save({ monthlyBudget: v });
+              }}
+              className="h-8 w-24"
+            />
+          </label>
+        ) : c.monthlyBudget ? (
+          <span className="text-[11px] text-card-beige-muted-foreground">Orçamento {c.monthlyBudget.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês</span>
         ) : null
       ) : null}
       {c.suggested ? <span className="text-[10px] font-bold uppercase text-card-beige-muted-foreground">sugerida</span> : null}
@@ -164,7 +189,7 @@ export function CategoriesView({
             <p className="mt-1 text-[12px] text-card-beige-muted-foreground">
               {k === "income"
                 ? "De onde vem o dinheiro."
-                : "Para onde vai o dinheiro. O tipo sugerido (fixa, variável…) é preenchido sozinho ao escolher a categoria num lançamento."}
+                : "Para onde vai o dinheiro. O tipo sugerido (fixa, variável…) é preenchido sozinho ao escolher a categoria num lançamento. Orçamento/mês: quanto a Primo Invest pretende gastar por mês — o painel compara com o realizado e o sino avisa em 80% e acima de 100%."}
             </p>
             <ul className="mt-3 space-y-2">
               {categories.filter((c) => c.kind === k).map((c) => <CategoryRow key={c.id} c={c} canWrite={canWrite} />)}

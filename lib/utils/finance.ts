@@ -44,6 +44,8 @@ export type FinanceCategory = {
   isActive: boolean;
   suggested: boolean;
   defaultNature: FinanceNature | null;
+  /** Orçamento mensal (só despesas; null = sem orçamento). */
+  monthlyBudget?: number | null;
 };
 
 export type FinanceCostCenter = {
@@ -1008,4 +1010,140 @@ export function byCostCenter(
       share: sum ? Math.round((total / sum) * 1000) / 10 : 0,
     }))
     .sort((a, b) => b.total - a.total);
+}
+
+/* ---------- Repetição de lançamentos (5.3) ---------- */
+
+export type RepeatEvery = "week" | "month" | "quarter" | "semester" | "year";
+
+export const REPEAT_LABEL: Record<RepeatEvery, string> = {
+  week: "Toda semana",
+  month: "Todo mês",
+  quarter: "A cada 3 meses (trimestral)",
+  semester: "A cada 6 meses (semestral)",
+  year: "Todo ano",
+};
+
+/** Data da repetição número i (0 = a primeira), mantendo o dia do mês. */
+export function repeatDate(date: string, every: RepeatEvery, i: number): string {
+  switch (every) {
+    case "week":
+      return addDays(date, 7 * i);
+    case "quarter":
+      return addMonths(date, 3 * i);
+    case "semester":
+      return addMonths(date, 6 * i);
+    case "year":
+      return addMonths(date, 12 * i);
+    default:
+      return addMonths(date, i);
+  }
+}
+
+/* ---------- Orçamento mensal por categoria (item 9) ---------- */
+
+export type BudgetRow = {
+  categoryId: string;
+  name: string;
+  /** Orçado no período (orçamento mensal × meses do período). */
+  budget: number;
+  spent: number;
+  /** Orçado − realizado (negativo = estourou). */
+  difference: number;
+  /** % do orçamento usado (1 casa). */
+  usedPct: number;
+  /** Projeção até o fim do mês (só quando o período é o mês atual). */
+  projected: number | null;
+  status: "ok" | "atencao" | "estourou";
+};
+
+/**
+ * Orçado × realizado por categoria de despesa com orçamento definido.
+ * Realizado = despesas PAGAS no período (regime de caixa).
+ * Atenção a partir de 80%; estourou acima de 100%.
+ */
+export function budgetStatus(input: {
+  categories: { id: string; name: string; kind: FinanceKind; monthlyBudget?: number | null }[];
+  movements: FinanceMovement[];
+  from: string;
+  to: string;
+  today: string;
+}): BudgetRow[] {
+  const { categories, movements, from, to, today } = input;
+  const months = Math.max(monthsBetween(from, to).length, 1);
+  const inPeriod = movements.filter((m) => isRealizedPayment(m) && m.entryKind === "expense" && m.movedOn >= from && m.movedOn <= to);
+  const currentMonthOnly = monthKey(from) === monthKey(today) && monthKey(to) === monthKey(today);
+  const dayOfMonth = Number(today.slice(8, 10));
+  const daysInMonth = Number(addDays(addMonths(`${monthKey(today)}-01`, 1), -1).slice(8, 10));
+  return categories
+    .filter((c) => c.kind === "expense" && (c.monthlyBudget ?? 0) > 0)
+    .map((c) => {
+      const budget = round(Number(c.monthlyBudget) * months);
+      const spent = round(inPeriod.filter((m) => m.categoryId === c.id).reduce((s, m) => s + m.amount, 0));
+      const usedPct = budget ? Math.round((spent / budget) * 1000) / 10 : 0;
+      const projected = currentMonthOnly ? round((spent / Math.max(dayOfMonth, 1)) * daysInMonth) : null;
+      const status: BudgetRow["status"] = usedPct > 100 ? "estourou" : usedPct >= 80 ? "atencao" : "ok";
+      return { categoryId: c.id, name: c.name, budget, spent, difference: round(budget - spent), usedPct, projected, status };
+    })
+    .sort((a, b) => b.usedPct - a.usedPct);
+}
+
+/* ---------- Resumo gerencial (item 15) ---------- */
+
+/**
+ * Frases curtas a partir dos números — só quando há dados suficientes.
+ * Nada é inventado: cada frase sai de uma conta das telas. Previsões são
+ * marcadas como previsão.
+ */
+export function managementSummary(input: {
+  movements: FinanceMovement[];
+  entries: FinanceEntry[];
+  accounts: FinanceAccount[];
+  from: string;
+  to: string;
+  prevFrom: string;
+  prevTo: string;
+  today: string;
+  budgets?: BudgetRow[];
+}): string[] {
+  const { movements, entries, accounts, from, to, prevFrom, prevTo, today } = input;
+  const out: string[] = [];
+  const cur = periodTotals(movements, from, to);
+  const prev = periodTotals(movements, prevFrom, prevTo);
+  const fmt = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+  if (cur.expense > 0 && prev.expense > 0) {
+    const v = variation(cur.expense, prev.expense)!;
+    const curCats = byCategory(movementsIn(movements, from, to), "expense");
+    const prevCats = new Map(byCategory(movementsIn(movements, prevFrom, prevTo), "expense").map((c) => [c.name, c.total]));
+    const growth = curCats
+      .map((c) => ({ name: c.name, diff: round(c.total - (prevCats.get(c.name) ?? 0)) }))
+      .sort((a, b) => b.diff - a.diff)[0];
+    const dir = v > 0 ? `aumentaram ${Math.abs(v).toLocaleString("pt-BR")}%` : v < 0 ? `caíram ${Math.abs(v).toLocaleString("pt-BR")}%` : "ficaram iguais";
+    out.push(
+      `As despesas pagas ${dir} em relação ao período anterior.${growth && growth.diff > 0 && v > 0 ? ` O maior aumento foi em ${growth.name} (+${fmt(growth.diff)}).` : ""}`,
+    );
+  }
+  if (cur.income > 0 || cur.expense > 0) {
+    out.push(cur.result >= 0 ? `O período fechou com superávit de ${fmt(cur.result)} (recebido − pago).` : `O período está com déficit de ${fmt(-cur.result)} (recebido − pago).`);
+  }
+  const overduePay = entries.filter((e) => e.kind === "expense" && isOverdue(e, today));
+  if (overduePay.length) {
+    out.push(`Há ${overduePay.length} conta(s) a pagar vencida(s), somando ${fmt(overduePay.reduce((s, e) => s + remaining(e), 0))}.`);
+  }
+  const over = (input.budgets ?? []).filter((b) => b.status === "estourou");
+  if (over.length) out.push(`Orçamento estourado em: ${over.map((b) => b.name).join(", ")}.`);
+  if (accounts.length) {
+    const proj = projection(accounts, entries, movements, today, 5).slice(1);
+    const firstWeek = proj[0];
+    const min = proj.reduce<{ label: string; balance: number } | null>((m, p) => (!m || p.balance < m.balance ? p : m), null);
+    if (min && min.balance < 0) {
+      out.push(`Previsão: pelas contas em aberto, o saldo fica negativo (${fmt(min.balance)}) na semana de ${min.label}.`);
+    } else if (firstWeek) {
+      const bal = totalBalance(accounts, movements, today);
+      const drop = round(bal - firstWeek.balance);
+      if (bal > 0 && drop > bal * 0.2) out.push(`Previsão: a próxima semana concentra pagamentos — o saldo deve cair cerca de ${fmt(drop)}.`);
+    }
+  }
+  return out;
 }

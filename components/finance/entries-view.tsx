@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Paperclip, Search } from "lucide-react";
+import { ChevronDown, Download, Paperclip, Search } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,14 +11,19 @@ import {
   EntryFormDialog,
   MovementHistory,
   PaymentDialog,
+  RecurrenceDialog,
   ReceiptButton,
   StageBadge,
 } from "@/components/finance/entry-dialogs";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { csvDate, downloadCsv, type CsvCell } from "@/lib/utils/csv";
 import { formatCurrencyBRL, formatDate } from "@/lib/utils/format";
 import {
   allocationAmounts,
+  entryStage,
+  METHOD_LABEL,
+  stageLabel,
   KIND_LABEL,
   matchesSituation,
   NATURE_LABEL,
@@ -117,6 +122,33 @@ export function EntriesView({
   // Em aberto conta o que falta; quitado conta o que foi pago; cancelado não conta.
   const shown = (e: FinanceEntry) => (e.status === "cancelled" ? 0 : e.status === "settled" ? e.paidAmount : remaining(e));
   const total = rows.reduce((s, e) => s + (e.kind === "income" ? 1 : -1) * shown(e), 0);
+
+  /** Planilha (CSV, abre no Excel) exatamente da lista filtrada na tela. */
+  function exportList() {
+    const data: CsvCell[][] = [
+      ["Tipo", "Situação", "Descrição", "Categoria", "Tipo da despesa", "Área", "Fornecedor/pagador", "Competência", "Vencimento", "Valor", "Já pago/recebido", "Falta", "Conta", "Forma de pagamento", "Quitado em", "Exemplo"],
+      ...rows.map((e) => [
+        KIND_LABEL[e.kind],
+        stageLabel(entryStage(e, today), e.kind),
+        e.description,
+        e.categoryName,
+        e.nature ? NATURE_LABEL[e.nature] : "",
+        allocationAmounts(e.amount, e.allocations).map((a) => `${centerName.get(a.costCenterId) ?? "—"} ${a.amount.toFixed(2).replace(".", ",")}`).join(" / "),
+        e.counterparty ?? "",
+        csvDate(e.competenceDate),
+        csvDate(e.dueDate),
+        e.amount,
+        e.paidAmount,
+        remaining(e),
+        e.accountName ?? "",
+        e.paymentMethod ? METHOD_LABEL[e.paymentMethod] : "",
+        csvDate(e.settledOn),
+        e.isSample ? "sim" : "",
+      ]),
+    ];
+    const name = lockKind === "income" ? "receitas" : lockKind === "expense" ? "despesas" : "lancamentos";
+    downloadCsv(`${name}-${today}.csv`, data);
+  }
 
   const buckets = dueSummary
     ? (["overdue", "today", "7d", "30d", "open"] as Situation[]).map((sit) => {
@@ -254,6 +286,7 @@ export function EntriesView({
             accounts={accounts}
             costCenters={costCenters}
             today={today}
+            history={entries}
             defaultKind={lockKind ?? "expense"}
             lockKind={Boolean(lockKind)}
             triggerLabel={lockKind === "income" ? "Nova receita" : lockKind === "expense" ? "Nova despesa" : undefined}
@@ -289,6 +322,11 @@ export function EntriesView({
           <strong className={total >= 0 ? "text-success" : "text-destructive"}>{formatCurrencyBRL(total)}</strong>
           <span className="ml-1 text-[11px]">(em aberto pelo que falta; quitados pelo que foi pago)</span>
         </p>
+        {rows.length ? (
+          <button type="button" onClick={exportList} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary/60">
+            <Download className="h-3.5 w-3.5" /> Baixar planilha desta lista
+          </button>
+        ) : null}
       </div>
 
       {rows.length === 0 ? (
@@ -348,6 +386,9 @@ export function EntriesView({
                     {canWrite && e.status === "planned" ? <PaymentDialog entry={e} accounts={accounts} today={today} /> : null}
                     {canWrite && e.status !== "cancelled" ? (
                       <EntryFormDialog categories={categories} accounts={accounts} costCenters={costCenters} today={today} entry={e} />
+                    ) : null}
+                    {canWrite && e.status === "planned" && e.recurrenceGroupId ? (
+                      <RecurrenceDialog entry={e} group={entries.filter((x) => x.recurrenceGroupId === e.recurrenceGroupId)} />
                     ) : null}
                     {canWrite && e.status !== "cancelled" ? <ReceiptButton entry={e} organizationId={organizationId} /> : null}
                     {!canWrite && e.documentId ? <span className="inline-flex items-center gap-1 text-xs text-card-beige-muted-foreground"><Paperclip className="h-3 w-3" /> comprovante</span> : null}

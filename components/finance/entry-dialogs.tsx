@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, CheckCircle2, ChevronDown, FileUp, Loader2, Paperclip, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
+import { Ban, CheckCircle2, ChevronDown, FileUp, Loader2, Paperclip, Pencil, Plus, Repeat, Trash2, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 
@@ -13,6 +13,7 @@ import {
   attachFinanceReceipt,
   cancelFinanceEntry,
   createFinanceEntries,
+  manageRecurrence,
   registerFinancePayment,
   reverseFinanceMovement,
   updateFinanceEntry,
@@ -27,6 +28,7 @@ import {
   NATURE_HINT,
   NATURE_LABEL,
   remaining,
+  REPEAT_LABEL,
   round,
   sharesFromAmounts,
   STAGE_TONE,
@@ -39,6 +41,7 @@ import {
   type FinanceMovement,
   type FinanceNature,
   type PaymentMethod,
+  type RepeatEvery,
 } from "@/lib/utils/finance";
 
 const NONE = "none";
@@ -116,6 +119,7 @@ export function EntryFormDialog({
   defaultKind = "expense",
   lockKind = false,
   triggerLabel,
+  history = [],
 }: {
   categories: FinanceCategory[];
   accounts: FinanceAccount[];
@@ -126,6 +130,8 @@ export function EntryFormDialog({
   /** Esconde a escolha Receita/Despesa (telas de Receitas e Despesas). */
   lockKind?: boolean;
   triggerLabel?: string;
+  /** Lançamentos já feitos: fornecedor conhecido preenche como da última vez (A3). */
+  history?: FinanceEntry[];
 }) {
   const router = useRouter();
   const editing = Boolean(entry);
@@ -142,7 +148,8 @@ export function EntryFormDialog({
   const [method, setMethod] = useState<string>(entry?.paymentMethod ?? NONE);
   const [counterparty, setCounterparty] = useState(entry?.counterparty ?? "");
   const [notes, setNotes] = useState(entry?.notes ?? "");
-  const [repeat, setRepeat] = useState("1");
+  const [repeatEvery, setRepeatEvery] = useState<string>("none");
+  const [repeatCount, setRepeatCount] = useState("12");
   const [settledNow, setSettledNow] = useState(false);
   const [settledOn, setSettledOn] = useState(today);
   const initialSplit = useMemo<SplitRow[]>(() => {
@@ -153,6 +160,44 @@ export function EntryFormDialog({
   const [split, setSplit] = useState<SplitRow[]>(initialSplit.length > 1 ? initialSplit : []);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [learned, setLearned] = useState<{ from: FinanceEntry; undo: () => void } | null>(null);
+
+  /**
+   * A3 (versão simples, sem cadastro de regras): ao sair do campo
+   * fornecedor/pagador num lançamento NOVO, se ele já apareceu antes, copia
+   * a classificação do último lançamento dele — só nos campos ainda vazios.
+   */
+  function learnFromHistory() {
+    if (editing) return;
+    const name = counterparty.trim().toLowerCase();
+    if (name.length < 2) return;
+    const last = history
+      .filter((e) => e.kind === kind && e.status !== "cancelled" && (e.counterparty ?? "").trim().toLowerCase() === name)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+    if (!last) return;
+    const prev = { categoryId, nature, method, accountId, single, split, description };
+    let changed = false;
+    if (categoryId === NONE && categories.some((c) => c.id === last.categoryId && c.isActive)) { setCategoryId(last.categoryId); changed = true; }
+    if (kind === "expense" && nature === NONE && last.nature) { setNature(last.nature); changed = true; }
+    if (method === NONE && last.paymentMethod) { setMethod(last.paymentMethod); changed = true; }
+    if (accountId === NONE && last.accountId && accounts.some((a) => a.id === last.accountId && a.isActive)) { setAccountId(last.accountId); changed = true; }
+    if (single === NONE && split.length === 0 && last.allocations.length === 1) { setSingle(last.allocations[0].costCenterId); changed = true; }
+    if (!description.trim()) { setDescription(last.description.replace(/\s*\(\d+\/\d+\)\s*$/, "")); changed = true; }
+    if (!changed) return;
+    setLearned({
+      from: last,
+      undo: () => {
+        setCategoryId(prev.categoryId);
+        setNature(prev.nature);
+        setMethod(prev.method);
+        setAccountId(prev.accountId);
+        setSingle(prev.single);
+        setSplit(prev.split);
+        setDescription(prev.description);
+        setLearned(null);
+      },
+    });
+  }
 
   const kindCats = categories.filter((c) => c.kind === kind && (c.isActive || c.id === entry?.categoryId));
   const activeAccounts = accounts.filter((a) => a.isActive || a.id === entry?.accountId);
@@ -212,7 +257,8 @@ export function EntryFormDialog({
             accountId: accountId === NONE ? null : accountId,
             amount: value,
             dueDate,
-            repeatMonths: Number(repeat),
+            repeatEvery: repeatEvery === "none" ? "month" : (repeatEvery as RepeatEvery),
+            repeatCount: repeatEvery === "none" ? 1 : Math.min(Math.max(Math.trunc(Number(repeatCount) || 1), 1), 60),
             settledNow,
             settledOn: settledNow ? settledOn : null,
           });
@@ -286,6 +332,30 @@ export function EntryFormDialog({
             <Field label="Descrição *" wide>
               <Input id="fin-description" value={description} onChange={(e) => setDescription(e.target.value)} required maxLength={200} placeholder={income ? "Ex.: Comissão da venda de carta" : "Ex.: Aluguel do escritório"} />
             </Field>
+            <Field label={income ? "Quem paga (cliente ou pagador)" : "Fornecedor (quem recebe)"} wide>
+              <Input
+                id="fin-counterparty"
+                value={counterparty}
+                onChange={(e) => setCounterparty(e.target.value)}
+                onBlur={learnFromHistory}
+                maxLength={160}
+                placeholder={income ? "Ex.: nome do cliente" : "Ex.: imobiliária, empresa de software"}
+                list={editing ? undefined : "fin-counterparty-options"}
+              />
+              {!editing ? (
+                <datalist id="fin-counterparty-options">
+                  {[...new Set(history.filter((e) => e.kind === kind && e.counterparty).map((e) => e.counterparty!.trim()))].slice(0, 200).map((n) => (
+                    <option key={n} value={n} />
+                  ))}
+                </datalist>
+              ) : null}
+            </Field>
+            {learned ? (
+              <p className="flex flex-wrap items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-[12px] text-foreground sm:col-span-2">
+                Preenchido como no último lançamento deste {income ? "pagador" : "fornecedor"} ({formatDate(learned.from.dueDate)}). Confira os campos.
+                <button type="button" onClick={learned.undo} className="font-semibold text-accent hover:underline">Desfazer</button>
+              </p>
+            ) : null}
             <Field label="Valor (R$) *">
               <Input id="fin-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required placeholder="0,00" disabled={paidEntry} />
             </Field>
@@ -398,20 +468,22 @@ export function EntryFormDialog({
                 </SelectContent>
               </Select>
             </Field>
-            <Field label={income ? "Quem paga (cliente ou pagador)" : "Fornecedor (quem recebe)"} wide>
-              <Input id="fin-counterparty" value={counterparty} onChange={(e) => setCounterparty(e.target.value)} maxLength={160} placeholder={income ? "Ex.: nome do cliente" : "Ex.: imobiliária, empresa de software"} />
-            </Field>
             {!editing ? (
               <>
-                <Field label="Repetir todo mês">
-                  <Select value={repeat} onValueChange={(v) => setRepeat(String(v ?? "1"))}>
+                <Field label="Repetir">
+                  <Select value={repeatEvery} onValueChange={(v) => setRepeatEvery(String(v ?? "none"))}>
                     <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="1">Não repetir</SelectItem>
-                      {[2, 3, 6, 12, 24, 36].map((n) => <SelectItem key={n} value={String(n)}>{n} meses</SelectItem>)}
+                      <SelectItem value="none">Não repetir</SelectItem>
+                      {(Object.keys(REPEAT_LABEL) as RepeatEvery[]).map((k) => <SelectItem key={k} value={k}>{REPEAT_LABEL[k]}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </Field>
+                {repeatEvery !== "none" ? (
+                  <Field label="Quantas vezes, ao todo" hint="De 2 a 60. Depois dá para alterar o valor das próximas ou encerrar pelo botão Repetição.">
+                    <Input id="fin-repeat-count" type="number" min={2} max={60} value={repeatCount} onChange={(e) => setRepeatCount(e.target.value)} />
+                  </Field>
+                ) : null}
                 <div className="flex items-end">
                   <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm transition-colors hover:border-primary/50">
                     <input type="checkbox" checked={settledNow} onChange={(e) => setSettledNow(e.target.checked)} className="h-4 w-4 accent-[var(--primary)]" />
@@ -434,9 +506,10 @@ export function EntryFormDialog({
             <p className="text-[11px] text-card-beige-muted-foreground sm:col-span-2">O comprovante é anexado depois de salvar, pelo botão “Comprovante” na lista.</p>
           </Section>
 
-          {!editing && Number(repeat) > 1 ? (
+          {!editing && repeatEvery !== "none" && Number(repeatCount) > 1 ? (
             <p className="text-[11px] text-card-beige-muted-foreground">
-              Serão criados {repeat} lançamentos, um por mês, a partir do vencimento informado.{settledNow ? " Só o primeiro entra como pago." : ""}
+              Serão criados {Math.min(Number(repeatCount), 60)} lançamentos ({REPEAT_LABEL[repeatEvery as RepeatEvery].toLowerCase()}), a partir do vencimento informado.
+              {settledNow ? " Só o primeiro entra como pago." : ""}
             </p>
           ) : null}
           <ErrorBox error={error} />
@@ -718,5 +791,95 @@ export function ReceiptButton({ entry, organizationId }: { entry: FinanceEntry; 
       </Button>
       {error ? <span className="text-[11px] text-destructive">{error}</span> : null}
     </>
+  );
+}
+
+/* ───────────────────────── Repetição (5.3) ───────────────────────── */
+
+/** Alterar o valor desta e das próximas, ou encerrar a repetição. */
+export function RecurrenceDialog({ entry, group }: { entry: FinanceEntry; group: FinanceEntry[] }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"amount" | "end">("amount");
+  const [amount, setAmount] = useState(moneyInput(entry.amount));
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const total = group.length;
+  const next = group.filter((e) => e.status === "planned" && e.paidAmount === 0 && e.dueDate >= entry.dueDate);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSaving(true);
+    try {
+      const r = await manageRecurrence({
+        groupId: entry.recurrenceGroupId!,
+        fromDueDate: entry.dueDate,
+        action: mode,
+        amount: parseMoney(amount),
+        reason,
+      });
+      if (!r.ok) return setError(r.error);
+      setOpen(false);
+      router.refresh();
+    } catch (err) {
+      reportActionError(err, "Não foi possível alterar a repetição.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(n) => { setOpen(n); setError(null); }}>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
+        <Repeat className="h-3.5 w-3.5" /> Repetição
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Repetição</DialogTitle>
+          <p className="text-xs text-card-beige-muted-foreground">
+            {entry.description} · parte {entry.recurrenceIndex ?? "?"} de {total} · {next.length} em aberto a partir de {formatDate(entry.dueDate)}
+          </p>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            {(["amount", "end"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                onClick={() => setMode(m)}
+                className={`rounded-xl border px-3 py-2 text-sm font-bold transition-all ${mode === m ? "border-primary bg-primary/15" : "border-border hover:border-primary/50"}`}
+              >
+                {m === "amount" ? "Alterar o valor" : "Encerrar"}
+              </button>
+            ))}
+          </div>
+          {mode === "amount" ? (
+            <Field label="Novo valor desta e das próximas (R$) *" hint="Os lançamentos anteriores e os que já têm pagamento não mudam.">
+              <Input id="rec-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+            </Field>
+          ) : (
+            <>
+              <p className="text-body-sm text-foreground">
+                Cancela este e os próximos lançamentos em aberto desta repetição ({next.length}). Os anteriores e os pagos ficam como estão, no histórico.
+                Para pausar, encerre agora e lance de novo quando voltar.
+              </p>
+              <Field label="Motivo * (mínimo 10 caracteres)">
+                <Textarea id="rec-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={2} required minLength={10} />
+              </Field>
+            </>
+          )}
+          <ErrorBox error={error} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={saving}>Voltar</Button>
+            <Button type="submit" variant={mode === "end" ? "destructive" : "default"} disabled={saving || next.length === 0}>
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {mode === "end" ? "Encerrar a repetição" : "Salvar novo valor"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

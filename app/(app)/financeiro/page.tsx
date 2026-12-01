@@ -22,7 +22,7 @@ export default async function FinanceiroPage() {
       {data ? (
         <div className="space-y-5">
           {canWrite ? <SamplesPanel hasSamples={sampleCount > 0} sampleCount={sampleCount} /> : null}
-          <FinanceDashboard accounts={data.accounts} entries={data.entries} movements={data.movements} today={todayInBrasilia()} />
+          <FinanceDashboard accounts={data.accounts} categories={data.categories} entries={data.entries} movements={data.movements} today={todayInBrasilia()} />
         </div>
       ) : null}
     </FinanceShell>

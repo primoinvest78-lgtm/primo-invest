@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Landmark, Loader2, Pencil, Plus } from "lucide-react";
+import { ArrowLeftRight, Landmark, ListChecks, Loader2, Pencil, Plus } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
@@ -226,6 +226,87 @@ function ReverseTransferDialog({ groupId, label }: { groupId: string; label: str
   );
 }
 
+/**
+ * Conferência com o extrato (item 10): digite o saldo que o banco mostra
+ * numa data e veja a diferença para o saldo do sistema. Não grava nada —
+ * se houver diferença, a lista ajuda a achar o que falta registrar.
+ * (Não existe integração automática com bancos.)
+ */
+function ReconcileDialog({ account, movements, today }: { account: FinanceAccount; movements: FinanceMovement[]; today: string }) {
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState(today);
+  const [bank, setBank] = useState("");
+  const system = accountBalance(account, movements, date);
+  const bankValue = parseMoney(bank);
+  const hasBank = bank.trim() !== "" && Number.isFinite(bankValue);
+  const diff = hasBank ? Math.round((bankValue - system) * 100) / 100 : 0;
+  const recent = movements
+    .filter((m) => m.accountId === account.id && m.status === "active" && m.movedOn <= date)
+    .sort((a, b) => b.movedOn.localeCompare(a.movedOn) || b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 15);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
+        <ListChecks className="h-3.5 w-3.5" /> Conferir com o extrato
+      </DialogTrigger>
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Conferir {account.name} com o extrato</DialogTitle>
+          <p className="text-xs text-card-beige-muted-foreground">Digite o saldo que o banco mostra no fim do dia escolhido. Nada é gravado: é só a conferência.</p>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Data do extrato">
+              <Input id={`rec-date-${account.id}`} type="date" value={date} onChange={(e) => setDate(e.target.value || today)} />
+            </Field>
+            <Field label="Saldo no extrato (R$)">
+              <Input id={`rec-bank-${account.id}`} inputMode="decimal" value={bank} onChange={(e) => setBank(e.target.value)} placeholder="0,00" />
+            </Field>
+          </div>
+          <dl className="space-y-1 rounded-xl bg-muted/40 p-3 text-sm">
+            <div className="flex justify-between gap-2"><dt>Saldo no sistema em {formatDate(date)}</dt><dd className="font-semibold tabular-nums">{formatCurrencyBRL(system)}</dd></div>
+            <div className="flex justify-between gap-2"><dt>Saldo no extrato</dt><dd className="font-semibold tabular-nums">{hasBank ? formatCurrencyBRL(bankValue) : "—"}</dd></div>
+            <div className="flex justify-between gap-2 border-t border-border pt-1">
+              <dt className="font-bold">Diferença</dt>
+              <dd className={`font-bold tabular-nums ${!hasBank ? "" : diff === 0 ? "text-success" : "text-destructive"}`}>{hasBank ? formatCurrencyBRL(diff) : "—"}</dd>
+            </div>
+          </dl>
+          {hasBank ? (
+            diff === 0 ? (
+              <p className="rounded-xl bg-success/15 px-3 py-2 text-sm font-semibold text-success">Conferido: o sistema bate com o extrato.</p>
+            ) : (
+              <p className="rounded-xl bg-warning/15 px-3 py-2 text-[13px] text-foreground">
+                {diff > 0
+                  ? `O banco tem ${formatCurrencyBRL(diff)} a mais: provavelmente falta registrar um recebimento (ou um pagamento foi registrado com valor maior).`
+                  : `O banco tem ${formatCurrencyBRL(-diff)} a menos: provavelmente falta registrar um pagamento ou tarifa (ou um recebimento foi registrado a mais).`}{" "}
+                Compare com as últimas movimentações abaixo.
+              </p>
+            )
+          ) : null}
+          <div>
+            <p className="text-[11px] font-bold uppercase text-card-beige-muted-foreground">Últimas movimentações até {formatDate(date)}</p>
+            {recent.length === 0 ? (
+              <p className="mt-1 text-xs text-card-beige-muted-foreground">Nenhuma movimentação nesta conta.</p>
+            ) : (
+              <ul className="mt-1 divide-y divide-border/60 text-[13px]">
+                {recent.map((m) => (
+                  <li key={m.id} className="flex justify-between gap-2 py-1">
+                    <span className="min-w-0 break-words">{formatDate(m.movedOn)} · {m.description}</span>
+                    <span className={`shrink-0 tabular-nums ${m.direction === "in" ? "text-success" : "text-destructive"}`}>
+                      {m.direction === "in" ? "+" : "−"} {formatCurrencyBRL(m.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** Contas da Primo Invest: banco, caixa e aplicações, com saldo de hoje, entradas e saídas do mês e transferências. */
 export function AccountsView({
   accounts,
@@ -294,7 +375,10 @@ export function AccountsView({
                       {ACCOUNT_KIND_LABEL[a.kind]}{a.bankName ? ` · ${a.bankName}` : ""}{a.isActive ? "" : " · inativa"}{a.isSample ? " · exemplo" : ""}
                     </p>
                   </div>
-                  {canWrite ? <AccountDialog account={a} today={today} /> : null}
+                  <div className="flex flex-wrap justify-end gap-1">
+                    <ReconcileDialog account={a} movements={movements} today={today} />
+                    {canWrite ? <AccountDialog account={a} today={today} /> : null}
+                  </div>
                 </div>
                 <p className={`mt-3 text-2xl font-bold tabular-nums ${balance >= 0 ? "text-foreground" : "text-destructive"}`}>
                   <AnimatedNumber value={formatCurrencyBRL(balance)} />

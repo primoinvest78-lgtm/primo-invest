@@ -11,6 +11,9 @@ import {
   cashFlow,
   cashFlowRows,
   matchesSituation,
+  budgetStatus,
+  managementSummary,
+  repeatDate,
   byCostCenter,
   closingChecklist,
   monthSnapshot,
@@ -391,5 +394,41 @@ describe("Gestão Financeira — gasto por área e retrato financeiro (A2)", () 
     assert.deepEqual(s.fechamentos, [{ mes: "2026-10", situacao: "fechado", pendencias: 2 }, { mes: "2026-11", situacao: "aberto", pendencias: 0 }]);
     assert.equal(s.mensal.length, 2);
     assert.equal(s.contagens.cancelados, 1);
+  });
+});
+
+describe("Gestão Financeira — repetição, orçamento e resumo (auditoria)", () => {
+  it("repetição semanal, mensal, trimestral, semestral e anual", () => {
+    assert.equal(repeatDate("2026-01-31", "week", 2), "2026-02-14");
+    assert.equal(repeatDate("2026-01-31", "month", 1), "2026-02-28");
+    assert.equal(repeatDate("2026-01-15", "quarter", 1), "2026-04-15");
+    assert.equal(repeatDate("2026-01-15", "semester", 1), "2026-07-15");
+    assert.equal(repeatDate("2024-02-29", "year", 1), "2025-02-28");
+  });
+  it("orçamento: orçado × realizado, atenção em 80% e estouro acima de 100%", () => {
+    const cats = [
+      { id: "c-al", name: "Aluguel", kind: "expense" as const, monthlyBudget: 300 },
+      { id: "c-tec", name: "Tecnologia", kind: "expense" as const, monthlyBudget: 60 },
+      { id: "c-mk", name: "Marketing", kind: "expense" as const, monthlyBudget: 0 },
+    ];
+    const al = entry({ categoryId: "c-al", amount: 250 });
+    const tec = entry({ categoryId: "c-tec", amount: 70 });
+    const moves = [pay(al, 250, "2026-11-05"), pay(tec, 70, "2026-11-06")];
+    const r = budgetStatus({ categories: cats, movements: moves, from: "2026-11-01", to: "2026-11-15", today: "2026-11-15" });
+    assert.deepEqual(r.map((b) => [b.name, b.spent, b.difference, b.status]), [["Tecnologia", 70, -10, "estourou"], ["Aluguel", 250, 50, "atencao"]]);
+    // projeção linear até o fim do mês (15 de 30 dias)
+    assert.equal(r.find((b) => b.name === "Aluguel")!.projected, 500);
+    // em 3 meses, o orçado multiplica por 3
+    const q = budgetStatus({ categories: cats, movements: moves, from: "2026-09-01", to: "2026-11-30", today: "2026-12-05" });
+    assert.equal(q.find((b) => b.name === "Aluguel")!.budget, 900);
+    assert.equal(q.find((b) => b.name === "Aluguel")!.projected, null);
+  });
+  it("resumo gerencial só fala do que existe e marca previsão", () => {
+    const vazio = managementSummary({ movements: [], entries: [], accounts: [], from: "2026-11-01", to: "2026-11-30", prevFrom: "2026-10-01", prevTo: "2026-10-31", today: "2026-11-18" });
+    assert.deepEqual(vazio, []);
+    const r = managementSummary({ movements, entries, accounts: [acc], from: "2026-11-01", to: "2026-11-30", prevFrom: "2026-10-01", prevTo: "2026-10-31", today: "2026-11-18" });
+    assert.ok(r.some((l) => l.startsWith("As despesas pagas aumentaram 500%")));
+    assert.ok(r.some((l) => l.includes("superávit")));
+    assert.ok(r.some((l) => l.includes("1 conta(s) a pagar vencida(s)")));
   });
 });
