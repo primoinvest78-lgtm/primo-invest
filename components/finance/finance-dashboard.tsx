@@ -358,6 +358,7 @@ export function FinanceDashboard({
   const openRec = filtered.filter((e) => e.kind === "income" && e.status === "planned");
   const sumLeft = (list: FinanceEntry[]) => list.reduce((acc, e) => acc + remaining(e), 0);
   const toPay = sumLeft(openPay);
+  const totalExpenseForShare = inPeriodMov.filter((m) => m.entryKind === "expense").reduce((acc, m) => acc + m.amount, 0);
   const toReceive = sumLeft(openRec);
 
   // 3.6 orçamento · 3.7 vencimentos · 15 resumo gerencial
@@ -527,29 +528,35 @@ export function FinanceDashboard({
           sub={`${openRec.length} em aberto${overdueRec ? ` · ${formatCurrencyBRL(overdueRec)} em atraso` : ""}`}
           href="/financeiro/contas-a-receber"
         />
-        <KpiCard
-          index={6}
-          label="Despesas fixas"
-          explain={`Custos e despesas fixas pagos ${suffix} — existem todo mês, mesmo vendendo menos.`}
-          value={fixedTotal}
-          delta={month || category ? undefined : variation(fixedTotal, prevFixed)}
-          deltaGoodWhenUp={false}
-          icon={Lock}
-          tone="expense"
-          href="/financeiro/despesas?natureza=fixed&situacao=settled"
-        />
-        <KpiCard
-          index={7}
-          label="Despesas variáveis"
-          explain={`Despesas variáveis pagas ${suffix} — sobem e descem com o movimento.`}
-          value={variableTotal}
-          delta={month || category ? undefined : variation(variableTotal, prevVariable)}
-          deltaGoodWhenUp={false}
-          icon={Shuffle}
-          tone="expense"
-          sub={otherNature ? `fora daqui: ${formatCurrencyBRL(otherNature)} extraordinárias/bens/sem tipo` : undefined}
-          href="/financeiro/despesas?natureza=variable&situacao=settled"
-        />
+        {/* Dois cartões SEPARADOS: Custo fixo e Custo variável (são coisas diferentes). */}
+        <div id="custo-fixo" className="scroll-mt-24">
+          <KpiCard
+            index={6}
+            label="Custo fixo"
+            explain={`Custos fixos pagos ${suffix} — existem todo mês, mesmo quando a empresa vende menos (aluguel, internet, sistemas, salários fixos, contabilidade…).`}
+            value={fixedTotal}
+            delta={month || category ? undefined : variation(fixedTotal, prevFixed)}
+            deltaGoodWhenUp={false}
+            icon={Lock}
+            tone="expense"
+            sub={totalExpenseForShare ? `${Math.round((fixedTotal / totalExpenseForShare) * 1000) / 10}% das despesas pagas` : undefined}
+            href="/financeiro/custos#detalhe-custo-fixo"
+          />
+        </div>
+        <div id="custo-variavel" className="scroll-mt-24">
+          <KpiCard
+            index={7}
+            label="Custo variável"
+            explain={`Custos variáveis pagos ${suffix} — sobem e descem com o movimento (comissões comerciais, publicidade, taxas por transação…).`}
+            value={variableTotal}
+            delta={month || category ? undefined : variation(variableTotal, prevVariable)}
+            deltaGoodWhenUp={false}
+            icon={Shuffle}
+            tone="expense"
+            sub={totalExpenseForShare ? `${Math.round((variableTotal / totalExpenseForShare) * 1000) / 10}% das despesas pagas` : undefined}
+            href="/financeiro/custos#detalhe-custo-variavel"
+          />
+        </div>
       </div>
 
       {/* 3.8 Resultado mensal · 3.7 Painel de vencimentos · 15 Resumo gerencial */}
@@ -602,7 +609,7 @@ export function FinanceDashboard({
       </div>
 
       {/* Custos fixos × variáveis (pedido do item 3.5) */}
-      <Visual index={0} title="Custos fixos × custos variáveis — mês a mês" subtitle="Despesas pagas, separadas pelo tipo · fixas existem todo mês; variáveis acompanham o movimento" href="/financeiro/despesas?situacao=settled" hrefLabel="Despesas →">
+      <Visual index={0} title="Custos fixos × custos variáveis — mês a mês" subtitle="Despesas pagas, separadas pelo tipo · fixas existem todo mês; variáveis acompanham o movimento" href="#custo-fixo" hrefLabel="↑ Cartões Custo fixo e Custo variável">
         <div className="h-[260px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={natureByMonth} margin={{ left: 0, right: 8, top: 8 }}>

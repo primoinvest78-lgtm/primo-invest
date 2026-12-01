@@ -46,7 +46,7 @@ Para ver o módulo funcionando antes de lançar dados reais, quem pode lançar n
 - **Conta** — *Todas* ou uma conta;
 - **Tipo** — *Tudo*, *Receitas* ou *Despesas*.
 
-### 2.2 Os 8 indicadores principais
+### 2.2 Os indicadores principais
 
 Cada cartão mostra o **valor em reais**, a **explicação curta** do que representa (escrita no próprio cartão), a **comparação com o período anterior** de mesmo tamanho (▲ verde quando melhora, ▼ vermelho quando piora) e **Ver lançamentos →**, que abre a lista que forma o número. O nome acompanha o período escolhido (em *Este mês*: "Receitas do mês"; em *Esta semana*: "Receitas da semana"…).
 
@@ -58,8 +58,8 @@ Cada cartão mostra o **valor em reais**, a **explicação curta** do que repres
 | **Resultado operacional** | Receitas menos despesas do dia a dia — **compras de bens ficam de fora**; mostra *superávit* ou *déficit*. **Não é o saldo bancário** | Resultado e relatórios |
 | **Contas a pagar** | Total de obrigações ainda não pagas (pelo que falta), com quanto já está vencido e quanto vence em 7 dias | Contas a pagar |
 | **Contas a receber** | Total de valores ainda não recebidos (pelo que falta), com quanto está em atraso | Contas a receber |
-| **Despesas fixas** | Custos e despesas fixas pagos no período — existem todo mês | Despesas do tipo Fixa |
-| **Despesas variáveis** | Despesas variáveis pagas no período — acompanham o movimento; embaixo, quanto foi para extraordinárias, compra de bens ou sem tipo | Despesas do tipo Variável |
+| **Custo fixo** | Custos fixos pagos no período — existem todo mês, mesmo vendendo menos; mostra também a participação nas despesas pagas | Custos fixos e variáveis → tabela Custos fixos |
+| **Custo variável** | Custos variáveis pagos no período — sobem e descem com o movimento; mostra também a participação nas despesas pagas | Custos fixos e variáveis → tabela Custos variáveis |
 
 Previsto e realizado nunca se misturam: receitas, despesas, resultado, fixas e variáveis contam só o que foi **pago ou recebido**; contas a pagar e a receber contam só o que **ainda falta**.
 
@@ -171,6 +171,17 @@ Botão verde **Novo lançamento** (ou **Nova receita** / **Nova despesa**). Em T
 - **Histórico** — abre a lista de pagamentos/recebimentos daquele lançamento: data, conta, forma, valor e se quitou. Cada pagamento ativo tem o botão **Estornar** (com motivo): o valor sai do saldo da conta e do realizado, e o lançamento volta a ficar em aberto pelo que faltar. O pagamento estornado continua na lista, riscado, com o motivo.
 
 ---
+
+## 3.5 Custos fixos e variáveis
+
+Menu **Gestão Financeira → Custos fixos e variáveis** (logo abaixo de Despesas), ou os cartões **Custo fixo** e **Custo variável** da Visão geral (são separados). É o detalhe desses cartões — os links *"Custo fixo" ↑* e *"Custo variável" ↑* voltam para cada um.
+
+- **Período** — *Este mês*, *Mês anterior*, *Últimos 3 meses*, *Últimos 6 meses* ou *Este ano*.
+- **Cartões:** **Custo fixo**, **Custo variável**, **Despesas extraordinárias** e **Compra de bens** (pagos no período, com a comparação e a participação nas despesas pagas). O cartão Custo fixo e a tabela Custos fixos levam ao cartão **Custo fixo** da Visão geral; o cartão Custo variável e a tabela Custos variáveis levam ao cartão **Custo variável**.
+- **Custos fixos × custos variáveis — evolução mês a mês** — últimos 12 meses, colunas de cada um e a linha com a soma.
+- **Custos fixos**, **Custos variáveis**, **Despesas extraordinárias** e **Compra de bens** — uma tabela para cada, com **cada custo** (categoria), o **pago no período** e o **a pagar (em aberto)**; clique no nome para ver os lançamentos.
+- **Despesas operacionais por área** — quanto cada área da empresa gastou (Administração, Comercial, Marketing, Tecnologia, Operações, Gestão, Serviços profissionais, Infraestrutura, Financeiro…).
+- **Como cada despesa é classificada** — os exemplos do pedido, já existentes como categorias com o tipo certo: custos fixos (Aluguel, Internet, Telefonia, Sistemas e softwares, Hospedagem e infraestrutura digital, Salários e remunerações fixas, Contabilidade, Serviços contratados recorrentes); custos variáveis (Comissões comerciais, Campanhas de publicidade, Taxas por transação, Serviços cobrados por utilização, Custos de aquisição de clientes, Despesas relacionadas a vendas); extraordinárias (Reformas, Gastos não recorrentes); compra de bens (Compra de equipamentos, Aquisição de mobiliário, Investimentos em estrutura).
 
 ## 4. Fluxo de caixa
 

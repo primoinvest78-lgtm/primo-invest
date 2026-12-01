@@ -195,7 +195,7 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
             tone: data.finance.commissionsPendingCount ? ("warning" as const) : undefined,
           },
           {
-            label: "Despesas fixas do mês",
+            label: "Custo fixo do mês",
             value: formatCurrencyBRL(data.finance.fixedMonth),
             sub: "Pagas neste mês · existem todo mês",
             href: "/financeiro/despesas?natureza=fixed&situacao=settled",
@@ -203,7 +203,7 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
             tone: undefined,
           },
           {
-            label: "Despesas variáveis do mês",
+            label: "Custo variável do mês",
             value: formatCurrencyBRL(data.finance.variableMonth),
             sub: "Pagas neste mês · acompanham o movimento",
             href: "/financeiro/despesas?natureza=variable&situacao=settled",

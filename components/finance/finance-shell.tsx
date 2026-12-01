@@ -4,6 +4,7 @@ const TABS = [
   { href: "/financeiro", label: "Visão geral" },
   { href: "/financeiro/receitas", label: "Receitas" },
   { href: "/financeiro/despesas", label: "Despesas" },
+  { href: "/financeiro/custos", label: "Custos fixos e variáveis" },
   { href: "/financeiro/contas-a-pagar", label: "Contas a pagar" },
   { href: "/financeiro/contas-a-receber", label: "Contas a receber" },
   { href: "/financeiro/fluxo-de-caixa", label: "Fluxo de caixa" },

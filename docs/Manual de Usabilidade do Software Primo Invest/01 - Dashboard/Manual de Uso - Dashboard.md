@@ -162,8 +162,8 @@ Logo abaixo do cartão do treinamento fica o **Centro de comando**, com o títul
 | **A pagar em 7 dias** | Despesas em aberto que vencem na próxima semana; embaixo, quanto já está atrasado | Gestão Financeira → Contas a pagar (filtrada nos atrasados ou nos próximos 7 dias) |
 | **A receber atrasado** | Receitas em aberto com vencimento passado | Gestão Financeira → Contas a receber (filtrada nos atrasados) |
 | **Comissões a aprovar** | Comissões calculadas esperando aprovação | Financeiro → Comissões |
-| **Despesas fixas do mês** | Despesas do tipo Fixa pagas no mês atual | Gestão Financeira → Despesas (só as fixas) |
-| **Despesas variáveis do mês** | Despesas do tipo Variável pagas no mês atual | Gestão Financeira → Despesas (só as variáveis) |
+| **Custo fixo do mês** | Despesas do tipo Fixa pagas no mês atual | Gestão Financeira → Despesas (só as fixas) |
+| **Custo variável do mês** | Despesas do tipo Variável pagas no mês atual | Gestão Financeira → Despesas (só as variáveis) |
 
 Os seis cartões da **Gestão Financeira** só aparecem para quem tem a permissão **"Ver o financeiro da Primo Invest"** (Administrador, Gestor e Financeiro, pela matriz). Os números são os mesmos das telas do Financeiro.
 
