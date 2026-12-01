@@ -631,58 +631,70 @@ export async function loadCostSamples(): Promise<Result> {
 
     const thisMonth = today.slice(0, 7);
     const months = [-2, -1, 0].map((n) => addMonthsLocal(`${thisMonth}-01`, n).slice(0, 7));
-    let created = 0;
+    // Monta tudo antes e grava em poucos passos (rápido e sem ficar pela metade).
+    type Row = { plan: S; due: string; amount: number; isPaid: boolean; paidOn: string };
+    const rows: Row[] = [];
     for (const p of plan) {
-      const targets = p.monthly ? months : [months[1]];
-      for (const m of targets) {
+      for (const m of p.monthly ? months : [months[1]]) {
         const due = `${m}-${String(p.day).padStart(2, "0")}`;
         // Pago se já venceu; no mês atual, o que vence até o dia 10 entra pago hoje
         // (para os cartões do mês já mostrarem valores). O resto fica a pagar.
         const earlyThisMonth = m === thisMonth && p.day <= 10 && due > today;
-        const isPaid = due <= today || earlyThisMonth;
-        const paidOn = due <= today ? due : today;
-        // Variáveis mudam um pouco de mês a mês.
-        const factor = p.nature === "variable" ? [0.8, 1.15, 1][months.indexOf(m)] ?? 1 : 1;
-        const amount = Math.round(p.amount * factor * 100) / 100;
-        const { data: entry, error } = await supabase
-          .from("finance_entries")
-          .insert({
-            organization_id: organizationId,
-            kind: "expense",
-            description: `${p.cat} (exemplo de custo)`,
-            category_id: catId(p.cat),
-            account_id: acc.id,
-            amount,
-            due_date: due,
-            nature: p.nature,
-            payment_method: "pix",
-            counterparty: p.who,
-            is_sample: true,
-            notes: "Dado de exemplo — use \"Remover exemplos\" na Visão geral para apagar.",
-          })
-          .select("id")
-          .single();
-        if (error || !entry) return { ok: false, error: friendly(error ?? { message: "" }, "Não foi possível criar os exemplos.") };
-        const area = centerId(p.area);
-        if (area) await saveAllocations(supabase, entry.id, [{ costCenterId: area, share: 100 }]);
-        if (isPaid) {
-          const { error: mErr } = await supabase.from("finance_movements").insert({
-            organization_id: organizationId,
-            kind: "payment",
-            entry_id: entry.id,
-            account_id: acc.id,
-            direction: "out",
-            amount,
-            moved_on: paidOn,
-            settles_entry: true,
-            method: "pix",
-            is_sample: true,
-          });
-          if (mErr) return { ok: false, error: friendly(mErr, "Não foi possível registrar o pagamento de exemplo.") };
-        }
-        created += 1;
+        const factor = p.nature === "variable" ? ([0.8, 1.15, 1][months.indexOf(m)] ?? 1) : 1;
+        rows.push({ plan: p, due, amount: Math.round(p.amount * factor * 100) / 100, isPaid: due <= today || earlyThisMonth, paidOn: due <= today ? due : today });
       }
     }
+    const { data: inserted, error } = await supabase
+      .from("finance_entries")
+      .insert(
+        rows.map((r) => ({
+          organization_id: organizationId,
+          kind: "expense",
+          description: `${r.plan.cat} (exemplo de custo)`,
+          category_id: catId(r.plan.cat),
+          account_id: acc.id,
+          amount: r.amount,
+          due_date: r.due,
+          nature: r.plan.nature,
+          payment_method: "pix",
+          counterparty: r.plan.who,
+          is_sample: true,
+          notes: "Dado de exemplo — use \"Remover exemplos\" na Visão geral para apagar.",
+        })),
+      )
+      .select("id");
+    if (error || !inserted || inserted.length !== rows.length) {
+      return { ok: false, error: friendly(error ?? { message: "" }, "Não foi possível criar os exemplos.") };
+    }
+    const ids = (inserted as { id: string }[]).map((x) => x.id);
+    const allocs = rows
+      .map((r, i) => ({ r, id: ids[i], area: centerId(r.plan.area) }))
+      .filter((x) => x.area)
+      .map((x) => ({ organization_id: organizationId, entry_id: x.id, cost_center_id: x.area, share: 100 }));
+    if (allocs.length) {
+      const { error: aErr } = await supabase.from("finance_entry_allocations").insert(allocs);
+      if (aErr) return { ok: false, error: friendly(aErr, "Não foi possível definir as áreas dos exemplos.") };
+    }
+    const pays = rows
+      .map((r, i) => ({ r, id: ids[i] }))
+      .filter((x) => x.r.isPaid)
+      .map((x) => ({
+        organization_id: organizationId,
+        kind: "payment",
+        entry_id: x.id,
+        account_id: acc.id,
+        direction: "out",
+        amount: x.r.amount,
+        moved_on: x.r.paidOn,
+        settles_entry: true,
+        method: "pix",
+        is_sample: true,
+      }));
+    if (pays.length) {
+      const { error: mErr } = await supabase.from("finance_movements").insert(pays);
+      if (mErr) return { ok: false, error: friendly(mErr, "Não foi possível registrar os pagamentos de exemplo.") };
+    }
+    const created = rows.length;
     revalidateFinance();
     return created ? { ok: true } : { ok: false, error: "Nenhum exemplo criado." };
   });
