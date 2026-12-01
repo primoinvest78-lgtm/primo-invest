@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { loadFinanceSamples, removeFinanceSamples } from "@/lib/actions/finance";
+import { loadCostSamples, loadFinanceSamples, removeFinanceSamples } from "@/lib/actions/finance";
 import { reportActionError } from "@/lib/utils/action-error";
 
 /**
@@ -15,21 +15,29 @@ import { reportActionError } from "@/lib/utils/action-error";
  * transferência, divisão entre áreas, vencidas, vencendo hoje e futuras) para
  * ver o módulo funcionando. "Remover exemplos" apaga só o que é exemplo.
  */
-export function SamplesPanel({ hasSamples, sampleCount }: { hasSamples: boolean; sampleCount: number }) {
+export function SamplesPanel({ hasSamples, sampleCount, hasCostSamples = false }: { hasSamples: boolean; sampleCount: number; hasCostSamples?: boolean }) {
   const router = useRouter();
-  const [busy, setBusy] = useState<"load" | "remove" | null>(null);
+  const [busy, setBusy] = useState<"load" | "remove" | "costs" | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  async function act(kind: "load" | "remove") {
+  async function act(kind: "load" | "remove" | "costs") {
     setBusy(kind);
     setError(null);
     setDone(null);
     try {
-      const r = kind === "load" ? await loadFinanceSamples() : await removeFinanceSamples();
+      let r = kind === "load" ? await loadFinanceSamples() : kind === "costs" ? await loadCostSamples() : await removeFinanceSamples();
+      // Ao carregar os exemplos, já entram também os de custos fixos e variáveis.
+      if (r.ok && kind === "load") r = await loadCostSamples();
       if (!r.ok) return setError(r.error);
-      setDone(kind === "load" ? "Exemplos carregados. Navegue pelas abas para ver tudo funcionando." : "Exemplos removidos. Os dados reais não foram tocados.");
+      setDone(
+        kind === "remove"
+          ? "Exemplos removidos. Os dados reais não foram tocados."
+          : kind === "costs"
+            ? "Exemplos de custos fixos, variáveis, extraordinários e compra de bens criados (3 meses, até este mês)."
+            : "Exemplos carregados, com custos fixos e variáveis. Navegue pelas abas para ver tudo funcionando.",
+      );
       setConfirming(false);
       router.refresh();
     } catch (err) {
@@ -64,6 +72,15 @@ export function SamplesPanel({ hasSamples, sampleCount }: { hasSamples: boolean;
           <Button onClick={() => act("load")} disabled={busy !== null} className="font-bold">
             {busy === "load" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />} Carregar exemplos
           </Button>
+        ) : !hasCostSamples && !confirming ? (
+          <>
+            <Button onClick={() => act("costs")} disabled={busy !== null} className="font-bold">
+              {busy === "costs" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />} Criar exemplos de custos fixos e variáveis
+            </Button>
+            <Button variant="outline" onClick={() => setConfirming(true)} disabled={busy !== null}>
+              <Trash2 className="h-4 w-4" /> Remover exemplos
+            </Button>
+          </>
         ) : confirming ? (
           <>
             <span className="self-center text-[12px] font-semibold text-foreground">Apagar todos os exemplos?</span>

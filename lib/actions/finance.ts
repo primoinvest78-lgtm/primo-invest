@@ -569,3 +569,124 @@ export async function attachFinanceReceipt(input: {
     return { ok: true };
   });
 }
+
+/**
+ * Exemplos de custos fixos, variáveis, extraordinários e compra de bens nas
+ * categorias do item 5.1, em 3 meses (até o mês atual), marcados como
+ * exemplo — "Remover exemplos" apaga junto. Usa a conta de exemplo; exige
+ * os exemplos básicos carregados antes.
+ */
+export async function loadCostSamples(): Promise<Result> {
+  return run(async () => {
+    const { organizationId } = await guard();
+    const supabase = await createClient();
+    const { todayInBrasilia } = await import("@/lib/utils/date-br");
+    const today = todayInBrasilia();
+
+    const { data: acc } = await supabase
+      .from("finance_accounts")
+      .select("id")
+      .eq("organization_id", organizationId)
+      .eq("is_sample", true)
+      .eq("name", "Conta movimento (exemplo)")
+      .maybeSingle();
+    if (!acc) return { ok: false, error: "Carregue primeiro os exemplos básicos (botão Carregar exemplos)." };
+    const { count } = await supabase
+      .from("finance_entries")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", organizationId)
+      .eq("is_sample", true)
+      .like("description", "%(exemplo de custo)%");
+    if (count) return { ok: false, error: "Os exemplos de custos já estão carregados." };
+
+    const [{ data: cats }, { data: centers }] = await Promise.all([
+      supabase.from("finance_categories").select("id, name").eq("organization_id", organizationId).eq("kind", "expense"),
+      supabase.from("finance_cost_centers").select("id, name").eq("organization_id", organizationId),
+    ]);
+    const catId = (n: string) => ((cats ?? []) as { id: string; name: string }[]).find((c) => c.name.toLowerCase() === n.toLowerCase())?.id;
+    const centerId = (n: string) => ((centers ?? []) as { id: string; name: string }[]).find((c) => c.name.toLowerCase() === n.toLowerCase())?.id;
+
+    type S = { cat: string; nature: FinanceNature; amount: number; day: number; area: string; who: string; monthly: boolean };
+    const plan: S[] = [
+      { cat: "Internet", nature: "fixed", amount: 199.9, day: 5, area: "Infraestrutura", who: "Provedor de exemplo", monthly: true },
+      { cat: "Telefonia", nature: "fixed", amount: 129.9, day: 5, area: "Comercial", who: "Operadora de exemplo", monthly: true },
+      { cat: "Sistemas e softwares", nature: "fixed", amount: 890, day: 8, area: "Tecnologia", who: "Fornecedor de software de exemplo", monthly: true },
+      { cat: "Hospedagem e infraestrutura digital", nature: "fixed", amount: 320, day: 8, area: "Tecnologia", who: "Hospedagem de exemplo", monthly: true },
+      { cat: "Salários e remunerações fixas", nature: "fixed", amount: 8500, day: 5, area: "Gestão", who: "Equipe (exemplo)", monthly: true },
+      { cat: "Contabilidade", nature: "fixed", amount: 1200, day: 10, area: "Financeiro", who: "Escritório contábil de exemplo", monthly: true },
+      { cat: "Serviços contratados recorrentes", nature: "fixed", amount: 600, day: 12, area: "Administração", who: "Prestador de exemplo", monthly: true },
+      { cat: "Comissões comerciais", nature: "variable", amount: 2300, day: 15, area: "Comercial", who: "Equipe comercial (exemplo)", monthly: true },
+      { cat: "Campanhas de publicidade", nature: "variable", amount: 1800, day: 3, area: "Marketing", who: "Agência de exemplo", monthly: true },
+      { cat: "Taxas por transação", nature: "variable", amount: 145.3, day: 2, area: "Financeiro", who: "Banco de exemplo", monthly: true },
+      { cat: "Serviços cobrados por utilização", nature: "variable", amount: 260, day: 6, area: "Tecnologia", who: "Serviço de exemplo", monthly: true },
+      { cat: "Custos de aquisição de clientes", nature: "variable", amount: 950, day: 9, area: "Marketing", who: "Parceiro de mídia de exemplo", monthly: true },
+      { cat: "Despesas relacionadas a vendas", nature: "variable", amount: 410, day: 11, area: "Comercial", who: "Fornecedor de exemplo", monthly: true },
+      { cat: "Reformas", nature: "extraordinary", amount: 4500, day: 18, area: "Infraestrutura", who: "Construtora de exemplo", monthly: false },
+      { cat: "Gastos não recorrentes", nature: "extraordinary", amount: 700, day: 20, area: "Administração", who: "Fornecedor de exemplo", monthly: false },
+      { cat: "Compra de equipamentos", nature: "asset", amount: 3200, day: 14, area: "Tecnologia", who: "Loja de exemplo", monthly: false },
+      { cat: "Aquisição de mobiliário", nature: "asset", amount: 2100, day: 16, area: "Infraestrutura", who: "Loja de móveis de exemplo", monthly: false },
+    ];
+    const missing = plan.filter((p) => !catId(p.cat)).map((p) => p.cat);
+    if (missing.length) return { ok: false, error: `Faltam as categorias: ${missing.join(", ")}. Rode o comando das categorias de custos.` };
+
+    const thisMonth = today.slice(0, 7);
+    const months = [-2, -1, 0].map((n) => addMonthsLocal(`${thisMonth}-01`, n).slice(0, 7));
+    let created = 0;
+    for (const p of plan) {
+      const targets = p.monthly ? months : [months[1]];
+      for (const m of targets) {
+        const due = `${m}-${String(p.day).padStart(2, "0")}`;
+        // Pago se já venceu (até hoje); senão fica em aberto (a pagar).
+        const isPaid = due <= today;
+        // Variáveis mudam um pouco de mês a mês.
+        const factor = p.nature === "variable" ? [0.8, 1.15, 1][months.indexOf(m)] ?? 1 : 1;
+        const amount = Math.round(p.amount * factor * 100) / 100;
+        const { data: entry, error } = await supabase
+          .from("finance_entries")
+          .insert({
+            organization_id: organizationId,
+            kind: "expense",
+            description: `${p.cat} (exemplo de custo)`,
+            category_id: catId(p.cat),
+            account_id: acc.id,
+            amount,
+            due_date: due,
+            nature: p.nature,
+            payment_method: "pix",
+            counterparty: p.who,
+            is_sample: true,
+            notes: "Dado de exemplo — use \"Remover exemplos\" na Visão geral para apagar.",
+          })
+          .select("id")
+          .single();
+        if (error || !entry) return { ok: false, error: friendly(error ?? { message: "" }, "Não foi possível criar os exemplos.") };
+        const area = centerId(p.area);
+        if (area) await saveAllocations(supabase, entry.id, [{ costCenterId: area, share: 100 }]);
+        if (isPaid) {
+          const { error: mErr } = await supabase.from("finance_movements").insert({
+            organization_id: organizationId,
+            kind: "payment",
+            entry_id: entry.id,
+            account_id: acc.id,
+            direction: "out",
+            amount,
+            moved_on: due,
+            settles_entry: true,
+            method: "pix",
+            is_sample: true,
+          });
+          if (mErr) return { ok: false, error: friendly(mErr, "Não foi possível registrar o pagamento de exemplo.") };
+        }
+        created += 1;
+      }
+    }
+    revalidateFinance();
+    return created ? { ok: true } : { ok: false, error: "Nenhum exemplo criado." };
+  });
+}
+
+function addMonthsLocal(date: string, n: number): string {
+  const [y, m] = date.split("-").map(Number);
+  const total = y * 12 + (m - 1) + n;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}-01`;
+}
