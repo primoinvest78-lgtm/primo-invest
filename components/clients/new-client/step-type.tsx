@@ -87,7 +87,7 @@ export function StepType({ state, setState, errors }: StepProps) {
       <section className="space-y-3">
         <SectionTitle
           title="Tipo de relacionamento"
-          description="Pode evoluir depois — um prospect vira cliente, um cliente passa a ser consorciado ou investidor."
+          description="Pode evoluir depois — um cliente passa a ser consorciado ou investidor."
         />
         <div role="radiogroup" aria-label="Tipo de relacionamento" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {RELATIONSHIP_TYPES.map((option) => {
@@ -113,9 +113,7 @@ export function StepType({ state, setState, errors }: StepProps) {
           })}
         </div>
         <p className="text-xs text-card-beige-muted-foreground">
-          {state.relationshipType === "prospect"
-            ? "O cadastro entra com status “Prospect” e não conta como carteira ativa."
-            : "O cadastro entra como cliente ativo, com as marcações de relacionamento escolhidas."}
+          O cadastro entra como cliente ativo, com as marcações de relacionamento escolhidas.
         </p>
       </section>
     </div>

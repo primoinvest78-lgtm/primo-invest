@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { can, PERMISSION } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { expectRows, unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 /**
@@ -28,23 +29,24 @@ export async function saveSalesTarget(input: {
     const supabase = await createClient();
     const month = `${input.month}-01`;
     const values = { credit_target: input.creditTarget, operations_target: input.operationsTarget, notes: input.notes.trim() || null };
-    const { data: existing } = await supabase
+    const { data: existing, error: existingError } = await supabase
       .from("sales_targets")
       .select("id")
       .eq("organization_id", organizationId)
       .eq("member_user_id", input.memberId)
       .eq("month", month)
       .maybeSingle();
+    if (existingError) return { ok: false, error: unexpectedFailure(existingError, "Não foi possível conferir a meta atual.") };
     const { error } = existing
-      ? await supabase.from("sales_targets").update(values).eq("id", existing.id)
+      ? await expectRows(supabase.from("sales_targets").update(values).eq("id", existing.id))
       : await supabase.from("sales_targets").insert({ ...values, organization_id: organizationId, member_user_id: input.memberId, month });
     if (error) {
       if (error.message.includes("não é da equipe")) return { ok: false, error: "A pessoa escolhida não é da equipe." };
-      return { ok: false, error: "Não foi possível salvar a meta." };
+      return { ok: false, error: unexpectedFailure(error, "Não foi possível salvar a meta.") };
     }
     revalidatePath("/desempenho", "layout");
     return { ok: true };
-  } catch {
-    return { ok: false, error: "Não foi possível salvar a meta." };
+  } catch (e) {
+    return { ok: false, error: unexpectedFailure(e, "Não foi possível salvar a meta.") };
   }
 }

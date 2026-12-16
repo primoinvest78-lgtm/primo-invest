@@ -82,6 +82,39 @@ export async function listClients(organizationId: string): Promise<ClientListIte
   });
 }
 
+export type ClientEditRow = {
+  id: string;
+  full_name: string;
+  preferred_name: string;
+  email: string;
+  phone: string;
+  birth_date: string;
+  status: string;
+  assigned_advisor_id: string;
+  document_number: string;
+};
+
+/** Dados do lápis na lista de clientes — consulta à parte porque listClients() também alimenta outras telas. */
+export async function listClientEditRows(organizationId: string): Promise<ClientEditRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, full_name, preferred_name, email, phone, birth_date, status, assigned_advisor_id, document_number")
+    .eq("organization_id", organizationId);
+  if (error) throw error;
+  return (data ?? []).map((c) => ({
+    id: c.id,
+    full_name: c.full_name,
+    preferred_name: c.preferred_name ?? "",
+    email: c.email ?? "",
+    phone: c.phone ?? "",
+    birth_date: c.birth_date ?? "",
+    status: c.status,
+    assigned_advisor_id: c.assigned_advisor_id ?? "",
+    document_number: c.document_number ?? "",
+  }));
+}
+
 export type ClientProfile = {
   id: string;
   household_id: string | null;

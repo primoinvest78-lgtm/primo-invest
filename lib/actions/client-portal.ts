@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { can, PERMISSION } from "@/lib/auth/permissions";
+import { unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { getRequestOrigin } from "@/lib/utils/request-origin";
 
@@ -25,7 +26,7 @@ const INVITE_ERROR: Record<string, string> = {
 function friendly(error: { code?: string; message: string }, fallback: string) {
   if (error.code === "P0001") return error.message;
   if (error.code === "42501") return "Seu perfil não tem permissão para esta ação.";
-  return fallback;
+  return unexpectedFailure(error, fallback);
 }
 
 export async function grantClientPortalAccess(clientId: string, rawEmail: string): Promise<Result> {
@@ -75,10 +76,10 @@ export async function setClientPortalStatus(accessId: string, active: boolean, r
 export async function getPortalDocumentUrl(documentId: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const supabase = await createClient();
   const { data: path, error } = await supabase.rpc("portal_document_path", { p_document_id: documentId });
-  if (error) return { ok: false, error: "Não foi possível abrir o documento." };
+  if (error) return { ok: false, error: unexpectedFailure(error, "Não foi possível abrir o documento.") };
   if (!path) return { ok: false, error: "Documento não disponível." };
   const { data, error: urlError } = await supabase.storage.from("documents").createSignedUrl(path as string, 60);
-  if (urlError || !data) return { ok: false, error: "Não foi possível abrir o documento." };
+  if (urlError || !data) return { ok: false, error: unexpectedFailure(error, "Não foi possível abrir o documento.") };
   return { ok: true, url: data.signedUrl };
 }
 

@@ -41,10 +41,13 @@ export function ClientEditDialog({
   client,
   team,
   canCorrectDocument,
+  compact = false,
 }: {
   client: ClientProfileFields & { id: string };
   team: { id: string; fullName: string }[];
   canCorrectDocument: boolean;
+  /** Só o lápis (lista de clientes). */
+  compact?: boolean;
 }) {
   const router = useRouter();
   const original: ClientProfileFields = {
@@ -82,7 +85,10 @@ export function ClientEditDialog({
       return;
     }
     setSaving(true);
-    const result = await updateClientProfile({ clientId: client.id, fields: changed, reason });
+    const result = await updateClientProfile({ clientId: client.id, fields: changed, reason }).catch(() => ({
+      ok: false as const,
+      error: "Não foi possível salvar o cadastro. Verifique a conexão e tente de novo.",
+    }));
     setSaving(false);
     if (!result.ok) {
       setError(result.error);
@@ -105,10 +111,19 @@ export function ClientEditDialog({
         }
       }}
     >
-      <DialogTrigger render={<Button size="sm" className="font-semibold shadow-md shadow-primary/30 transition-all hover:-translate-y-0.5" />}>
-        <Pencil className="h-3.5 w-3.5" />
-        Editar cadastro
-      </DialogTrigger>
+      {compact ? (
+        <DialogTrigger
+          render={<button type="button" aria-label={`Editar ${original.full_name}`} title="Editar cadastro" />}
+          className="inline-flex size-9 items-center justify-center rounded-lg text-primary transition-colors hover:bg-primary/10"
+        >
+          <Pencil className="h-4 w-4" />
+        </DialogTrigger>
+      ) : (
+        <DialogTrigger render={<Button size="sm" className="font-semibold shadow-md shadow-primary/30 transition-all hover:-translate-y-0.5" />}>
+          <Pencil className="h-3.5 w-3.5" />
+          Editar cadastro
+        </DialogTrigger>
+      )}
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Editar cadastro do cliente</DialogTitle>

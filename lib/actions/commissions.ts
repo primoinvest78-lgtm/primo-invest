@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { can, PERMISSION } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { expectRows, unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import type { CommissionRule } from "@/lib/utils/commissions";
 
@@ -27,7 +28,7 @@ function friendly(error: { code?: string; message: string }, fallback: string): 
   if (error.message.includes("commission_rules_period_check")) return "O fim da vigência precisa ser depois do início.";
   if (error.message.includes("commission_rules_name_check") || error.message.includes("name_check")) return "Dê um nome à regra (mínimo 3 letras).";
   if (error.message.includes("percent_check")) return "O percentual precisa ser maior que zero e no máximo 100.";
-  return fallback;
+  return unexpectedFailure(error, fallback);
 }
 
 async function run(fn: () => Promise<Result | { ok: true; count: number }>) {
@@ -63,7 +64,7 @@ export async function saveCommissionRule(input: RuleInput): Promise<Result> {
       ...(input.isActive === undefined ? {} : { is_active: input.isActive }),
     };
     const { error } = input.id
-      ? await supabase.from("commission_rules").update(row).eq("id", input.id).eq("organization_id", organizationId)
+      ? await expectRows(supabase.from("commission_rules").update(row).eq("id", input.id).eq("organization_id", organizationId))
       : await supabase.from("commission_rules").insert({ ...row, organization_id: organizationId });
     if (error) return { ok: false, error: friendly(error, "Não foi possível salvar a regra.") };
     revalidateAll();
@@ -75,7 +76,7 @@ export async function setCommissionRuleActive(id: string, isActive: boolean): Pr
   return run(async () => {
     const { organizationId } = await guard();
     const supabase = await createClient();
-    const { error } = await supabase.from("commission_rules").update({ is_active: isActive }).eq("id", id).eq("organization_id", organizationId);
+    const { error } = await expectRows(supabase.from("commission_rules").update({ is_active: isActive }).eq("id", id).eq("organization_id", organizationId));
     if (error) return { ok: false, error: friendly(error, "Não foi possível mudar a regra.") };
     revalidateAll();
     return { ok: true };

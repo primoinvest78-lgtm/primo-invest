@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
+import { unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { simulationProblems, type ProposalStatus } from "@/lib/utils/credit-proposal";
 
@@ -29,7 +30,7 @@ function friendly(error: { code?: string; message: string }, fallback: string): 
     if (m.includes(known)) return m;
   }
   if (error.code === "42501") return "Seu perfil não pode alterar propostas.";
-  return fallback;
+  return unexpectedFailure(error, fallback);
 }
 
 export type ProposalInput = {
@@ -76,8 +77,8 @@ export async function saveProposal(input: ProposalInput): Promise<Result> {
     if (res.error) return { ok: false, error: friendly(res.error, "Não foi possível salvar a proposta.") };
     revalidatePath(`/oportunidades/${input.opportunityId}`);
     return { ok: true, id: res.data.id };
-  } catch {
-    return { ok: false, error: "Não foi possível salvar a proposta." };
+  } catch (e) {
+    return { ok: false, error: unexpectedFailure(e, "Não foi possível salvar a proposta.") };
   }
 }
 
@@ -104,7 +105,7 @@ export async function setProposalStatus(input: {
     if (error) return { ok: false, error: friendly(error, "Não foi possível mudar a situação da proposta.") };
     revalidatePath(`/oportunidades/${input.opportunityId}`);
     return { ok: true, id: data.id };
-  } catch {
-    return { ok: false, error: "Não foi possível mudar a situação da proposta." };
+  } catch (e) {
+    return { ok: false, error: unexpectedFailure(e, "Não foi possível mudar a situação da proposta.") };
   }
 }

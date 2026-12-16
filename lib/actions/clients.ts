@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
-import { expectRows } from "@/lib/supabase/expect-rows";
+import { expectRows, unexpectedFailure } from "@/lib/supabase/expect-rows";
 import {
   DOC_CATEGORY_TO_CENTER,
   DOC_CATEGORIES,
@@ -398,7 +398,8 @@ export async function createClientRegistration(
     return { ok: false, error: "Já existe cliente cadastrado com este CPF/CNPJ.", duplicates };
   }
 
-  const status = payload.relationshipType === "prospect" ? "prospect" : "active";
+  // Todo cadastro entra como cliente ativo.
+  const status = "active";
   const fullName = clientDisplayName({ ...payload, documents: [] });
   const mobile = maskPhone(payload.contact.mobile);
   const whatsapp = payload.contact.whatsappSameAsMobile ? mobile : maskPhone(payload.contact.whatsapp);
@@ -524,7 +525,7 @@ export async function createClientRegistration(
 
     // Tipo de relacionamento → tags existentes (unique por organização:
     // busca antes de criar, nunca duplica).
-    const tagNames = [...(RELATIONSHIP_TYPES.find((r) => r.value === payload.relationshipType)?.tags ?? [])];
+    const tagNames: string[] = [...(RELATIONSHIP_TYPES.find((r) => r.value === payload.relationshipType)?.tags ?? [])];
     tagNames.push(isPf ? "Pessoa física" : "Pessoa jurídica");
     if (tagNames.length > 0) {
       const { data: existingTags, error: tagsError } = await supabase
@@ -612,7 +613,7 @@ export async function createClientRegistration(
 
     return { ok: true, clientId, requests, organizationId };
   } catch (error) {
-    console.error("[clientes] falha ao cadastrar cliente", error);
+    const message = unexpectedFailure(error, "Não foi possível concluir o cadastro. Nenhum dado foi gravado — tente novamente.");
     // Desfaz o que foi criado — filhos primeiro, pra não deixar cadastro pela metade.
     const ids = created.clientIds;
     const steps: Array<[string, PromiseLike<{ error: { code?: string; message: string } | null }>]> = [];
@@ -646,7 +647,7 @@ export async function createClientRegistration(
         error: "Não foi possível concluir o cadastro e parte dos dados pode ter ficado gravada. Confira a lista de clientes antes de tentar de novo.",
       };
     }
-    return { ok: false, error: "Não foi possível concluir o cadastro. Nenhum dado foi gravado — tente novamente." };
+    return { ok: false, error: message };
   }
 }
 

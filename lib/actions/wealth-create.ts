@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
+import { unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 
@@ -25,7 +26,7 @@ async function run(fn: () => Promise<Result>, fallback: string): Promise<Result>
   try {
     return await fn();
   } catch (e) {
-    return { ok: false, error: e instanceof Error && e.message.startsWith("Seu perfil") ? e.message : fallback };
+    return { ok: false, error: e instanceof Error && e.message.startsWith("Seu perfil") ? e.message : unexpectedFailure(e, fallback) };
   }
 }
 
@@ -34,7 +35,8 @@ const money = (v: number | null) => v === null || (Number.isFinite(v) && v >= 0)
 async function clientInOrg(organizationId: string, clientId: string | null): Promise<boolean> {
   if (!clientId) return true;
   const supabase = await createClient();
-  const { data } = await supabase.from("clients").select("id").eq("id", clientId).eq("organization_id", organizationId).maybeSingle();
+  const { data, error } = await supabase.from("clients").select("id").eq("id", clientId).eq("organization_id", organizationId).maybeSingle();
+  if (error) throw error;
   return Boolean(data);
 }
 
@@ -71,7 +73,7 @@ export async function createAccount(input: {
       })
       .select("id")
       .single();
-    if (error) return { ok: false, error: "Não foi possível cadastrar a conta." };
+    if (error) return { ok: false, error: unexpectedFailure(error, "Não foi possível cadastrar a conta.") };
     revalidateWealth("/patrimonio/contas", ...(input.clientId ? [`/clientes/${input.clientId}`] : []));
     return { ok: true, id: data.id };
   }, "Não foi possível cadastrar a conta.");
@@ -116,7 +118,7 @@ export async function createHolding(input: {
         })
         .select("id")
         .single();
-      if (prodErr) return { ok: false, error: "Não foi possível cadastrar o produto." };
+      if (prodErr) return { ok: false, error: unexpectedFailure(prodErr, "Não foi possível cadastrar o produto.") };
       productId = prod.id;
     } else {
       const { data: prod } = await supabase.from("investment_products").select("id").eq("id", productId).maybeSingle();
@@ -138,7 +140,7 @@ export async function createHolding(input: {
       })
       .select("id")
       .single();
-    if (error) return { ok: false, error: "Não foi possível cadastrar a posição." };
+    if (error) return { ok: false, error: unexpectedFailure(error, "Não foi possível cadastrar a posição.") };
     revalidateWealth("/patrimonio/investimentos", "/patrimonio/contas", `/patrimonio/contas/${account.id}`, ...(account.client_id ? [`/clientes/${account.client_id}`] : []));
     return { ok: true, id: data.id };
   }, "Não foi possível cadastrar a posição.");
@@ -178,7 +180,7 @@ export async function createLiability(input: {
       })
       .select("id")
       .single();
-    if (error) return { ok: false, error: "Não foi possível cadastrar o passivo." };
+    if (error) return { ok: false, error: unexpectedFailure(error, "Não foi possível cadastrar o passivo.") };
     revalidateWealth("/patrimonio/passivos", ...(input.clientId ? [`/clientes/${input.clientId}`] : []));
     return { ok: true, id: data.id };
   }, "Não foi possível cadastrar o passivo.");
@@ -216,7 +218,7 @@ export async function createGoal(input: {
       })
       .select("id")
       .single();
-    if (error) return { ok: false, error: "Não foi possível cadastrar a meta." };
+    if (error) return { ok: false, error: unexpectedFailure(error, "Não foi possível cadastrar a meta.") };
     revalidateWealth("/patrimonio/metas", ...(input.clientId ? [`/clientes/${input.clientId}`] : []));
     return { ok: true, id: data.id };
   }, "Não foi possível cadastrar a meta.");

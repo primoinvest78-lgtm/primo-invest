@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
+import { unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export type ClientProfileFields = {
@@ -36,9 +37,8 @@ export async function updateClientProfile(input: {
     p: { client_id: input.clientId, fields, reason: input.reason },
   });
   if (error) {
-    console.error("[clientes] falha ao editar cadastro:", error.code, error.message);
     if (error.code === "P0001") return { ok: false, error: error.message };
-    return { ok: false, error: "Não foi possível salvar o cadastro. Nada foi gravado — tente de novo." };
+    return { ok: false, error: unexpectedFailure(error, "Não foi possível salvar o cadastro. Nada foi gravado — tente de novo.") };
   }
   revalidatePath("/clientes");
   revalidatePath(`/clientes/${input.clientId}`);

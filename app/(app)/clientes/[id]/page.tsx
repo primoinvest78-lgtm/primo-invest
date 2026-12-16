@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { ClientProfileTabs } from "@/components/clients/client-profile-tabs";
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
+import { ClientDeleteDialog } from "@/components/clients/client-delete-dialog";
 import { ClientEditDialog } from "@/components/clients/client-edit-dialog";
 import { ClientMessageButton } from "@/components/clients/client-message-button";
 import { getClientMessageContext } from "@/lib/data/client-messages";
@@ -78,6 +79,9 @@ export default async function ClientProfilePage({
                 team={team}
                 canCorrectDocument={can(permissions, PERMISSION.clientsCorrectDocument)}
               />
+            ) : null}
+            {role !== "viewer" ? (
+              <ClientDeleteDialog client={{ id: client.id, fullName: client.full_name }} redirectTo="/clientes" />
             ) : null}
             <ClientQuickActions clientId={client.id} />
             <ShareButton

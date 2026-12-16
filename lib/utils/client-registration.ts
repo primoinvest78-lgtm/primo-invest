@@ -16,8 +16,8 @@
 
 export type PersonType = "pf" | "pj";
 
+/** Quem é cadastrado é cliente: interessado ainda não convertido fica em Leads. */
 export const RELATIONSHIP_TYPES = [
-  { value: "prospect", label: "Prospect", tags: [] as string[] },
   { value: "cliente", label: "Cliente", tags: ["Cliente"] },
   { value: "consorciado", label: "Consorciado", tags: ["Consorciado"] },
   { value: "investidor", label: "Investidor", tags: ["Investidor"] },

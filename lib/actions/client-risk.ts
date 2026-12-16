@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
+import { unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 import {
@@ -54,11 +55,11 @@ export async function createRiskEvaluation(input: {
       status: "active",
       created_by: userId,
     });
-    if (error) return { ok: false, error: "Não foi possível registrar a avaliação. Tente de novo." };
+    if (error) return { ok: false, error: unexpectedFailure(error, "Não foi possível registrar a avaliação. Tente de novo.") };
     revalidatePath(`/clientes/${input.clientId}`);
     revalidatePath("/clientes");
     return { ok: true };
-  } catch {
-    return { ok: false, error: "Não foi possível registrar a avaliação. Tente de novo." };
+  } catch (e) {
+    return { ok: false, error: unexpectedFailure(e, "Não foi possível registrar a avaliação. Tente de novo.") };
   }
 }

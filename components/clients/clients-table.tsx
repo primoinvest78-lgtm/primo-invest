@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { ClientDeleteDialog } from "@/components/clients/client-delete-dialog";
+import { ClientEditDialog } from "@/components/clients/client-edit-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ClientListItem } from "@/lib/data/clients";
+import type { ClientEditRow, ClientListItem } from "@/lib/data/clients";
 import { formatCurrencyBRL } from "@/lib/utils/format";
 
 const RISK_LABEL: Record<ClientListItem["riskProfile"], string> = {
@@ -28,7 +30,20 @@ const RISK_VARIANT: Record<ClientListItem["riskProfile"], "default" | "destructi
     inexistente: "outline",
   };
 
-export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
+export function ClientsTable({
+  clients,
+  editRows,
+  team,
+  canEdit,
+  canCorrectDocument,
+}: {
+  clients: ClientListItem[];
+  editRows: ClientEditRow[];
+  team: { id: string; fullName: string }[];
+  canEdit: boolean;
+  canCorrectDocument: boolean;
+}) {
+  const editById = useMemo(() => new Map(editRows.map((r) => [r.id, r])), [editRows]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [advisorFilter, setAdvisorFilter] = useState("all");
@@ -113,6 +128,9 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
               <th className="px-4 py-3 text-label font-bold uppercase text-card-beige-muted-foreground">
                 Cliente
               </th>
+              {canEdit ? (
+                <th className="px-4 py-3 text-label font-bold uppercase text-card-beige-muted-foreground">Ações</th>
+              ) : null}
               <th className="px-4 py-3 text-label font-bold uppercase text-card-beige-muted-foreground">
                 Patrimônio consolidado
               </th>
@@ -130,7 +148,7 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-body-sm text-card-beige-muted-foreground">
+                <td colSpan={canEdit ? 6 : 5} className="px-4 py-10 text-center text-body-sm text-card-beige-muted-foreground">
                   Nenhum cliente encontrado.
                 </td>
               </tr>
@@ -148,6 +166,16 @@ export function ClientsTable({ clients }: { clients: ClientListItem[] }) {
                       {client.fullName}
                     </Link>
                   </td>
+                  {canEdit ? (
+                    <td className="px-4 py-2">
+                      <div className="flex items-center gap-1">
+                        {editById.has(client.id) ? (
+                          <ClientEditDialog client={editById.get(client.id)!} team={team} canCorrectDocument={canCorrectDocument} compact />
+                        ) : null}
+                        <ClientDeleteDialog client={{ id: client.id, fullName: client.fullName }} compact />
+                      </div>
+                    </td>
+                  ) : null}
                   <td className="px-4 py-3 font-medium text-foreground">
                     {formatCurrencyBRL(client.netWorth)}
                   </td>

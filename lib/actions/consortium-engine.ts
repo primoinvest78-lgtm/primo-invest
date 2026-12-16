@@ -798,12 +798,12 @@ export async function markLotteryInvalid(resultId: string, reason: string): Prom
     const { organizationId } = await guard("govern");
     if (reason.trim().length < 5) return fail("Informe o motivo.");
     const supabase = await createClient();
-    const { error } = await supabase
+    const { error } = await expectRows(supabase
       .from("consortium_lottery_results")
       .update({ verification_status: "INVALID", validation_errors: [reason.trim()] })
       .eq("id", resultId)
       .eq("organization_id", organizationId)
-      .neq("verification_status", "VERIFIED");
+      .neq("verification_status", "VERIFIED"), "O resultado não foi marcado como inválido: ele já foi verificado ou o seu perfil não tem permissão.");
     if (error) throw error;
     await logEvent(supabase, organizationId, { entityType: "lottery_result", entityId: resultId, eventType: "LOTTERY_MARKED_INVALID", payload: { reason } });
     revalidateEngine();
@@ -1541,8 +1541,9 @@ export async function attachBidsToAssembly(assemblyId: string, bidIds: string[])
       return fail("Os lances desta assembleia já foram apurados.");
     }
     const supabase = await createClient();
-    const { error } = await supabase.from("consortium_bids").update({ assembly_id: assemblyId }).in("id", bidIds);
+    const { error, count } = await expectRows(supabase.from("consortium_bids").update({ assembly_id: assemblyId }).in("id", bidIds));
     if (error) throw error;
+    if (count < new Set(bidIds).size) return fail(`Só ${count} de ${new Set(bidIds).size} lances foram ligados à assembleia. Atualize a página e confira.`);
     await logEvent(supabase, organizationId, {
       groupId: ws.group.id,
       assemblyId,

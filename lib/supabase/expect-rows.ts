@@ -46,3 +46,17 @@ export async function bestEffort(
   }
   return true;
 }
+
+/**
+ * Falha que a pessoa vê como mensagem genérica: registra a causa no log do
+ * servidor e devolve a mensagem com o código do banco, para dar para
+ * diagnosticar pela foto da tela. Nunca troque um erro por texto genérico
+ * sem passar por aqui (foi assim que o defeito da operação sem oportunidade
+ * ficou escondido de 28/11 a 16/12/2026).
+ */
+export function unexpectedFailure(error: unknown, message: string): string {
+  const e = (error ?? {}) as { code?: string; message?: string };
+  if (e.message === NOTHING_CHANGED_MESSAGE) return e.message;
+  console.error(`[falha inesperada] ${message}`, e.code ?? "", e.message ?? error);
+  return e.code ? `${message} (código ${e.code})` : message;
+}

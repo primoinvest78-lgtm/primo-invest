@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { can, PERMISSION } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { expectRows, unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import {
   repeatDate,
@@ -39,7 +40,7 @@ function friendly(error: { code?: string; message: string }, fallback: string): 
   if (error.message.includes("finance_entries_cancel_check") || error.message.includes("finance_movements_reverse_check")) {
     return "Informe o motivo (pelo menos 10 caracteres).";
   }
-  return fallback;
+  return unexpectedFailure(error, fallback);
 }
 
 function revalidateFinance() {
@@ -81,7 +82,7 @@ export async function saveFinanceAccount(input: {
       is_active: input.isActive,
     };
     const { error } = input.id
-      ? await supabase.from("finance_accounts").update(row).eq("id", input.id).eq("organization_id", organizationId)
+      ? await expectRows(supabase.from("finance_accounts").update(row).eq("id", input.id).eq("organization_id", organizationId))
       : await supabase.from("finance_accounts").insert({ ...row, organization_id: organizationId });
     if (error) return { ok: false, error: friendly(error, "Não foi possível salvar a conta.") };
     revalidateFinance();
@@ -104,7 +105,7 @@ export async function saveFinanceCategory(input: {
     const supabase = await createClient();
     const nature = input.kind === "expense" ? (input.defaultNature ?? null) : null;
     const { error } = input.id
-      ? await supabase
+      ? await expectRows(supabase
           .from("finance_categories")
           .update({
             name: input.name.trim(),
@@ -113,12 +114,12 @@ export async function saveFinanceCategory(input: {
             ...(input.monthlyBudget !== undefined && input.kind === "expense" ? { monthly_budget: input.monthlyBudget } : {}),
           })
           .eq("id", input.id)
-          .eq("organization_id", organizationId)
+          .eq("organization_id", organizationId))
       : await supabase
           .from("finance_categories")
           .insert({ organization_id: organizationId, kind: input.kind, name: input.name.trim(), default_nature: nature });
     if (error) {
-      if (error.code === "42703") return { ok: false, error: "O orçamento ainda não foi ativado no banco (falta rodar o comando do orçamento)." };
+      if ("code" in error && error.code === "42703") return { ok: false, error: "O orçamento ainda não foi ativado no banco (falta rodar o comando do orçamento)." };
       return { ok: false, error: friendly(error, "Não foi possível salvar a categoria.") };
     }
     revalidateFinance();
@@ -131,14 +132,14 @@ export async function saveFinanceCostCenter(input: { id?: string; name: string; 
     const { organizationId } = await guard();
     const supabase = await createClient();
     const { error } = input.id
-      ? await supabase
+      ? await expectRows(supabase
           .from("finance_cost_centers")
           .update({ name: input.name.trim(), is_active: input.isActive, ...(input.monthlyBudget !== undefined ? { monthly_budget: input.monthlyBudget } : {}) })
           .eq("id", input.id)
-          .eq("organization_id", organizationId)
+          .eq("organization_id", organizationId))
       : await supabase.from("finance_cost_centers").insert({ organization_id: organizationId, name: input.name.trim() });
     if (error) {
-      if (error.code === "42703") return { ok: false, error: "O orçamento por área ainda não foi ativado no banco (falta rodar o comando)." };
+      if ("code" in error && error.code === "42703") return { ok: false, error: "O orçamento por área ainda não foi ativado no banco (falta rodar o comando)." };
       return { ok: false, error: friendly(error, "Não foi possível salvar o centro de custo.") };
     }
     revalidateFinance();
@@ -353,18 +354,20 @@ export async function manageRecurrence(input: {
     const ids = ((rows ?? []) as { id: string }[]).map((r) => r.id);
     if (!ids.length) return { ok: false, error: "Não há lançamentos em aberto nesta repetição a partir desta data." };
     // Só os que ainda não receberam pagamento.
-    const { data: paid } = await supabase.from("finance_movements").select("entry_id").in("entry_id", ids).eq("status", "active");
+    const { data: paid, error: paidError } = await supabase.from("finance_movements").select("entry_id").in("entry_id", ids).eq("status", "active");
+    // Sem esta conferência, lançamento já pago seria alterado ou cancelado.
+    if (paidError) return { ok: false, error: friendly(paidError, "Não foi possível conferir os pagamentos desta repetição. Nada foi alterado.") };
     const withPayment = new Set(((paid ?? []) as { entry_id: string }[]).map((p) => p.entry_id));
     const target = ids.filter((id) => !withPayment.has(id));
     if (!target.length) return { ok: false, error: "Os lançamentos restantes já têm pagamento registrado; altere um por um." };
 
     if (input.action === "amount") {
       if (!(Number(input.amount) > 0)) return { ok: false, error: "Informe o novo valor." };
-      const { error } = await supabase
+      const { error } = await expectRows(supabase
         .from("finance_entries")
         .update({ amount: Math.round(Number(input.amount) * 100) / 100 })
         .in("id", target)
-        .eq("organization_id", organizationId);
+        .eq("organization_id", organizationId));
       if (error) return { ok: false, error: friendly(error, "Não foi possível alterar o valor.") };
     } else {
       const reason = (input.reason ?? "").trim();
@@ -752,8 +755,9 @@ export async function loadCostSamples(): Promise<Result> {
           })),
         )
         .select("id");
-      if (!iErr && incIns) {
-        await supabase.from("finance_movements").insert(
+      if (iErr) return { ok: false, error: friendly(iErr, "As despesas de exemplo entraram, mas as receitas não.") };
+      if (incIns) {
+        const { error: incMovError } = await supabase.from("finance_movements").insert(
           (incIns as { id: string }[]).map((x, i) => ({
             organization_id: organizationId,
             kind: "payment",
@@ -767,6 +771,7 @@ export async function loadCostSamples(): Promise<Result> {
             is_sample: true,
           })),
         );
+        if (incMovError) return { ok: false, error: friendly(incMovError, "As receitas de exemplo entraram, mas sem o recebimento.") };
       }
     }
     const created = rows.length;

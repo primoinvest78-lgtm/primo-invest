@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
-import { expectRows } from "@/lib/supabase/expect-rows";
+import { expectRows, unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { isValidCnpj, normalizeCnpj } from "@/lib/utils/cnpj";
 import { todayInBrasilia } from "@/lib/utils/date-br";
 
@@ -121,7 +121,7 @@ function friendly(error: { code?: string; message: string }, fallback: string): 
   if (error.code === "P0001") return error.message;
   if (error.code === "42501") return "Seu perfil não tem permissão para esta ação.";
   if (error.message.startsWith("Nenhum registro")) return error.message;
-  return fallback;
+  return unexpectedFailure(error, fallback);
 }
 
 const OPERATION_TYPES = new Set(["NEW_ADHESION", "CONTEMPLATED_PURCHASE", "TRANSFER_IN"]);
@@ -180,7 +180,7 @@ export async function setAdministratorStatus(id: string, status: "ACTIVE" | "INA
   const { error } = await expectRows(
     supabase.from("consortium_administrators").update({ status }).eq("id", id).eq("organization_id", organizationId),
   );
-  if (error) return { ok: false, error: "Não foi possível alterar a situação da administradora." };
+  if (error) return { ok: false, error: friendly(error, "Não foi possível alterar a situação da administradora.") };
   revalidatePath("/cartas-de-credito/administradoras");
   revalidatePath("/cartas-de-credito/nova-operacao");
   return { ok: true };

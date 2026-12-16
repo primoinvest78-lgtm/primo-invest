@@ -2,12 +2,19 @@ import { BackButton } from "@/components/ui/back-button";
 import { ReportShortcutButton } from "@/components/reports/report-shortcut-button";
 import { ClientsTable } from "@/components/clients/clients-table";
 import { NewClientWizard } from "@/components/clients/new-client/new-client-wizard";
-import { listClients } from "@/lib/data/clients";
+import { listClientEditRows, listClients } from "@/lib/data/clients";
+import { can, PERMISSION } from "@/lib/auth/permissions";
+import { getTeamDirectory } from "@/lib/data/credit-letters";
 import { requireActiveMembership } from "@/lib/supabase/session";
 
 export default async function ClientesPage() {
-  const { organizationId } = await requireActiveMembership();
-  const clients = await listClients(organizationId);
+  const { organizationId, role, permissions } = await requireActiveMembership();
+  const canEdit = role !== "viewer";
+  const [clients, editRows, team] = await Promise.all([
+    listClients(organizationId),
+    canEdit ? listClientEditRows(organizationId) : [],
+    canEdit ? getTeamDirectory(organizationId) : [],
+  ]);
 
   return (
     <div className="space-y-6">
@@ -26,11 +33,17 @@ export default async function ClientesPage() {
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <ReportShortcutButton type="executivo" label="Relatório executivo" />
-          <NewClientWizard organizationId={organizationId} />
+          {canEdit ? <NewClientWizard organizationId={organizationId} /> : null}
         </div>
       </section>
 
-      <ClientsTable clients={clients} />
+      <ClientsTable
+        clients={clients}
+        editRows={editRows}
+        team={team}
+        canEdit={canEdit}
+        canCorrectDocument={can(permissions, PERMISSION.clientsCorrectDocument)}
+      />
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveMembership } from "@/lib/supabase/session";
-import { expectRows } from "@/lib/supabase/expect-rows";
+import { expectRows, unexpectedFailure } from "@/lib/supabase/expect-rows";
 
 export type NewLeadInput = {
   name: string;
@@ -39,13 +39,14 @@ export async function createLead(input: NewLeadInput): Promise<{ ok: true; id: s
     }
     const supabase = await createClient();
     if (email) {
-      const { data: dup } = await supabase
+      const { data: dup, error: dupError } = await supabase
         .from("leads")
         .select("id, name")
         .eq("organization_id", organizationId)
         .ilike("email", email)
         .not("status", "in", "(Convertido,Perdido)")
         .limit(1);
+      if (dupError) return { ok: false, error: unexpectedFailure(dupError, "Não foi possível conferir se o lead já existe. Tente de novo.") };
       if (dup && dup.length) return { ok: false, error: `Já existe um lead em aberto com este e-mail: ${dup[0].name}.` };
     }
     const { data, error } = await supabase
@@ -66,12 +67,12 @@ export async function createLead(input: NewLeadInput): Promise<{ ok: true; id: s
       })
       .select("id")
       .single();
-    if (error) return { ok: false, error: "Não foi possível cadastrar o lead. Tente de novo." };
+    if (error) return { ok: false, error: unexpectedFailure(error, "Não foi possível cadastrar o lead. Tente de novo.") };
     revalidatePath("/leads");
     revalidatePath("/dashboard");
     return { ok: true, id: data.id };
-  } catch {
-    return { ok: false, error: "Não foi possível cadastrar o lead. Tente de novo." };
+  } catch (e) {
+    return { ok: false, error: unexpectedFailure(e, "Não foi possível cadastrar o lead. Tente de novo.") };
   }
 }
 

@@ -44,7 +44,7 @@ Acima da tabela ficam quatro controles. Eles podem ser usados juntos, e a tabela
 - *Todos os status* (padrão);
 - *Ativo* — clientes com relacionamento em andamento;
 - *Inativo* — clientes sem relacionamento ativo no momento;
-- *Prospect* — pessoas que ainda estão sendo conquistadas como clientes.
+- *Prospect* — situação escolhida à mão na edição do cadastro. Quem ainda está sendo conquistado fica no módulo **Leads**.
 
 **Assessor** — mostra só os clientes de um assessor específico. A lista de nomes é montada a partir dos assessores que têm clientes.
 
@@ -59,6 +59,7 @@ Cada linha é um cliente, com as colunas:
 | Coluna | O que mostra |
 |---|---|
 | **Cliente** | O nome. **Clique no nome para abrir a ficha do cliente.** |
+| **Ações** | **Lápis** para editar o cadastro (seção 4.1.1) e **lixeira** para excluir o cliente (seção 4.1.2). O Visualizador não vê esta coluna. |
 | **Patrimônio consolidado** | Soma de contas e investimentos menos os passivos do cliente. |
 | **Perfil de Investidor** | Situação da avaliação de perfil: **Vigente** (dentro da validade), **Vencido** (precisa ser refeita) ou **Não iniciado** (nunca foi feita). |
 | **Tags** | As etiquetas do cliente. Um traço (—) indica que não há nenhuma. |
@@ -110,7 +111,7 @@ Escolha:
 
 Essa escolha define quais campos e documentos aparecem nas etapas seguintes.
 
-**Tipo de relacionamento** — Prospect, Cliente, Consorciado, Investidor ou as combinações (Cliente + Consorciado, Cliente + Investidor, Cliente + Investidor + Consorciado). O relacionamento escolhido vira etiquetas (tags) do cliente e pode mudar com o tempo.
+**Tipo de relacionamento** — Cliente, Consorciado, Investidor ou as combinações (Cliente + Consorciado, Cliente + Investidor, Cliente + Investidor + Consorciado). O relacionamento escolhido vira etiquetas (tags) do cliente e pode mudar com o tempo. **Todo cadastro novo entra como cliente *Ativo*.**
 
 ### 3.3 Etapa 2 — Identificação
 
@@ -231,6 +232,14 @@ O botão **Editar cadastro**, no cabeçalho da ficha, abre a janela **Editar cad
 - O assessor precisa estar **ativo** na equipe. Se o assessor atual não tem mais acesso, ele aparece como *"Assessor atual (sem acesso ativo)"* até você escolher outro.
 - E-mail inválido e nascimento no futuro são recusados.
 - O **Visualizador** não vê o botão.
+
+O mesmo lápis aparece na lista de clientes, na coluna **Ações**.
+
+### 4.1.2 Excluir cliente
+
+A **lixeira** aparece na lista de clientes (coluna **Ações**) e no cabeçalho da ficha (**Excluir cliente**). O sistema pede confirmação, porque a exclusão **não pode ser desfeita**. Saem junto contatos, endereço, documentos, notas, perfil de investidor, patrimônio e metas. Tarefas, oportunidades e relatórios continuam, sem o vínculo com o cliente.
+
+**Cliente com operação de carta ou consórcio, transferência, proposta, pagamento, lançamento financeiro ou acesso à Área do Cliente não é excluído.** A janela diz o que existe. Nesse caso, use o lápis e mude a situação para **Inativo**: ele sai da carteira ativa e o histórico fica preservado.
 
 ### 4.2 Ações rápidas
 
@@ -430,6 +439,6 @@ O botão só abre o WhatsApp com a mensagem pronta. O envio acontece quando voc�
 
 ## 7. Situação atual desta versão (resumo)
 
-- Os dados cadastrais principais podem ser **editados**, com motivo quando for correção (seção 4.1.1). Ainda **não é possível excluir** um cliente, nem editar endereços e contatos adicionais por esta janela.
+- Os dados cadastrais principais podem ser **editados**, com motivo quando for correção (seção 4.1.1). Clientes sem operações podem ser **excluídos** pela lixeira (seção 4.1.2). Ainda não é possível editar endereços e contatos adicionais por esta janela.
 - A aba **Perfil de Investidor** registra novas avaliações pelo questionário (desde 29/11/2026).
 - As confirmações de exclusão (documentos e membros da família) aparecem na própria tela, com os botões **Excluir/Remover** e **Cancelar**.

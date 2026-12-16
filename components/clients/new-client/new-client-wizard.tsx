@@ -44,6 +44,7 @@ import {
   createInitialState,
   DOC_CATEGORY_TO_CENTER,
   STEPS,
+  RELATIONSHIP_TYPES,
   suggestedConditionalKeys,
   validateAll,
   validateStep,
@@ -69,7 +70,14 @@ function readDraft(): RegistrationState | null {
     const raw = window.localStorage.getItem(DRAFT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { state: RegistrationPayload; step: number };
-    return { ...parsed.state, documents: parsed.state.documents.map((d) => ({ ...d, file: null })) };
+    return {
+      ...parsed.state,
+      // Rascunho antigo pode trazer um tipo que não existe mais (ex.: "prospect").
+      relationshipType: RELATIONSHIP_TYPES.some((r) => r.value === parsed.state.relationshipType)
+        ? parsed.state.relationshipType
+        : "cliente",
+      documents: parsed.state.documents.map((d) => ({ ...d, file: null })),
+    };
   } catch {
     return null;
   }

@@ -148,11 +148,12 @@ export async function deleteOpportunity(opportunityId: string): Promise<{ ok: tr
   const supabase = await createClient();
 
   // Etapa 5a: proposta não se apaga — oportunidade com proposta também não.
-  const { count } = await supabase
+  const { count, error: countError } = await supabase
     .from("credit_proposals")
     .select("id", { count: "exact", head: true })
     .eq("organization_id", organizationId)
     .eq("opportunity_id", opportunityId);
+  if (countError) throw countError;
   if (count && count > 0) {
     return { ok: false, error: "Esta oportunidade tem propostas registradas e não pode ser excluída. Marque-a como perdida, se for o caso." };
   }

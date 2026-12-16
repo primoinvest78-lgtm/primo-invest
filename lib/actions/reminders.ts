@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { can, PERMISSION } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { expectRows, unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { REMINDER_KINDS, REMINDER_LABEL, type ReminderKind } from "@/lib/utils/reminders";
 
@@ -20,7 +21,7 @@ export async function saveReminderSetting(input: {
     if (!REMINDER_KINDS.includes(input.kind)) return { ok: false, error: "Lembrete desconhecido." };
     if (!Number.isInteger(input.daysBefore) || input.daysBefore < 0 || input.daysBefore > 365) return { ok: false, error: "Dias entre 0 e 365." };
     const supabase = await createClient();
-    const { error } = await supabase
+    const { error } = await expectRows(supabase
       .from("reminder_settings")
       .update({
         enabled: input.enabled,
@@ -29,11 +30,11 @@ export async function saveReminderSetting(input: {
         updated_at: new Date().toISOString(),
       })
       .eq("organization_id", organizationId)
-      .eq("kind", input.kind);
-    if (error) return { ok: false, error: "Não foi possível salvar." };
+      .eq("kind", input.kind));
+    if (error) return { ok: false, error: unexpectedFailure(error, "Não foi possível salvar.") };
     revalidatePath("/notificacoes/lembretes");
     return { ok: true };
-  } catch {
-    return { ok: false, error: "Não foi possível salvar." };
+  } catch (e) {
+    return { ok: false, error: unexpectedFailure(e, "Não foi possível salvar.") };
   }
 }

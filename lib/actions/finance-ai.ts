@@ -9,6 +9,7 @@ import { can, PERMISSION } from "@/lib/auth/permissions";
 import { getFinanceData } from "@/lib/data/finance";
 import { getFinancialSnapshot } from "@/lib/data/finance-snapshot";
 import { createClient } from "@/lib/supabase/server";
+import { expectRows, unexpectedFailure } from "@/lib/supabase/expect-rows";
 import { requireActiveMembership } from "@/lib/supabase/session";
 import { NATURE_LABEL, type FinanceNature } from "@/lib/utils/finance";
 
@@ -238,20 +239,20 @@ export async function aplicarSugestao(input: { entryId: string; tipo: FinanceNat
     if (!can(m.permissions, PERMISSION.financeWrite)) return { ok: false, error: "Seu perfil não pode alterar lançamentos." };
     const supabase = await createClient();
     if (input.tipo) {
-      const { error } = await supabase
+      const { error } = await expectRows(supabase
         .from("finance_entries")
         .update({ nature: input.tipo })
         .eq("id", input.entryId)
         .eq("organization_id", m.organizationId)
-        .is("nature", null);
-      if (error) return { ok: false, error: error.code === "P0001" ? error.message : "Não foi possível gravar o tipo." };
+        .is("nature", null), "O tipo não foi gravado: este lançamento já tem tipo definido ou o seu perfil não tem permissão.");
+      if (error) return { ok: false, error: !("code" in error) || error.code === "P0001" ? error.message : unexpectedFailure(error, "Não foi possível gravar o tipo.") };
     }
     if (input.areaId) {
       const { error } = await supabase.rpc("finance_set_allocations", {
         p_entry_id: input.entryId,
         p_items: [{ cost_center_id: input.areaId, share: 100 }],
       });
-      if (error) return { ok: false, error: error.code === "P0001" ? error.message : "Não foi possível gravar a área." };
+      if (error) return { ok: false, error: error.code === "P0001" ? error.message : unexpectedFailure(error, "Não foi possível gravar a área.") };
     }
     revalidatePath("/financeiro", "layout");
     return { ok: true };
